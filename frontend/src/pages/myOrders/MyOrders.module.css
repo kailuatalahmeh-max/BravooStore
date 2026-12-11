@@ -1,0 +1,625 @@
+/* الحاوية الأساسية للصفحة بالكامل */
+.myPage {
+  min-height: 100vh;
+  background-color: #0d0e12; /* أسود عميق فاخر */
+  background-image:
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+  color: #e2e8f0;
+  font-family: "Segoe UI", Roboto, sans-serif;
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* الهيدر المحتوي على العنوان والفلتر */
+.headerSection {
+  width: 100%;
+  max-width: 800px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding-bottom: 1.5rem;
+}
+
+.titlePage {
+  font-size: 2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #a855f7, #6366f1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+
+/* تصميم قائمة الاختيارات الاحترافية */
+.selectWrapper {
+  position: relative;
+}
+
+.select {
+  background-color: #1a1c23;
+  color: #94a3b8;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.6rem 1.5rem;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.select:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+  color: #fff;
+}
+
+/* قسم عرض كروت الطلبات */
+.mainSection {
+  width: 100%;
+  max-width: 800px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  flex: 1;
+}
+
+/* 1. تصميم كارت الطلب الخارجي (الرئيسي الثابت) */
+.mainSection > .orderCard {
+  background: rgba(26, 28, 35, 0.65);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 20px;
+  padding: 1.5rem;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.mainSection > .orderCard:hover {
+  transform: translateY(-4px);
+  border-color: rgba(99, 102, 241, 0.3);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(99, 102, 241, 0.05);
+}
+
+/* رأس كارت الطلب الكبير */
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+}
+
+.itemDate {
+  font-size: 0.9rem;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+/* شارات الحالة الملونة نيون ناعم */
+.statusBadge {
+  padding: 0.35rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.pending {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.delivered {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.cancelled {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+/* جسم كارت الطلب وعرض العناصر */
+.cardBody {
+  margin-bottom: 1.5rem;
+}
+
+.itemsTitle {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  color: #64748b;
+  letter-spacing: 1px;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+/* ستايل تاريخ الطلب الداخلي */
+.spanDate {
+  font-size: 0.85rem;
+  color: #94a3b8; /* رمادي فاتح مريح */
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+
+/* ستايل حالة الطلب الداخلية */
+.spanStatus {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  margin-bottom: 0.5rem;
+
+  /* ألوان نيون افتراضية متناسقة مع الخلفية */
+  background-color: rgba(168, 85, 247, 0.1);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+/* حالة تأكيد واتساب */
+.confirmBadge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+
+.confirmPending {
+  background-color: rgba(251, 191, 36, 0.1);
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.25);
+}
+
+.confirmConfirmed {
+  background-color: rgba(37, 211, 102, 0.1);
+  color: #4ade80;
+  border-color: rgba(37, 211, 102, 0.25);
+}
+
+.confirmExpired {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+/* ===== بطاقة كل طلب محفوظ ===== */
+.savedOrder {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
+  padding: 1.2rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.savedOrder:last-child {
+  margin-bottom: 0;
+}
+
+/* التاريخ (أو عنوان "غير موجود") + زر الحذف */
+.orderTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.orderDate {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.removeBtn {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.removeBtn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.orderStatus {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #a855f7;
+  background: rgba(168, 85, 247, 0.1);
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+}
+
+/* قائمة المنتجات داخل الطلب */
+.orderItems {
+  margin: 0;
+  padding: 0;
+}
+
+.orderItems li {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.01);
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  color: #cbd5e1;
+  border-inline-start: 3px solid #6366f1;
+  margin-bottom: 0.5rem;
+}
+
+.orderItems li:last-of-type {
+  margin-bottom: 0;
+}
+
+/* سعر الطلب */
+.orderPrice {
+  text-align: end;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #e2e8f0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 0.5rem;
+  margin-top: 0.3rem;
+}
+
+/* زر إلغاء الطلب (فقط للطلبات Pending) */
+.cancelBtn {
+  align-self: flex-end;
+  background: transparent;
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 10px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancelBtn:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
+.cancelBtn:active {
+  transform: scale(0.97);
+}
+
+/* ===== طلب غير موجود ===== */
+.missingOrder {
+  border-color: rgba(251, 191, 36, 0.25);
+  background: rgba(251, 191, 36, 0.04);
+}
+
+.missingTitle {
+  color: #fbbf24;
+  font-size: 0.95rem;
+}
+
+.orderCode {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.2em;
+  color: #a5b4fc;
+  align-self: flex-start;
+}
+
+.missingText {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #94a3b8;
+  line-height: 1.6;
+}
+
+/* ===== الهيدر: الفلتر + "حذف الكل" ===== */
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.clearAllBtn {
+  background: transparent;
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.clearAllBtn:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
+.deviceNote {
+  width: 100%;
+  max-width: 800px;
+  margin: -1.5rem 0 1.5rem;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+/* ذيل الكارت وزر التفاصيل المجموع الكبير الافتراضي */
+.cardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 1.2rem;
+}
+
+.priceContainer {
+  display: flex;
+  flex-direction: column;
+}
+
+.totalLabel {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.totalPrice {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #38bdf8; /* لون سعر نيون أزرق جذاب */
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+}
+
+.BtnBack {
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: white;
+  border: none;
+  padding: 0.65rem 1.3rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.BtnBack:hover {
+  background: linear-gradient(135deg, #4f46e5, #4338ca);
+  box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+  transform: translateX(2px);
+}
+
+/* تصميم الفوتر المتناسق */
+.footerSection {
+  width: 100%;
+  max-width: 800px;
+  margin-top: 4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 2rem;
+  text-align: center;
+}
+
+.supportContactDetails {
+  font-size: 1rem;
+  color: #94a3b8;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.contactGrid {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+/* روابط الدعم (واتساب + اتصال) */
+.supportLink {
+  color: inherit;
+  text-decoration: none;
+  margin: 0;
+  transition: color 0.2s ease;
+}
+
+.supportLink:hover {
+  color: #a855f7;
+}
+
+/* حالة التحميل / لا يوجد رقم */
+.stateBox {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+  background: rgba(26, 28, 35, 0.65);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 20px;
+  padding: 2rem 1.5rem;
+}
+
+.stateIcon {
+  font-size: 2.2rem;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.stateTitle {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #ffffff;
+}
+
+.stateText {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #94a3b8;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(255, 255, 255, 0.1);
+  border-top-color: #a855f7;
+  border-right-color: #6366f1;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* في الهاتف لا يوجد hover */
+@media (hover: none) {
+  .mainSection > .orderCard:hover {
+    transform: none;
+  }
+}
+
+/* دعم شاشات الموبايل الحساسة */
+@media (max-width: 600px) {
+  .myPage {
+    padding: 1.25rem 0.75rem;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  }
+
+  .titlePage {
+    font-size: 1.6rem;
+  }
+
+  .headerSection {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .headerActions {
+    width: 100%;
+  }
+
+  .selectWrapper {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .deviceNote {
+    margin: -0.75rem 0 1rem;
+  }
+
+  .mainSection {
+    gap: 1rem;
+  }
+
+  .mainSection > .orderCard {
+    padding: 1rem;
+    border-radius: 16px;
+  }
+
+  .cardHeader {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .savedOrder {
+    padding: 0.9rem;
+  }
+
+  /* اسم المنتج والكمية والسعر ينزلوا لسطر جديد إذا لم يكفِ المكان */
+  .orderItems li {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    padding: 0.65rem 0.8rem;
+    font-size: 0.9rem;
+  }
+
+  .BtnBack {
+    width: 100%;
+    justify-content: center;
+    padding: 0.85rem 1.3rem;
+  }
+
+  .footerSection {
+    margin-top: 2.5rem;
+  }
+
+  .select {
+    width: 100%;
+  }
+
+  .cardFooter {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .BtnViewDetails {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .contactGrid {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}

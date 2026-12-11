@@ -1,0 +1,176 @@
+/* بطاقة المنتج في لوحة التحكم
+   الصف الأول: الصورة + المعلومات
+   الصف الثاني: الأزرار */
+.itemCard {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-areas:
+    "image info"
+    "actions actions";
+  gap: 14px;
+  padding: 14px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  border-inline-start: 5px solid #667eea; /* يمين في العربية، يسار في الإنجليزية */
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.02),
+    0 4px 14px rgba(102, 126, 234, 0.08);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  text-align: start;
+}
+
+.itemCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(102, 126, 234, 0.18);
+}
+
+/* الصورة */
+.imageWrapper {
+  grid-area: image;
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #f8fafc;
+  border: 1px solid #eef2f7;
+}
+
+.imageWrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* المعلومات */
+.itemInfo {
+  grid-area: info;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.itemInfo h4 {
+  margin: 0;
+  width: 100%;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: #1e293b;
+  font-weight: 700;
+  /* سطرين كحد أقصى ثم ... */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.itemPrice {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #10b981;
+}
+
+/* شارة المخزون */
+.stockBadge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.inStock {
+  color: #15803d;
+  background: rgba(22, 163, 74, 0.1);
+}
+
+.lowStock {
+  color: #c2410c;
+  background: rgba(234, 88, 12, 0.12);
+}
+
+.outOfStock {
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+}
+
+/* الأزرار */
+.cardActions {
+  grid-area: actions;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.deleteBtn,
+.editBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.editBtn {
+  color: #2563eb;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.editBtn:hover {
+  background-color: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+.deleteBtn {
+  color: #ef4444;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.deleteBtn:hover {
+  background-color: #ef4444;
+  color: #ffffff;
+  border-color: #ef4444;
+}
+
+.deleteBtn:active,
+.editBtn:active {
+  transform: scale(0.97);
+}
+
+/* في الهاتف لا يوجد hover */
+@media (hover: none) {
+  .itemCard:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .itemCard {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .imageWrapper {
+    width: 76px;
+    height: 76px;
+  }
+
+  .itemInfo h4 {
+    font-size: 0.92rem;
+  }
+}

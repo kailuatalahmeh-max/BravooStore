@@ -1,0 +1,264 @@
+/* نفس ألوان صفحة إضافة منتج: بنفسجي-أزرق */
+.bodyModel {
+  --accent: #667eea;
+  --accent-dark: #764ba2;
+  --accent-soft: #f3f1ff;
+  --accent-border: #ddd6fe;
+  --text: #1e293b;
+  --label: #334155;
+  --muted: #94a3b8;
+  --line: #e2e8f0;
+
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  overflow: hidden; /* يمنع أي محتوى داخلي من الخروج أو التمرير غير المخطط له */
+  touch-action: none; /* يمنع إيماءات اللمس الافتراضية من التسرب للخلفية */
+  animation: fadeIn 0.2s ease;
+}
+
+.form {
+  position: relative;
+  width: 90%;
+  max-width: 650px;
+  max-height: 90vh; /* ألا يتجاوز ارتفاع الشاشة */
+  overflow-y: auto; /* التمرير داخل الفورم فقط إذا كان طويلاً */
+  background: #fff;
+  padding: 32px;
+  border-radius: 20px;
+  border-top: 5px solid var(--accent);
+  box-shadow:
+    0 24px 60px rgba(15, 23, 42, 0.25),
+    0 8px 20px rgba(102, 126, 234, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: popIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.formTitle {
+  text-align: center;
+  font-size: 1.7rem;
+  font-weight: 800;
+  margin: 0;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  overflow-wrap: anywhere; /* اسم منتج طويل لا يخرج من الفورم */
+}
+
+.hrAnderFormTitle {
+  width: 70px;
+  height: 4px;
+  margin: 0 auto 6px;
+  border: none;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--label);
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--text);
+  background: #fff;
+  transition: 0.2s;
+}
+
+.input::placeholder {
+  color: var(--muted);
+}
+
+.input:hover {
+  border-color: #cbd5e1;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+}
+
+/* ===== روابط الصور ===== */
+.imagesSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 14px;
+}
+
+.labelImageLink {
+  font-weight: 700;
+  color: var(--accent-dark);
+}
+
+/* سطر الرابط + الصورة تحته */
+.imageItem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.imageItem + .imageItem {
+  padding-top: 10px;
+  border-top: 1px dashed var(--accent-border);
+}
+
+.imageInputRow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.imageInputRow .input {
+  flex: 1;
+  min-width: 0; /* يمنع الرابط الطويل من توسيع الصف */
+}
+
+.removeImageBtn {
+  flex-shrink: 0;
+  width: 46px;
+  background: #fff1f2;
+  border: 2px solid #fecdd3;
+  color: #e11d48;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.removeImageBtn:hover {
+  background: #e11d48;
+  border-color: #e11d48;
+  color: #fff;
+}
+
+.addImageBtn {
+  padding: 11px;
+  background: #fff;
+  border: 2px dashed #a78bfa;
+  color: #6d28d9;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.addImageBtn:hover {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+  border: 2px solid transparent;
+  color: #fff;
+}
+
+.removeImageBtn:focus-visible,
+.addImageBtn:focus-visible {
+  outline: 3px solid rgba(102, 126, 234, 0.45);
+  outline-offset: 2px;
+}
+
+/* ===== الأزرار ===== */
+.btnsAction {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.btnsAction > * {
+  flex: 1;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ===== الهاتف ===== */
+@media (max-width: 640px) {
+  .bodyModel {
+    align-items: flex-end;
+  }
+
+  .form {
+    width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    padding: 20px 16px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0;
+    gap: 14px;
+    touch-action: pan-y;
+    animation-name: slideUp;
+  }
+
+  .formTitle {
+    font-size: 1.35rem;
+  }
+
+  .imagesSection {
+    padding: 12px;
+  }
+
+  .btnsAction {
+    flex-direction: column;
+    margin-top: 4px;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* حركة أقل لمن يطلب ذلك من النظام */
+@media (prefers-reduced-motion: reduce) {
+  .bodyModel,
+  .form {
+    animation: none;
+  }
+}

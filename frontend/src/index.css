@@ -1,0 +1,116 @@
+:root {
+  --text: #6b6375;
+  --text-h: #08060d;
+  --bg: #fff;
+  --border: #e5e4e7;
+  --code-bg: #f4f3ec;
+  --accent: #aa3bff;
+  --accent-bg: rgba(170, 59, 255, 0.1);
+  --accent-border: rgba(170, 59, 255, 0.5);
+  --social-bg: rgba(244, 243, 236, 0.5);
+  --shadow:
+    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  --heading: system-ui, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 18px/145% var(--sans);
+  letter-spacing: 0.18px;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  @media (max-width: 1024px) {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #9ca3af;
+    --text-h: #f3f4f6;
+    --bg: #16171d;
+    --border: #2e303a;
+    --code-bg: #1f2028;
+    --accent: #c084fc;
+    --accent-bg: rgba(192, 132, 252, 0.15);
+    --accent-border: rgba(192, 132, 252, 0.5);
+    --social-bg: rgba(47, 48, 58, 0.5);
+    --shadow:
+      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+  }
+
+  #social .button-icon {
+    filter: invert(1) brightness(2);
+  }
+}
+
+/* الحالة العامة لأي زر معطل في التطبيق */
+button:disabled,
+button[disabled] {
+  background-color: #e2e8f0 !important; /* لون رمادي باهت ومحايد */
+  color: #94a3b8 !important; /* لون نص رمادي فاتح لتقليل التباين */
+  border-color: #cbd5e1 !important; /* حدود ناعمة متناسقة */
+  cursor: not-allowed !important; /* تغيير شكل مؤشر الفأرة إلى علامة الممنوع 🚫 */
+  box-shadow: none !important; /* إزالة أي ظلال لجعل الزر يبدو مسطحاً (Flat) */
+  transform: none !important; /* إلغاء أي حركات أنيميشن قد تكون مضافة للزر */
+  opacity: 0.7; /* تقليل الشفافية قليلاً ليعطي إيحاء الخمول */
+}
+
+/* 🛑 حماية إضافية: عند تمرير الفأرة فوق الزر المعطل */
+button:hover:disabled,
+button:disabled:hover {
+  background-color: #e2e8f0 !important;
+  color: #94a3b8 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+body {
+  padding: 0;
+  margin: 0;
+  /* منع التمرير الأفقي على الهاتف */
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* ===== الهاتف ===== */
+@media (max-width: 640px) {
+  /* أقل من 16px يجعل iPhone يعمل zoom عند الكتابة */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* index.css - أضف في النهاية */
+
+/* ===== منع التمرير عند فتح المودال ===== */
+body.modal-open {
+  overflow: hidden !important;
+}
+
+/* ===== ضمان ظهور المودالات فوق كل شيء ===== */
+.modal-overlay,
+.modal-container,
+[class*="bodyPage"]:has([class*="modalBody"]) {
+  z-index: 999999 !important;
+}
+
+/* ===== إصلاح مشكلة الـ z-index في بعض المتصفحات ===== */
+.modal-root {
+  position: relative;
+  z-index: 999999;
+}

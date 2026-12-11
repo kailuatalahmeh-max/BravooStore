@@ -1,0 +1,462 @@
+/* طبقة الخلفية المعتمة للمودال التي تغطي كامل المتصفح */
+.page {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(13, 14, 18, 0.75); /* أسود شفاف داكن */
+  backdrop-filter: blur(8px); /* تأثير ضبابي شفاف زجاجي للوراء */
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; /* ليكون فوق كل عناصر الموقع */
+  padding: 1.5rem;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Roboto, sans-serif;
+  animation: fadeInOverlay 0.3s ease-out;
+}
+
+/* صندوق الفورم الزجاجي المضيء */
+.form {
+  background: linear-gradient(
+    135deg,
+    rgba(26, 28, 35, 0.9),
+    rgba(18, 20, 26, 0.95)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 3.5rem 2.5rem 2.5rem 2.5rem;
+  width: 100%;
+  max-width: 420px;
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.6),
+    0 0 40px rgba(99, 102, 241, 0.05);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  gap: 1rem; /* مسافة متناسقة بين كل العناصر والأزرار */
+  animation: scaleUpForm 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* حاوية الأيقونة */
+.iconContainer {
+  font-size: 2.3rem;
+  background: rgba(99, 102, 241, 0.1);
+  width: 65px;
+  height: 65px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  margin-bottom: 0.5rem;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.1);
+}
+
+/* العناوين والنصوص */
+.title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 0.88rem;
+  color: #94a3b8;
+  margin: 0 0 1rem 0;
+  line-height: 1.5;
+  max-width: 300px;
+}
+
+/* حقل الإدخال */
+.inputWrapper {
+  width: 100%;
+  position: relative;
+  margin-bottom: 0.5rem;
+}
+
+.input {
+  width: 100%;
+  background-color: #0d0e12;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 1rem;
+  color: #ffffff;
+  font-size: 1.1rem;
+  text-align: center;
+  letter-spacing: 1px;
+  outline: none;
+  transition: all 0.25s ease;
+  box-sizing: border-box;
+}
+
+.input::placeholder {
+  color: #475569;
+  letter-spacing: 0px;
+}
+
+.input:focus {
+  border-color: #6366f1;
+  background-color: #12141c;
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+}
+
+/* كود الدولة + رقم الهاتف في سطر واحد (مثل صفحة الشراء) */
+.phoneRow {
+  display: flex;
+  gap: 0.5rem;
+  direction: ltr; /* الكود على اليسار قبل الرقم */
+}
+
+.phoneRow .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.select {
+  width: 110px;
+  flex-shrink: 0;
+  background-color: #0d0e12;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 0 0.5rem;
+  color: #ffffff;
+  font-size: 0.95rem;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.select:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+}
+
+.select option {
+  background: #1a1c23;
+  color: #e2e8f0;
+}
+
+/* زر الإرسال الملون نيون الأساسي */
+.submitBtn {
+  width: 100%;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4f46e5, #4338ca);
+  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.45);
+}
+
+.submitBtn:disabled {
+  background: #1e202b;
+  color: #475569;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* زر العودة المنفصل الهادئ */
+.backBtn {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.03);
+  color: #94a3b8;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.backBtn:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.backBtn:active {
+  transform: scale(0.98);
+}
+
+/* زر "مشاهدة الطلبات المحفوظة على هذا الجهاز" */
+.savedBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: rgba(16, 185, 129, 0.1);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 14px;
+  padding: 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.savedBtn:hover {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.6);
+}
+
+.savedBtn:active {
+  transform: scale(0.98);
+}
+
+.savedCount {
+  min-width: 1.6rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #10b981;
+  color: #04120c;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* زر إلغاء الطلب (فقط للطلبات Pending) */
+.cancelBtn {
+  width: 100%;
+  background: transparent;
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 14px;
+  padding: 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancelBtn:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
+.cancelBtn:active {
+  transform: scale(0.98);
+}
+
+/* "أو تتبّع طلباً آخر" بين الزر والفورم */
+.divider {
+  margin: 0;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+/* تأثيرات الحركة والأنيميشن الناعمة عند فتح المودال */
+@keyframes fadeInOverlay {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleUpForm {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ===== تتبّع الطلب بالرمز ===== */
+
+/* النتيجة ممكن تكون طويلة (عدة منتجات) */
+.form {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.fieldLabel {
+  align-self: stretch;
+  text-align: start;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #94a3b8;
+  margin-bottom: -0.5rem;
+}
+
+.codeInput {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #a5b4fc;
+}
+
+.hint {
+  align-self: stretch;
+  text-align: start;
+  margin: -0.75rem 0 0;
+  font-size: 0.8rem;
+  color: #fbbf24;
+}
+
+.result {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  padding: 1rem;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+}
+
+.resultRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.resultLabel {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.resultCode {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.2em;
+  color: #a5b4fc;
+  font-size: 1.05rem;
+}
+
+.statusBadge,
+.confirmBadge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+
+.statusBadge {
+  background-color: rgba(168, 85, 247, 0.1);
+  color: #c084fc;
+  border-color: rgba(168, 85, 247, 0.25);
+}
+
+.confirm_pending {
+  background-color: rgba(251, 191, 36, 0.1);
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.25);
+}
+
+.confirm_confirmed {
+  background-color: rgba(37, 211, 102, 0.1);
+  color: #4ade80;
+  border-color: rgba(37, 211, 102, 0.25);
+}
+
+.confirm_expired {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.itemsList {
+  list-style: none;
+  margin: 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.itemRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: start;
+}
+
+.itemName {
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.itemQty {
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.totalRow strong {
+  color: #818cf8;
+  font-size: 1.05rem;
+}
+
+/* "تم حفظ الطلب في هذا الجهاز" */
+.savedNote {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #4ade80;
+}
+
+@media (max-width: 640px) {
+  /* يفتح من أسفل الشاشة مثل السلة */
+  .page {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .form {
+    max-width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    overflow-y: auto;
+    border-radius: 24px 24px 0 0;
+    padding: 2rem 1.25rem;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    animation: sheetUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .subtitle {
+    margin-bottom: 0.5rem;
+  }
+
+  .select {
+    width: 96px;
+    padding: 0 0.35rem;
+  }
+
+  .phoneRow .input {
+    letter-spacing: 0.5px;
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

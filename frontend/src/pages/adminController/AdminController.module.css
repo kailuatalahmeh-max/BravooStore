@@ -1,0 +1,363 @@
+/* الحاوية الرئيسية للوحة التحكم */
+.adminLayout {
+  display: flex;
+  min-height: 100vh;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background:
+    radial-gradient(at 100% 0%, rgba(102, 126, 234, 0.12) 0px, transparent 45%),
+    radial-gradient(at 0% 100%, rgba(240, 147, 251, 0.12) 0px, transparent 45%),
+    #f4f6f9;
+  color: #333;
+}
+
+/* --- القائمة الجانبية (Sidebar) --- */
+.sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -4px 0 10px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.sidebarHeader {
+  padding: 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+}
+
+.sidebarHeader h3 {
+  margin: 0 0 8px 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.adminBadge {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  display: inline-block;
+  box-shadow: 0 2px 10px rgba(102, 126, 234, 0.4);
+}
+
+/* روابط التنقل داخل السايدبار */
+.sidebarNav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 16px;
+  flex-grow: 1;
+}
+
+.sidebarNav a {
+  color: #94a3b8;
+  text-decoration: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebarNav a:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  padding-right: 22px; /* تأثير إزاحة ناعم عند التمرير */
+}
+
+.sidebarNav a:global(.active) {
+  background-color: #3b82f6;
+  color: #fff;
+  font-weight: 600;
+}
+
+.navIcon {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.sidebarFooter {
+  padding: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.backHomeBtn {
+  color: #f1f5f9;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  transition: background 0.2s ease;
+}
+
+.backHomeBtn:hover {
+  background-color: #ef4444; /* يتحول للأحمر عند التراجع/الخروج */
+  color: white;
+}
+
+/* --- المحتوى الرئيسي (Main Content) --- */
+.pageContent {
+  flex-grow: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 50px;
+}
+
+/* الهيدر العلوي */
+.topHeader {
+  background-color: #fff;
+  padding: 20px 32px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.headerSection {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.welcomeText h4 {
+  margin: 0 0 6px 0;
+  color: #1e293b;
+  font-size: 1.2rem;
+}
+
+.welcomeText p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+/* حالة السيرفر */
+.serverStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #475569;
+  background-color: #f8fafc;
+  padding: 8px 16px;
+  border-radius: 30px;
+  border: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  animation: pulse 2s infinite;
+}
+
+/* تأثير النبض لنقطة السيرفر */
+@keyframes pulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+/* --- قائمة المنتجات --- */
+.mainContent {
+  padding: 24px 32px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.sectionTitle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.countBadge {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.searchInput {
+  flex: 1;
+  max-width: 340px;
+  min-width: 0;
+  padding: 11px 18px;
+  border: 2px solid #e2e8f0;
+  border-radius: 50px;
+  font-size: 0.95rem;
+  background: #fff;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.searchInput:focus {
+  border-color: #667eea;
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.15);
+}
+
+.cardSiction {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 16px;
+}
+
+.emptyState {
+  text-align: center;
+  color: #64748b;
+  padding: 3rem 1rem;
+  border: 2px dashed #cbd5e1;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+/* --- التجاوب مع الشاشات الصغيرة --- */
+@media (max-width: 768px) {
+  .adminLayout {
+    flex-direction: column;
+  }
+
+  /* السايدبار يصبح هيدر ملوّن في الأعلى */
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    background: linear-gradient(135deg, #1e293b 0%, #312e81 60%, #4c1d95 100%);
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 8px 24px rgba(49, 46, 129, 0.3);
+  }
+
+  .sidebarHeader {
+    padding: 20px 16px 8px;
+    border-bottom: none;
+  }
+
+  /* الروابط تصبح مربعات في عمودين */
+  .sidebarNav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px 16px;
+  }
+
+  .sidebarNav a {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+    padding: 14px 8px;
+    min-height: 84px;
+    font-size: 0.85rem;
+    line-height: 1.3;
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+  }
+
+  .sidebarNav a:hover {
+    padding-right: 8px;
+  }
+
+  .sidebarNav a:active {
+    transform: scale(0.96);
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  /* آخر رابط (عدد فردي) يأخذ العرض كامل */
+  .sidebarNav a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    min-height: 0;
+    flex-direction: row;
+  }
+
+  .navIcon {
+    font-size: 1.5rem;
+  }
+
+  .sidebarNav a:last-child:nth-child(odd) .navIcon {
+    font-size: 1.2rem;
+  }
+
+  .sidebarFooter {
+    padding: 4px 16px 20px;
+    border-top: none;
+  }
+
+  .topHeader {
+    background: transparent;
+    box-shadow: none;
+    border-bottom: none;
+    padding: 20px 16px 0;
+  }
+
+  .mainContent {
+    padding: 16px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .searchInput {
+    max-width: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .sidebarNav a {
+    font-size: 0.8rem;
+    min-height: 76px;
+  }
+
+  .serverStatus {
+    font-size: 0.8rem;
+    padding: 6px 12px;
+  }
+}

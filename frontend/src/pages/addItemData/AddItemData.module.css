@@ -1,0 +1,635 @@
+/* AddItemData.module.css */
+
+.bodyPage {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  position: relative;
+}
+
+/* ===== خلفية متحركة ===== */
+.bodyPage::before {
+  content: "";
+  position: fixed;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background:
+    radial-gradient(
+      circle at 30% 50%,
+      rgba(102, 126, 234, 0.05) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 70% 80%,
+      rgba(118, 75, 162, 0.05) 0%,
+      transparent 50%
+    );
+  animation: backgroundFloat 20s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes backgroundFloat {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate(-5%, 5%) rotate(2deg);
+  }
+  66% {
+    transform: translate(5%, -5%) rotate(-2deg);
+  }
+}
+
+/* ===== الفورم ===== */
+.inputForm {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  padding: 3rem;
+  border-radius: 32px;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  width: 100%;
+  max-width: 550px;
+  position: relative;
+  z-index: 1;
+  animation: slideUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.3s ease;
+}
+
+.inputForm:hover {
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.12),
+    0 12px 40px rgba(0, 0, 0, 0.08);
+  transform: translateY(-4px);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.imagesSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* سطر الرابط + الصورة تحته */
+.imageItem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.imageItem + .imageItem {
+  padding-top: 10px;
+  border-top: 1px dashed #ddd6fe;
+}
+
+.imageInputRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.imageInputRow .input {
+  flex: 1;
+}
+
+.removeImageBtn {
+  background: #fee2e2;
+  border: none;
+  color: #dc2626;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.addImageBtn {
+  background: #f0fdf4;
+  border: 1px dashed #16a34a;
+  color: #166534;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/* ===== حدود متحركة للفورم ===== */
+.inputForm::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 32px;
+  background: linear-gradient(135deg, #667eea, #764ba2, #667eea);
+  background-size: 200% 200%;
+  animation: borderGradient 4s ease infinite;
+  z-index: -1;
+  opacity: 0.3;
+  filter: blur(2px);
+}
+
+@keyframes borderGradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* ===== العنوان ===== */
+.formTitle {
+  font-size: 2.2rem;
+  font-weight: 800;
+  text-align: center;
+  color: #2d3748;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.5px;
+}
+
+.hrAnderFormTitle {
+  width: 80px;
+  height: 4px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  border: none;
+  border-radius: 2px;
+  margin: 0.5rem auto 2rem auto;
+  animation: expandWidth 0.8s ease-out;
+}
+
+@keyframes expandWidth {
+  from {
+    width: 0;
+    opacity: 0;
+  }
+  to {
+    width: 80px;
+    opacity: 1;
+  }
+}
+
+/* ===== التسميات والحقول ===== */
+.inputForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+  color: #2d3748;
+  font-size: 0.95rem;
+  position: relative;
+}
+
+/* إضافة أيقونات للحقول */
+.inputForm label:first-of-type::before {
+  content: "🖼️ ";
+  position: absolute;
+  right: 14px;
+  top: 38px;
+  font-size: 1.1rem;
+  z-index: 2;
+}
+
+.inputForm label:nth-of-type(2)::before {
+  content: "🏷️ ";
+  position: absolute;
+  right: 14px;
+  top: 38px;
+  font-size: 1.1rem;
+  z-index: 2;
+}
+
+.inputForm label:nth-of-type(3)::before {
+  content: "💰 ";
+  position: absolute;
+  right: 14px;
+  top: 38px;
+  font-size: 1.1rem;
+  z-index: 2;
+}
+
+.inputForm label:nth-of-type(4)::before {
+  content: "📦 ";
+  position: absolute;
+  right: 14px;
+  top: 38px;
+  font-size: 1.1rem;
+  z-index: 2;
+}
+
+.input {
+  padding: 14px 45px 14px 16px;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  font-size: 15px;
+  background: white;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #2d3748;
+  font-family: inherit;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.input::placeholder {
+  color: #a0aec0;
+  font-weight: 400;
+}
+
+.input:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+  transform: translateY(-2px);
+}
+
+.input:hover {
+  border-color: #a0aec0;
+}
+
+/* تنسيق خاص لحقل الرابط */
+.input[type="text"]:first-of-type {
+  padding-right: 45px;
+}
+
+/* ===== زر الإضافة ===== */
+.buttonSendItemData {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  margin-top: 0.5rem;
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 1px;
+}
+
+.buttonSendItemData::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+  transition: left 0.6s;
+}
+
+.buttonSendItemData:hover:not(:disabled)::before {
+  left: 100%;
+}
+
+.buttonSendItemData:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 30px rgba(102, 126, 234, 0.4);
+}
+
+.buttonSendItemData:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.buttonSendItemData:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* ===== زر لوحة التحكم ===== */
+.inputForm a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+  text-decoration: none;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+  width: 100%;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.inputForm a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 25px rgba(245, 87, 108, 0.4);
+}
+
+.inputForm a:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ===== رسائل التوست ===== */
+.toastContainer {
+}
+
+/* ===== علامات الحقول المطلوبة ===== */
+.inputForm label:has(input[required])::after {
+  content: "*";
+  color: #e53e3e;
+  margin-right: 4px;
+  font-size: 1.2rem;
+}
+
+/* ===== تحسينات للشاشات الكبيرة ===== */
+@media (min-width: 1400px) {
+  .inputForm {
+    max-width: 650px;
+    padding: 3.5rem;
+    border-radius: 40px;
+  }
+
+  .formTitle {
+    font-size: 2.6rem;
+  }
+
+  .input {
+    padding: 16px 50px 16px 20px;
+    font-size: 16px;
+  }
+
+  .buttonSendItemData {
+    padding: 18px;
+    font-size: 1.2rem;
+  }
+
+  .inputForm a {
+    padding: 14px 28px;
+    font-size: 1rem;
+  }
+}
+
+/* ===== تحسينات للشاشات المتوسطة ===== */
+@media (max-width: 1024px) {
+  .inputForm {
+    max-width: 500px;
+    padding: 2.5rem;
+  }
+
+  .formTitle {
+    font-size: 2rem;
+  }
+}
+
+/* ===== تحسينات للشاشات الصغيرة ===== */
+@media (max-width: 640px) {
+  .bodyPage {
+    padding: 1rem;
+  }
+
+  .inputForm {
+    padding: 1.75rem;
+    border-radius: 24px;
+  }
+
+  .formTitle {
+    font-size: 1.6rem;
+  }
+
+  .hrAnderFormTitle {
+    width: 60px;
+    margin-bottom: 1.5rem;
+  }
+
+  @keyframes expandWidth {
+    from {
+      width: 0;
+      opacity: 0;
+    }
+    to {
+      width: 60px;
+      opacity: 1;
+    }
+  }
+
+  .input {
+    padding: 12px 40px 12px 14px;
+    font-size: 14px;
+    border-radius: 12px;
+  }
+
+  .inputForm label {
+    font-size: 0.9rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .inputForm label::before {
+    top: 34px !important;
+    font-size: 1rem !important;
+  }
+
+  .buttonSendItemData {
+    padding: 14px;
+    font-size: 1rem;
+    border-radius: 12px;
+  }
+
+  .inputForm a {
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    border-radius: 12px;
+  }
+}
+
+/* ===== تحسين للشاشات الصغيرة جداً ===== */
+@media (max-width: 380px) {
+  .inputForm {
+    padding: 1.25rem;
+    border-radius: 20px;
+  }
+
+  .formTitle {
+    font-size: 1.4rem;
+  }
+
+  .input {
+    font-size: 13px;
+    padding: 10px 35px 10px 12px;
+  }
+
+  .inputForm label {
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+  }
+
+  .inputForm label::before {
+    top: 30px !important;
+    font-size: 0.9rem !important;
+  }
+
+  .buttonSendItemData {
+    padding: 12px;
+    font-size: 0.9rem;
+  }
+
+  .inputForm a {
+    font-size: 0.85rem;
+    padding: 8px 16px;
+  }
+}
+
+/* ===== دعم الوضع المظلم ===== */
+@media (prefers-color-scheme: dark) {
+  .bodyPage {
+    background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+  }
+
+  .bodyPage::before {
+    background:
+      radial-gradient(
+        circle at 30% 50%,
+        rgba(102, 126, 234, 0.08) 0%,
+        transparent 50%
+      ),
+      radial-gradient(
+        circle at 70% 80%,
+        rgba(118, 75, 162, 0.08) 0%,
+        transparent 50%
+      );
+  }
+
+  .inputForm {
+    background: rgba(26, 32, 44, 0.95);
+    border-color: rgba(74, 85, 104, 0.3);
+  }
+
+  .inputForm::before {
+    opacity: 0.5;
+  }
+
+  .formTitle {
+    background: linear-gradient(135deg, #a8b5ff 0%, #b794f4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .inputForm label {
+    color: #e2e8f0;
+  }
+
+  .input {
+    background: #2d3748;
+    color: #e2e8f0;
+    border-color: #4a5568;
+  }
+
+  .input::placeholder {
+    color: #718096;
+  }
+
+  .input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+  }
+
+  .input:hover {
+    border-color: #718096;
+  }
+
+  .inputForm a {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  }
+
+  .buttonSendItemData {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+}
+
+/* ===== تأثيرات إضافية ===== */
+
+/* تحسين التركيز للوحة المفاتيح */
+.input:focus-visible,
+.buttonSendItemData:focus-visible,
+.inputForm a:focus-visible {
+  outline: 3px solid #667eea;
+  outline-offset: 2px;
+}
+
+/* إضافة شريط تقدم عند التحميل */
+.inputForm.loading .buttonSendItemData {
+  position: relative;
+  color: transparent;
+}
+
+.inputForm.loading .buttonSendItemData::after {
+  content: "";
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* تأثير عند نجاح الإرسال */
+.inputForm.success {
+  animation: successPulse 0.6s ease;
+}
+
+@keyframes successPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+/* تأثيرات للحقول الفارغة */
+.input:invalid:not(:placeholder-shown) {
+  border-color: #fc8181;
+}
+
+.input:invalid:not(:placeholder-shown):focus {
+  box-shadow: 0 0 0 4px rgba(252, 129, 129, 0.1);
+}

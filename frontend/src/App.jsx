@@ -1,0 +1,126 @@
+import "./App.css";
+import { useEffect } from "react";
+import { Route, Routes } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
+import { useCartStore } from "./store/useCartStore";
+import Home from "./pages/home/Home";
+import AddItemData from "./pages/addItemData/AddItemData";
+import ItemDetails from "./pages/itemDetails/ItemDetails";
+import AdminController from "./pages/adminController/AdminController";
+import NotFound from "./pages/notFound/NotFound";
+import AdminManagement from "./pages/adminManagement/AdminManagement";
+import NewAdminLogIn from "./pages/newAdminLogIn/NewAdminLogIn";
+import SuperAdminManagement from "./pages/superAdminManagement/SuperAdminManagement";
+import MyOrders from "./pages/myOrders/MyOrders";
+import AdminOrders from "./pages/adminOrders/AdminOrders";
+import AdminAnalytics from "./pages/adminAnalytics/AdminAnalytics";
+import StoreSettings from "./pages/storeSettings/StoreSettings";
+import { ProtectedRoute } from "./routes/ProtectedRoute";
+import BackButton from "./components/backButton/BackButton";
+import ConfirmDialog from "./components/confirmDialog/ConfirmDialog";
+import LanguageSwitcher from "./components/languageSwitcher/LanguageSwitcher";
+
+function App() {
+  const initGuestId = useCartStore((state) => state.initGuestId);
+  const getData = useCartStore((state) => state.getCartData);
+
+  useEffect(() => {
+    initGuestId();
+    getData();
+  }, [initGuestId, getData]);
+
+  return (
+    <>
+      <Toaster
+        position="top-center"
+        // فوق كل المودالات (السلة 9999999، نافذة التأكيد 10000000)
+        containerStyle={{ zIndex: 100000000 }}
+        toastOptions={{
+          duration: 3500,
+
+          success: {
+            duration: 3000,
+          },
+          error: {
+            duration: 6000,
+          },
+        }}
+      />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/itemDetails/:id" element={<ItemDetails />} />
+        <Route path="/admin/logIn" element={<NewAdminLogIn />} />
+        <Route path="/my-orders" element={<MyOrders />} />
+
+        <Route
+          path="/admin/control-items"
+          element={
+            <ProtectedRoute
+              allowedRoles={["admin", "moderator", "super_admin"]}
+            >
+              <AdminController />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/control-items/add"
+          element={
+            <ProtectedRoute
+              allowedRoles={["admin", "moderator", "super_admin"]}
+            >
+              <AddItemData />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/orders-management"
+          element={
+            <ProtectedRoute allowedRoles={["moderator", "super_admin"]}>
+              <AdminOrders />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/management"
+          element={
+            <ProtectedRoute allowedRoles={["super_admin"]}>
+              <AdminManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/admins-management"
+          element={
+            <ProtectedRoute allowedRoles={["super_admin"]}>
+              <SuperAdminManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/analytics"
+          element={
+            <ProtectedRoute allowedRoles={["super_admin"]}>
+              <AdminAnalytics />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/store-settings"
+          element={
+            <ProtectedRoute allowedRoles={["super_admin"]}>
+              <StoreSettings />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+      <BackButton />
+      <LanguageSwitcher />
+      <ConfirmDialog />
+    </>
+  );
+}
+
+export default App;
