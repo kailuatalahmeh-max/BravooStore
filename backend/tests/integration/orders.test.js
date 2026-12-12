@@ -717,3 +717,59 @@ describe("Saving the order fails → the stock comes back (no transaction)", () 
     expect(cart.items).toHaveLength(0);
   });
 });
+
+describe("The same cart checked out twice at the same time", () => {
+  const crypto = require("crypto");
+  const Cart = require("../../src/models/Cart");
+  const stockOf = async (id) => (await Item.findById(id)).itemQuantity;
+
+  const cartWith = async (itemId, quantity) => {
+    const guestId = crypto.randomUUID();
+    await Cart.create({ guestId, items: [{ itemId, quantity }] });
+    return guestId;
+  };
+  const checkout = (guestId) =>
+    request(app)
+      .post(`/api/carts/${guestId}/checkout`)
+      .send({ purchaseDetails: createTestOrder().purchaseDetails });
+
+  it("makes one order only: one 201, one 404, and the stock is taken once", async () => {
+    const { testItem } = await addTestItem(); // itemQuantity: 10
+    const guestId = await cartWith(testItem._id, 3);
+
+    const results = await Promise.all([checkout(guestId), checkout(guestId)]);
+    const statuses = results.map((res) => res.status).sort();
+
+    expect(statuses).toEqual([201, 404]);
+    expect(await Order.countDocuments({})).toBe(1);
+    expect(await stockOf(testItem._id)).toBe(7);
+    const cart = await Cart.findOne({ guestId }).lean();
+    expect(cart.items).toHaveLength(0);
+  });
+
+  it("five checkouts at once still make one order", async () => {
+    const { testItem } = await addTestItem();
+    const guestId = await cartWith(testItem._id, 2);
+
+    const results = await Promise.all(
+      Array.from({ length: 5 }, () => checkout(guestId)),
+    );
+
+    expect(results.filter((res) => res.status === 201)).toHaveLength(1);
+    expect(await Order.countDocuments({})).toBe(1);
+    expect(await stockOf(testItem._id)).toBe(8);
+  });
+
+  it("not enough stock: 400, nothing is taken, and the cart is kept", async () => {
+    const { testItem } = await addTestItem();
+    const guestId = await cartWith(testItem._id, 11);
+
+    const res = await checkout(guestId);
+
+    expect(res.status).toBe(400);
+    expect(await stockOf(testItem._id)).toBe(10);
+    const cart = await Cart.findOne({ guestId }).lean();
+    expect(cart.items).toHaveLength(1);
+    expect(cart.items[0].quantity).toBe(11);
+  });
+});

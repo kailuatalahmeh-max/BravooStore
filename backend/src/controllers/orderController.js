@@ -119,17 +119,44 @@ exports.cartPurchase = async (req, res, next) => {
 
     const { fullName, countryCode, phoneNumber, region } = purchaseDetails;
 
-    const cart = await Cart.findOne({ guestId }).populate("items.itemId");
+    // Claim the cart: empty it in one atomic step. If the same cart is
+    // checked out twice at the same time, only one request gets the items;
+    // the other finds it empty, so no second order is made.
+    const cart = await Cart.findOneAndUpdate(
+      { guestId, "items.0": { $exists: true } },
+      { $set: { items: [] } },
+      { returnDocument: "before" },
+    ).lean();
 
-    if (!cart || !cart.items || cart.items.length === 0) {
+    if (!cart) {
       return res.status(404).json({
         success: false,
         message: "السلة فارغة أو غير موجودة!",
       });
     }
 
+    // The checkout failed: give the items back to the cart, unless the
+    // customer has already put new items in it meanwhile
+    const claimedItems = cart.items.map(({ itemId, quantity }) => ({
+      itemId,
+      quantity,
+    }));
+    const restoreCart = () =>
+      Cart.updateOne(
+        { guestId, items: { $size: 0 } },
+        { $set: { items: claimedItems } },
+      );
+
+    try {
+      await Cart.populate(cart, { path: "items.itemId" });
+    } catch (error) {
+      await restoreCart();
+      throw error;
+    }
+
     const hasMissingItem = cart.items.some((item) => !item.itemId);
     if (hasMissingItem) {
+      await restoreCart();
       return res.status(400).json({
         success: false,
         message:
@@ -147,6 +174,7 @@ exports.cartPurchase = async (req, res, next) => {
 
     for (const item of cart.items) {
       if (item.quantity > item.itemId.itemQuantity) {
+        await restoreCart();
         return res.status(400).json({
           success: false,
           message: `الكمية المطلوبة من المنتج "${item.itemId.itemName}" غير متوفرة حالياً`,
@@ -166,8 +194,15 @@ exports.cartPurchase = async (req, res, next) => {
     order.totalPrice = totalAmount;
 
     // All or nothing: if one item ran out meanwhile, nothing is taken
-    const stockTaken = await takeStock(order.items);
+    let stockTaken;
+    try {
+      stockTaken = await takeStock(order.items);
+    } catch (error) {
+      await restoreCart();
+      throw error;
+    }
     if (!stockTaken) {
+      await restoreCart();
       return res.status(400).json({
         success: false,
         message:
@@ -182,9 +217,9 @@ exports.cartPurchase = async (req, res, next) => {
     } catch (error) {
       // No transaction (a local MongoDB has none): give the stock back by hand
       await returnStock(order.items);
+      await restoreCart();
       return next(error);
     }
-    await Cart.findOneAndUpdate({ guestId }, { $set: { items: [] } });
 
     res.status(201).json({
       success: true,

@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import styles from "./CompleteOrder.module.css";
 import { useOrderStore } from "../../store/useOrderStore";
@@ -29,6 +29,8 @@ export default function CompleteOrder({
   const { setItemsData } = useContext(ItemContext);
 
   const [submitting, setSubmitting] = useState(false);
+  // يمنع الضغط المزدوج السريع: الـ state يتحدث بعد إعادة الرسم، أما الـ ref فوراً
+  const submittingRef = useRef(false);
   // بعد نجاح الشراء: { orderId, confirmCode, expiresAt, whatsappUrl }
   const [confirmation, setConfirmation] = useState(null);
   const [formData, setFormData] = useState({
@@ -40,7 +42,8 @@ export default function CompleteOrder({
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (submitting) return;
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     try {
       setSubmitting(true);
       let result = null;
@@ -69,8 +72,15 @@ export default function CompleteOrder({
     } catch {
       // تم التعامل مع الخطأ في المخزن
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
+  }
+
+  // أثناء الإرسال لا نغلق النافذة، حتى لا يضيع رمز التأكيد إذا نجح الطلب
+  function closeForm() {
+    if (submittingRef.current) return;
+    onClose();
   }
 
   // خطوة تأكيد واتساب: الضغط خارج النافذة لا يغلقها، حتى لا يضيع الرمز بالغلط
@@ -95,9 +105,7 @@ export default function CompleteOrder({
   return (
     <div
       className={styles.bodyPage}
-      onClick={() => {
-        onClose();
-      }}
+      onClick={closeForm}
     >
       <form
         className={styles.formPage}
@@ -110,9 +118,8 @@ export default function CompleteOrder({
           type="button"
           className={styles.closeModal}
           aria-label={t("common.close")}
-          onClick={() => {
-            onClose();
-          }}
+          disabled={submitting}
+          onClick={closeForm}
         >
           ❌
         </button>
@@ -234,7 +241,8 @@ export default function CompleteOrder({
         <hr className={styles.hr} />
         <button
           type="submit"
-          className={styles.btnSubmit}
+          className={`${styles.btnSubmit} ${submitting ? styles.isSubmitting : ""}`}
+          aria-busy={submitting}
           disabled={
             !formData.fullName.trim() ||
             !formData.phoneNumber.trim() ||
@@ -242,7 +250,14 @@ export default function CompleteOrder({
             submitting
           }
         >
-          {submitting ? t("checkout.submitting") : t("checkout.submit")}
+          {submitting ? (
+            <>
+              <span className={styles.spinner} aria-hidden="true" />
+              {t("checkout.submitting")}
+            </>
+          ) : (
+            t("checkout.submit")
+          )}
         </button>
       </form>
     </div>
