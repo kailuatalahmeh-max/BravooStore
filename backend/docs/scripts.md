@@ -45,7 +45,21 @@ Creates the first admin account (usually `super_admin`), so you can log in to th
 - The password is saved hashed (`bcrypt`) and is **never printed**.
 - No email or password is written in the code.
 
-### 📱 Demo data: `seedPhoneShop.js`
+### 🛋️ Store products: `seedHomeShop.js`
+
+Fills the database in **`MONGO_URI`** (the same database the server uses) with **33 products** for the "Bravoo Home" store: sofas, armchairs and chairs, dining sets and tables, beds, storage, lighting, and decor. It works exactly like `seedPhoneShop.js` below (same modes, same backup, same checks). Run it from `backend/`:
+
+```bash
+node scripts/seedHomeShop.js --dry-run            # show only, change nothing
+node scripts/seedHomeShop.js                      # add the products that do not exist yet (by name)
+node scripts/seedHomeShop.js --dry-run --replace  # show what --replace would do
+node scripts/seedHomeShop.js --replace            # backup → delete ALL items (the old phones too) → add the 33 products
+```
+
+- To add more products later, add them to the `ITEMS` list in the script and run it **without** `--replace`: only the new names are added.
+- It refuses to run if two products in the list have the same name.
+
+### 📱 Old demo data: `seedPhoneShop.js`
 
 Fills the database in **`MONGO_URI2`** (not `MONGO_URI`) with **22 demo products** for the "Bravoo Phones" store: phones, earbuds, chargers, watches and a tablet. The products are not real. Some quantities are set on purpose to show the stock badges (`0` = out of stock, `2`–`4` = few left). Run it from `backend/`:
 
