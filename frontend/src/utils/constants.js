@@ -24,6 +24,7 @@ export const ORDER_TRANSITIONS = {
 export const ITEM_LIMITS = {
   NAME_MIN: 2,
   NAME_MAX: 100,
+  DESCRIPTION_MAX: 500, // نفس الحد في الـ backend
 
   MAX_NAME_LENGTH: 100,
   MAX_URL_LENGTH: 500,

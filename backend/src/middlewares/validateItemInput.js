@@ -6,6 +6,21 @@ exports.validateItemInput = (req, res, next) => {
     const itemPrice = Number(req.body.itemPrice);
     const itemQuantity = Number(req.body.itemQuantity);
 
+    // الوصف اختياري. غير مُرسل ← undefined (عند التعديل يبقى الوصف القديم،
+    // عند الإضافة يصبح ""). "" مُرسل عمداً ← يمسح الوصف.
+    // يجب أن يكون نصاً: كائن أو مصفوفة ← 400
+    const rawDescription = req.body.itemDescription;
+    const isDescriptionTypeInvalid =
+      rawDescription !== undefined &&
+      rawDescription !== null &&
+      typeof rawDescription !== "string";
+    const itemDescription =
+      typeof rawDescription === "string"
+        ? rawDescription.trim()
+        : rawDescription === null
+          ? ""
+          : undefined;
+
     let images = [];
 
     if (Array.isArray(req.body.images) && req.body.images.length > 0) {
@@ -76,6 +91,16 @@ exports.validateItemInput = (req, res, next) => {
         condition: images.length > ITEM_LIMITS.MAX_IMAGES_PER_ITEM,
         message: `الحد الأقصى للصور هو ${ITEM_LIMITS.MAX_IMAGES_PER_ITEM} صور`,
       },
+      {
+        condition: isDescriptionTypeInvalid,
+        message: "وصف المنتج يجب أن يكون نصاً",
+      },
+      {
+        condition:
+          typeof itemDescription === "string" &&
+          itemDescription.length > ITEM_LIMITS.MAX_DESCRIPTION_LENGTH,
+        message: `وصف المنتج يجب ألا يتجاوز ${ITEM_LIMITS.MAX_DESCRIPTION_LENGTH} حرفاً`,
+      },
     ];
 
     const firstError = validationRules.find((rule) => rule.condition);
@@ -92,6 +117,7 @@ exports.validateItemInput = (req, res, next) => {
       itemPrice,
       itemQuantity,
       images,
+      itemDescription,
     };
 
     next();

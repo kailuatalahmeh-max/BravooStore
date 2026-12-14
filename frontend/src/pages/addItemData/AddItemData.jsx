@@ -8,6 +8,7 @@ import { validateItem, hasErrors } from "../../validation/itemValidation";
 import { ItemContext } from "../../context/ItemContext";
 import ImageUploadButton from "../../components/imageUploadButton/ImageUploadButton";
 import ImagePreview from "../../components/imagePreview/ImagePreview";
+import DescriptionField from "../../components/descriptionField/DescriptionField";
 import { useAuthStore } from "../../store/useAuthStore";
 import { useAdminStore } from "../../store/useAdminStore";
 import { confirmDialog } from "../../store/useConfirmStore";
@@ -26,6 +27,7 @@ export default function AddItemData() {
   const [formInputData, setFormInputData] = useState({
     images: [{ imageURL: "" }],
     itemName: "",
+    itemDescription: "",
     itemPrice: "",
     itemQuantity: "",
   });
@@ -148,6 +150,13 @@ export default function AddItemData() {
             }}
           />
         </label>
+        <DescriptionField
+          inputClassName={styles.input}
+          value={formInputData.itemDescription}
+          onChange={(value) =>
+            setFormInputData((p) => ({ ...p, itemDescription: value }))
+          }
+        />
         <label>
           {t("itemForm.price")}
           <input

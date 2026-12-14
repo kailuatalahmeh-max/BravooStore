@@ -16,12 +16,14 @@ exports.getItemsData = async (req, res, next) => {
 
 exports.addItem = async (req, res, next) => {
   try {
-    const { itemName, itemPrice, itemQuantity, images } = req.validatedData;
+    const { itemName, itemPrice, itemQuantity, images, itemDescription } =
+      req.validatedData;
     const newItem = await Item.create({
       itemName,
       itemPrice,
       itemQuantity,
       images,
+      itemDescription: itemDescription ?? "",
     });
 
     res.status(201).json({
@@ -54,20 +56,25 @@ exports.deleteItem = async (req, res, next) => {
 
 exports.editItem = async (req, res, next) => {
   try {
-    const { itemName, itemPrice, itemQuantity, images } = req.validatedData;
+    const { itemName, itemPrice, itemQuantity, images, itemDescription } =
+      req.validatedData;
 
     const { id } = req.params;
 
+    const changes = {
+      images: images,
+      itemName: itemName,
+      itemPrice: itemPrice,
+      itemQuantity: itemQuantity,
+    };
+    // الوصف غير مُرسل ← يبقى القديم (لا نمسحه بالغلط)
+    if (itemDescription !== undefined) {
+      changes.itemDescription = itemDescription;
+    }
+
     const itemUpdated = await Item.findByIdAndUpdate(
       id,
-      {
-        $set: {
-          images: images,
-          itemName: itemName,
-          itemPrice: itemPrice,
-          itemQuantity: itemQuantity,
-        },
-      },
+      { $set: changes },
       {
         returnDocument: "after",
         runValidators: true,

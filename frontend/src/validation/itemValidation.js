@@ -16,6 +16,12 @@ function validateName(value) {
   return null;
 }
 
+// الوصف اختياري: فارغ = مسموح
+function validateDescription(value) {
+  if (toText(value).length > ITEM_LIMITS.DESCRIPTION_MAX) return "descriptionTooLong";
+  return null;
+}
+
 function validateNumber(value, regex, max) {
   const str = toText(value);
   if (!str) return "required";
@@ -39,6 +45,7 @@ function validateImages(images = []) {
 export function validateItem(values) {
   const errors = {
     itemName: validateName(values.itemName),
+    itemDescription: validateDescription(values.itemDescription),
     itemPrice: validateNumber(values.itemPrice, PRICE_REGEX, ITEM_LIMITS.MAX_PRICE),
     itemQuantity: validateNumber(values.itemQuantity, QUANTITY_REGEX, ITEM_LIMITS.MAX_QUANTITY),
     images: validateImages(values.images),

@@ -26,6 +26,8 @@ jobs:
 
       - run: npm run lint
 
+      - run: npm test
+
       # Only checks that the build works; Vercel makes the real build
       - run: npm run build
         env:

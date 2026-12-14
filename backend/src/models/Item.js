@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { ITEM_LIMITS } = require("../utils/constants");
 
 const imageSubSchema = new mongoose.Schema(
   {
@@ -22,6 +23,14 @@ const itemSchema = new mongoose.Schema(
     itemName: { type: String, required: true },
     itemPrice: { type: Number, required: true, min: 0 },
     itemQuantity: { type: Number, default: 0, min: 0 },
+    // وصف اختياري (المقاس، الخامة، اللون...). المنتجات القديمة قد لا تحمله:
+    // مع ‎.lean()‎ لا يُملأ الافتراضي، فالفرونت يعامل الغائب كأنه ""
+    itemDescription: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: ITEM_LIMITS.MAX_DESCRIPTION_LENGTH,
+    },
   },
   {
     timestamps: true,

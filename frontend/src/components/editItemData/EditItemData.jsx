@@ -9,6 +9,7 @@ import { validateItem, hasErrors } from "../../validation/itemValidation";
 import { ItemContext } from "../../context/ItemContext";
 import ImageUploadButton from "../imageUploadButton/ImageUploadButton";
 import ImagePreview from "../imagePreview/ImagePreview";
+import DescriptionField from "../descriptionField/DescriptionField";
 
 import { useItemImages } from "../../hooks/useItemImages";
 
@@ -31,6 +32,8 @@ export default function EditItemData({ onClose, item }) {
     return {
       images: getInitialImages(item),
       itemName: item.itemName,
+      // منتج قديم بدون وصف ← ""
+      itemDescription: item.itemDescription ?? "",
       itemPrice: item.itemPrice,
       itemQuantity: item.itemQuantity,
     };
@@ -154,6 +157,13 @@ export default function EditItemData({ onClose, item }) {
             className={styles.input}
           />
         </label>
+        <DescriptionField
+          inputClassName={styles.input}
+          value={itemEditing.itemDescription}
+          onChange={(value) =>
+            setItemEditing((p) => ({ ...p, itemDescription: value }))
+          }
+        />
         <label>
           {t("itemForm.price")}
           <input

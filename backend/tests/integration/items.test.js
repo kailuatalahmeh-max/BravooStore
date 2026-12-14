@@ -175,3 +175,122 @@ describe("Testing item operations with invalid or non-existent IDs", () => {
     expect(res.statusCode).toBe(404);
   });
 });
+
+describe("Item description", () => {
+  const withDescription = (itemDescription) => ({
+    ...validItemData,
+    itemDescription,
+  });
+  const addItem = async (body) => {
+    const { token } = await createTestAdmin("super_admin");
+    return request(app)
+      .post("/api/items")
+      .set("Authorization", `Bearer ${token}`)
+      .send(body);
+  };
+  const editItem = async (id, body) => {
+    const { token } = await createTestAdmin("super_admin");
+    return request(app)
+      .put(`/api/items/${id}`)
+      .set("Authorization", `Bearer ${token}`)
+      .send(body);
+  };
+
+  it("is saved trimmed, with its line breaks, when adding an item", async () => {
+    const res = await addItem(withDescription("  خشب زان\nالمقاس: 200×90 سم  "));
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body.data.itemDescription).toBe("خشب زان\nالمقاس: 200×90 سم");
+    const saved = await Item.findById(res.body.data._id).lean();
+    expect(saved.itemDescription).toBe("خشب زان\nالمقاس: 200×90 سم");
+  });
+
+  it("is optional: an item added without one gets an empty description", async () => {
+    const res = await addItem(validItemData);
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body.data.itemDescription).toBe("");
+  });
+
+  it("can be exactly 500 characters", async () => {
+    const res = await addItem(withDescription("أ".repeat(500)));
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body.data.itemDescription).toHaveLength(500);
+  });
+
+  it("over 500 characters is refused (400) and nothing is saved", async () => {
+    const res = await addItem(withDescription("أ".repeat(501)));
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toContain("500");
+    expect(await Item.countDocuments()).toBe(0);
+  });
+
+  it("refuses objects, arrays and numbers (400)", async () => {
+    for (const bad of [{ $gt: "" }, ["a", "b"], 123, true]) {
+      const res = await addItem(withDescription(bad));
+      expect(res.statusCode).toBe(400);
+      expect(res.body.success).toBe(false);
+    }
+    expect(await Item.countDocuments()).toBe(0);
+  });
+
+  it("an edit without a description keeps the old one", async () => {
+    const item = await Item.create(withDescription("وصف قديم"));
+
+    const res = await editItem(item._id, validEditedItemData);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.data.itemName).toBe(validEditedItemData.itemName);
+    expect(res.body.data.itemDescription).toBe("وصف قديم");
+  });
+
+  it("an edit with a new description changes it", async () => {
+    const item = await Item.create(withDescription("وصف قديم"));
+
+    const res = await editItem(item._id, {
+      ...validEditedItemData,
+      itemDescription: "وصف جديد",
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.data.itemDescription).toBe("وصف جديد");
+  });
+
+  it("an edit with an empty description clears it", async () => {
+    const item = await Item.create(withDescription("وصف قديم"));
+
+    const res = await editItem(item._id, {
+      ...validEditedItemData,
+      itemDescription: "   ",
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.data.itemDescription).toBe("");
+  });
+
+  it("an edit with a too long description is refused and keeps the old one", async () => {
+    const item = await Item.create(withDescription("وصف قديم"));
+
+    const res = await editItem(item._id, {
+      ...validEditedItemData,
+      itemDescription: "x".repeat(501),
+    });
+
+    expect(res.statusCode).toBe(400);
+    const saved = await Item.findById(item._id).lean();
+    expect(saved.itemDescription).toBe("وصف قديم");
+    expect(saved.itemName).toBe(validItemData.itemName);
+  });
+
+  it("GET /api/items returns the description", async () => {
+    await Item.create(withDescription("كنبة مريحة"));
+
+    const res = await request(app).get("/api/items");
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.itemsData[0].itemDescription).toBe("كنبة مريحة");
+  });
+});

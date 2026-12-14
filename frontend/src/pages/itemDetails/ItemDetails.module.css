@@ -125,6 +125,22 @@
   line-height: 1.25;
 }
 
+/* وصف المنتج: الأسطر الجديدة تظهر كما هي */
+.itemDescription {
+  margin: 0;
+  padding: 14px 18px;
+  background-color: #f5f3ff;
+  border: 1px solid #e0e7ff;
+  /* خط بلون المتجر على جهة بداية النص (يمين بالعربي، يسار بالإنجليزي) */
+  border-inline-start: 4px solid #667eea;
+  border-radius: 14px;
+  color: #44403c;
+  font-size: 1rem;
+  line-height: 1.8;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 /* ==========================================
    💰 قسم الأسعار
    ========================================== */

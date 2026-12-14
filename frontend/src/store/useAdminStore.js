@@ -69,6 +69,7 @@ export const useAdminStore = create((set, get) => ({
       .post(`${apiUrl}/api/items`, {
         images: images,
         itemName: formInputData.itemName.trim(),
+        itemDescription: String(formInputData.itemDescription ?? "").trim(),
         itemPrice: Number(formInputData.itemPrice),
         itemQuantity: Number(formInputData.itemQuantity),
       })
@@ -80,6 +81,7 @@ export const useAdminStore = create((set, get) => ({
         setFormInputData({
           images: [{ imageURL: "" }],
           itemName: "",
+          itemDescription: "",
           itemPrice: "",
           itemQuantity: "",
         });
@@ -101,6 +103,8 @@ export const useAdminStore = create((set, get) => ({
       .put(`${apiUrl}/api/items/${id}`, {
         images: images,
         itemName: itemEditing.itemName.trim(),
+        // يُرسل دائماً: "" = مسح الوصف عمداً
+        itemDescription: String(itemEditing.itemDescription ?? "").trim(),
         itemPrice: Number(itemEditing.itemPrice),
         itemQuantity: Number(itemEditing.itemQuantity),
       })

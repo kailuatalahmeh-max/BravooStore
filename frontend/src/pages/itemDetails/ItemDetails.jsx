@@ -108,6 +108,10 @@ export default function ItemDetails() {
         </div>
         <div className={styles.itemDetails}>
           <h2 className={styles.itemName}>{thisItem.itemName}</h2>
+          {/* نص عادي فقط (React يحمي من HTML)، والأسطر الجديدة تظهر كما كتبها الأدمن */}
+          {thisItem.itemDescription?.trim() && (
+            <p className={styles.itemDescription}>{thisItem.itemDescription}</p>
+          )}
           <div className={styles.priceSection}>
             <p className={styles.priceWord}>{t("item.price")}</p>
             <span className={styles.lastPrice}>{formatPrice(thisItem.itemPrice)}</span>
