@@ -1,0 +1,123 @@
+# 🛋️ Bravoo Home
+
+**English** | [العربية](README.ar.md)
+
+An online store for furniture and home furnishings: sofas, chairs, dining sets, beds, storage, lighting and decor. Customers order without an account and pay on delivery; each order is confirmed on WhatsApp with a one-time code.
+
+This repository holds the whole project:
+
+| Folder | What it is | Built with |
+| ------ | ---------- | ---------- |
+| [`backend/`](backend/README.md) | The API: products, cart, orders, admins, store settings | Node.js, Express, MongoDB (Mongoose) |
+| [`frontend/`](frontend/README.md) | The website: store pages and the admin dashboard | React 19, Vite, Zustand |
+
+Each folder has its own README with the full details.
+
+---
+
+## ✨ Features
+
+- **Store:** product list and product pages (up to 6 images, a description, stock badges), with Arabic (right-to-left) and English.
+- **Cart without login:** the cart is linked to a guest ID saved in the browser.
+- **Orders:** buy one product or the whole cart, then confirm on WhatsApp with a code. Customers can track or cancel their orders with the code and their phone number.
+- **Safe stock:** stock never goes below zero, even when several people buy at the same time, and the same cart can't be ordered twice.
+- **Admin dashboard:** products (images uploaded to Cloudinary or added by link), orders, admin accounts with roles (`admin`, `moderator`, `super_admin`), analytics, and store settings.
+- **Security:** rate limits, input validation, security headers, and role checks on every admin route.
+
+---
+
+## 📁 Structure
+
+```text
+Bravoo-Store/
+├── backend/          # API (Express + MongoDB), tests, scripts, docs
+├── frontend/         # Website (React + Vite), docs, screenshots
+└── structure.txt     # Full file tree
+```
+
+---
+
+## 🚀 Run it locally
+
+You need **Node.js 24** and **MongoDB** (local, or a free MongoDB Atlas database).
+
+### 1. Backend
+
+```bash
+cd backend
+npm install
+cp .env.example .env     # then fill in MONGO_URI and JWT_SECRET
+npm run dev              # http://localhost:5000
+```
+
+For local work, keep `FRONTEND_URL=http://localhost:5173` in `backend/.env`. It's the only address the API accepts requests from (CORS).
+
+### 2. Frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.development   # VITE_API_URL=http://localhost:5000
+npm run dev                        # http://localhost:5173
+```
+
+### 3. First-time setup
+
+Run these once, from `backend/`:
+
+```bash
+# 1. Create the first admin (set ADMIN_EMAIL and ADMIN_PASSWORD in backend/.env first)
+node scripts/addAdmin.js
+
+# 2. Save the store's WhatsApp number (orders don't work without it)
+node scripts/storeSettingsSeed.js +970599123456
+
+# 3. Add the 33 Bravoo Home products (check first with --dry-run)
+node scripts/seedHomeShop.js --dry-run
+node scripts/seedHomeShop.js
+```
+
+Then log in at `http://localhost:5173/admin/logIn`. Remove `ADMIN_PASSWORD` from `.env` after step 1 works.
+
+> `seedHomeShop.js --replace` deletes **all** products before adding the new ones (it saves a backup in `backend/backups/` first). See [scripts](backend/docs/scripts.md).
+
+---
+
+## 🧪 Tests
+
+| Folder | Command | What it checks |
+| ------ | ------- | -------------- |
+| `backend/` | `npm test` | API tests with Jest and Supertest, on an in-memory MongoDB (your database is never touched) |
+| `frontend/` | `npm test` | Form validation tests (Node's built-in test runner) |
+| `frontend/` | `npm run lint` | Code style (ESLint) |
+
+---
+
+## 🌐 Hosting
+
+| Part | Service | Setting for this repository |
+| ---- | ------- | --------------------------- |
+| Frontend | Vercel | **Root Directory:** `frontend` |
+| Backend | Render | **Root Directory:** `backend` |
+| Database | MongoDB Atlas | |
+
+Both parts now live in one repository, so each host must be told which folder to build. Set the same environment variables as in the `.env.example` files on each host.
+
+> The CI workflows are still in `backend/.github/` and `frontend/.github/`. GitHub only runs workflows from `.github/workflows/` at the top of the repository, so they don't run yet.
+
+---
+
+## 📖 Documentation
+
+| Topic | Link |
+| ----- | ---- |
+| API endpoints, roles | [backend/docs/api.md](backend/docs/api.md) |
+| Orders, WhatsApp confirm, stock | [backend/docs/orders.md](backend/docs/orders.md) |
+| Data models | [backend/docs/models.md](backend/docs/models.md) |
+| Security | [backend/docs/security.md](backend/docs/security.md) |
+| Scripts (admin, products, maintenance) | [backend/docs/scripts.md](backend/docs/scripts.md) |
+| Backend tests | [backend/docs/testing.md](backend/docs/testing.md) |
+| How the website works | [frontend/docs/flows.md](frontend/docs/flows.md) |
+| Languages and prices | [frontend/docs/i18n.md](frontend/docs/i18n.md) |
