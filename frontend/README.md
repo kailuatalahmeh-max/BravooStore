@@ -1,6 +1,6 @@
 # 🛒 E-Commerce Store — Frontend
 
-[![CI](https://github.com/kailuatalahmeh-max/ecommerce-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/kailuatalahmeh-max/ecommerce-frontend/actions/workflows/ci.yml)
+[![CI](https://github.com/kailuatalahmeh-max/BravooStore/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/kailuatalahmeh-max/BravooStore/actions/workflows/frontend-ci.yml)
 
 **English** | [العربية](README.ar.md)
 

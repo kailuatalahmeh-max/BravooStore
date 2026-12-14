@@ -1,5 +1,8 @@
 # 🛋️ Bravoo Home
 
+[![Backend tests](https://github.com/kailuatalahmeh-max/BravooStore/actions/workflows/backend-tests.yml/badge.svg)](https://github.com/kailuatalahmeh-max/BravooStore/actions/workflows/backend-tests.yml)
+[![Frontend CI](https://github.com/kailuatalahmeh-max/BravooStore/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/kailuatalahmeh-max/BravooStore/actions/workflows/frontend-ci.yml)
+
 [English](README.md) | **العربية**
 
 متجر إلكتروني للأثاث والمفروشات المنزلية: كنب، كراسي، أطقم سفرة، أسرّة، تخزين، إضاءة وديكور. الزبون يطلب بدون حساب ويدفع عند الاستلام، وكل طلب يُؤكَّد عبر واتساب برمز يُستخدم مرة واحدة.
@@ -105,7 +108,7 @@ node scripts/seedHomeShop.js
 
 الجزءان الآن في مستودع واحد، لذلك يجب أن تحدد لكل استضافة أي مجلد تبنيه. ضع نفس متغيرات البيئة الموجودة في ملفات `.env.example` في كل استضافة.
 
-> ملفات الـ CI ما زالت في `backend/.github/` و `frontend/.github/`. GitHub يشغّل فقط الملفات الموجودة في `.github/workflows/` في أعلى المستودع، لذلك لا تعمل حالياً.
+> GitHub Actions يشغّل الفحوصات مع كل push و pull request على `main` (الملفات في [`.github/workflows/`](.github/workflows)): **Backend tests** عند تغيّر `backend/`، و **Frontend CI** (فحص الكود، الاختبارات، البناء) عند تغيّر `frontend/`.
 
 ---
 

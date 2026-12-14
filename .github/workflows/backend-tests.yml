@@ -1,10 +1,17 @@
-name: Tests
+name: Backend tests
 
+# Runs only when the backend (or this file) changes
 on:
   push:
     branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-tests.yml"
   pull_request:
     branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-tests.yml"
 
 permissions:
   contents: read
@@ -14,6 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
+    # Every "run" step works inside backend/
+    defaults:
+      run:
+        working-directory: backend
+
     steps:
       - uses: actions/checkout@v4
 
@@ -21,12 +33,13 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: backend/package-lock.json
 
       # mongodb-memory-server downloads a MongoDB binary on the first run; keep it between runs
       - uses: actions/cache@v4
         with:
           path: ~/.cache/mongodb-binaries
-          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('backend/package-lock.json') }}
 
       - run: npm ci
 

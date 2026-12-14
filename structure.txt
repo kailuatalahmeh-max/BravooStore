@@ -1,13 +1,14 @@
 Bravoo-Store
+├── .github
+│   └── workflows
+│       ├── backend-tests.yml
+│       └── frontend-ci.yml
 ├── README.ar.md
 ├── README.md
 ├── backend
 │   ├── .env
 │   ├── .env.example
 │   ├── .env.testing
-│   ├── .github
-│   │   └── workflows
-│   │       └── tests.yml
 │   ├── .gitignore
 │   ├── .gitpod.yml
 │   ├── README.ar.md
@@ -118,9 +119,6 @@ Bravoo-Store
 ├── frontend
 │   ├── .env.development
 │   ├── .env.example
-│   ├── .github
-│   │   └── workflows
-│   │       └── ci.yml
 │   ├── .gitignore
 │   ├── README.ar.md
 │   ├── README.md

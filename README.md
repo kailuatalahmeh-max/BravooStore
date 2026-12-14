@@ -1,5 +1,8 @@
 # 🛋️ Bravoo Home
 
+[![Backend tests](https://github.com/kailuatalahmeh-max/BravooStore/actions/workflows/backend-tests.yml/badge.svg)](https://github.com/kailuatalahmeh-max/BravooStore/actions/workflows/backend-tests.yml)
+[![Frontend CI](https://github.com/kailuatalahmeh-max/BravooStore/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/kailuatalahmeh-max/BravooStore/actions/workflows/frontend-ci.yml)
+
 **English** | [العربية](README.ar.md)
 
 An online store for furniture and home furnishings: sofas, chairs, dining sets, beds, storage, lighting and decor. Customers order without an account and pay on delivery; each order is confirmed on WhatsApp with a one-time code.
@@ -105,7 +108,7 @@ Then log in at `http://localhost:5173/admin/logIn`. Remove `ADMIN_PASSWORD` from
 
 Both parts now live in one repository, so each host must be told which folder to build. Set the same environment variables as in the `.env.example` files on each host.
 
-> The CI workflows are still in `backend/.github/` and `frontend/.github/`. GitHub only runs workflows from `.github/workflows/` at the top of the repository, so they don't run yet.
+> GitHub Actions runs the checks on every push and pull request to `main` (workflows in [`.github/workflows/`](.github/workflows)): **Backend tests** when `backend/` changes, and **Frontend CI** (lint, tests, build) when `frontend/` changes.
 
 ---
 

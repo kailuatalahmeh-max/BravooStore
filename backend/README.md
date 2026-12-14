@@ -1,6 +1,6 @@
 # 🛒 E-Commerce Store — Backend API
 
-[![Tests](https://github.com/kailuatalahmeh-max/ecommerce-api/actions/workflows/tests.yml/badge.svg)](https://github.com/kailuatalahmeh-max/ecommerce-api/actions/workflows/tests.yml)
+[![Tests](https://github.com/kailuatalahmeh-max/BravooStore/actions/workflows/backend-tests.yml/badge.svg)](https://github.com/kailuatalahmeh-max/BravooStore/actions/workflows/backend-tests.yml)
 
 **English** | [العربية](README.ar.md)
 
