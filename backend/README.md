@@ -4,10 +4,6 @@
 
 **English** | [العربية](README.ar.md)
 
-🔗 **Live demo:** [ecommerce-frontend-chi-flax.vercel.app](https://ecommerce-frontend-chi-flax.vercel.app) · **API:** [ecommerce-api-dfun.onrender.com/health](https://ecommerce-api-dfun.onrender.com/health)
-
-> Free hosting: the first visit can take about 1 minute while the server wakes up.
-
 A backend for an online store, built with **Express.js** and **MongoDB**. It supports:
 
 - Product management, with up to 6 images per product, uploaded to **Cloudinary** (signed upload) or added by link.
@@ -22,7 +18,7 @@ A backend for an online store, built with **Express.js** and **MongoDB**. It sup
 
 > 💡 This is my first real backend project. I built it after about one and a half months of learning Express.js and MongoDB.
 
-> This file is about the backend only. The frontend is in a separate repository: [ecommerce-frontend](https://github.com/kailuatalahmeh-max/ecommerce-frontend/blob/main/README.md).
+> This file is about the backend only. The frontend is in the [`frontend/`](../frontend/README.md) folder of this repository, and the [main README](../README.md) shows how to run both.
 
 > 📖 The details (API, orders, models, security, scripts, tests) are in the [`docs/`](#-documentation) folder.
 

@@ -126,4 +126,4 @@
 
 **فحص الفورم** (`validation/itemValidation.js`): الاسم 2–100 حرف؛ السعر والكمية أرقام `0` أو أكثر (السعر حتى خانتين عشريتين، والكمية عدد صحيح)، مثل الـ backend؛ 1–6 صور، كل رابط يبدأ بـ `http://` أو `https://`. ما دام هناك خطأ، يبقى زر الحفظ معطّلاً. حقلا السعر والكمية (صفحة الإضافة ونافذة التعديل)، وحقل الكمية في صفحة المنتج، يعرضون الأرقام `0-9` حتى في العربية (`lang="en"`).
 
-> جهة الـ Backend: [رفع الصور (Cloudinary)](https://github.com/kailuatalahmeh-max/ecommerce-api/blob/main/docs/ar/api.md#-رفع-الصور-cloudinary).
+> جهة الـ Backend: [رفع الصور (Cloudinary)](../../../backend/docs/ar/api.md#-رفع-الصور-cloudinary).

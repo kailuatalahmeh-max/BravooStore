@@ -4,10 +4,6 @@
 
 [English](README.md) | **العربية**
 
-🔗 **تجربة مباشرة:** [ecommerce-frontend-chi-flax.vercel.app](https://ecommerce-frontend-chi-flax.vercel.app) · **الـ API:** [ecommerce-api-dfun.onrender.com/health](https://ecommerce-api-dfun.onrender.com/health)
-
-> استضافة مجانية: أول زيارة قد تأخذ حوالي دقيقة حتى يستيقظ السيرفر.
-
 باك إند لمتجر إلكتروني مبني باستخدام **Express.js** و **MongoDB**، ويدعم:
 
 - إدارة المنتجات مع حتى 6 صور للمنتج الواحد، تُرفع إلى **Cloudinary** (رفع موقَّع) أو تُضاف برابط.
@@ -22,7 +18,7 @@
 
 > 💡 هذا أول مشروع Backend حقيقي لي. بنيته بعد حوالي شهر ونصف من تعلم Express.js و MongoDB.
 
-> هذا الملف يخص الـ Backend فقط. الـ Frontend موجود في مستودع منفصل: [ecommerce-frontend](https://github.com/kailuatalahmeh-max/ecommerce-frontend/blob/main/README.ar.md).
+> هذا الملف يخص الـ Backend فقط. الـ Frontend موجود في مجلد [`frontend/`](../frontend/README.ar.md) في نفس المستودع، و[الملف الرئيسي](../README.ar.md) يشرح كيف تشغّل الاثنين.
 
 > 📖 التفاصيل (الـ API، الطلبات، النماذج، الحماية، السكربتات، الاختبارات) موجودة في مجلد [`docs/`](#-التوثيق).
 
