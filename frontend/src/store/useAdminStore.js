@@ -5,6 +5,18 @@ import i18n from "../i18n";
 import { confirmDialog } from "./useConfirmStore";
 const apiUrl = import.meta.env.VITE_API_URL;
 
+// With variants the server works out the price and stock from them,
+// so only options + variants are sent. Without: the price and quantity
+// (and options/variants only when given, e.g. [] + [] to remove them).
+function itemPriceAndVariants(values, variantData) {
+  if (variantData?.variants?.length) return variantData;
+  return {
+    itemPrice: Number(values.itemPrice),
+    itemQuantity: Number(values.itemQuantity),
+    ...(variantData && variantData),
+  };
+}
+
 export const useAdminStore = create((set, get) => ({
   adminsData: [],
   ordersData: [],
@@ -55,7 +67,14 @@ export const useAdminStore = create((set, get) => ({
     return saved;
   },
 
-  addItem: ({ formInputData, setFormInputData, setItemsData }) => {
+  // variantData: { options, variants } or null (a product with one price)
+  addItem: ({
+    formInputData,
+    variantData,
+    resetVariants,
+    setFormInputData,
+    setItemsData,
+  }) => {
     const images = (
       Array.isArray(formInputData.images) ? formInputData.images : []
     )
@@ -70,8 +89,7 @@ export const useAdminStore = create((set, get) => ({
         images: images,
         itemName: formInputData.itemName.trim(),
         itemDescription: String(formInputData.itemDescription ?? "").trim(),
-        itemPrice: Number(formInputData.itemPrice),
-        itemQuantity: Number(formInputData.itemQuantity),
+        ...itemPriceAndVariants(formInputData, variantData),
       })
       .then((response) => {
         toast.success(i18n.t("itemForm.added"), {
@@ -85,6 +103,7 @@ export const useAdminStore = create((set, get) => ({
           itemPrice: "",
           itemQuantity: "",
         });
+        resetVariants?.();
         setItemsData((p) => [...p, newProductFromServer]);
       })
       .catch((err) => {
@@ -92,7 +111,8 @@ export const useAdminStore = create((set, get) => ({
       });
   },
 
-  editItem: ({ id, itemEditing, setItemsData, onClose }) => {
+  // variantData: { options, variants }, or null = leave them as they are
+  editItem: ({ id, itemEditing, variantData, setItemsData, onClose }) => {
     const images = (Array.isArray(itemEditing.images) ? itemEditing.images : [])
       .map((img) => ({
         imageURL: String(img.imageURL || "").trim(),
@@ -105,8 +125,7 @@ export const useAdminStore = create((set, get) => ({
         itemName: itemEditing.itemName.trim(),
         // يُرسل دائماً: "" = مسح الوصف عمداً
         itemDescription: String(itemEditing.itemDescription ?? "").trim(),
-        itemPrice: Number(itemEditing.itemPrice),
-        itemQuantity: Number(itemEditing.itemQuantity),
+        ...itemPriceAndVariants(itemEditing, variantData),
       })
       .then((response) => {
         const updatedItem = response.data?.data;

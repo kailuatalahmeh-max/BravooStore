@@ -383,5 +383,38 @@
     "topRegions": "📍 Top regions",
     "noOrders": "No orders yet.",
     "regionOrders": "{{count}} orders"
+  },
+  "variants": {
+    "enable": "This product has options (color, size...)",
+    "hint": "Write each option and its values separated by commas, e.g. Color: Grey, Beige. Each combination gets its own price and stock. Untick a combination that is not made.",
+    "optionName": "Option name",
+    "optionNamePlaceholder": "Option (e.g. Color)",
+    "optionValues": "Option values",
+    "optionValuesPlaceholder": "Values: Grey, Beige, Green",
+    "removeOption": "Remove this option",
+    "addOption": "➕ Add option",
+    "made": "Made",
+    "madeLabel": "{{name}} is made",
+    "variant": "Variant",
+    "price": "Price",
+    "quantity": "Stock",
+    "priceOf": "Price of {{name}}",
+    "quantityOf": "Stock of {{name}}",
+    "copyFirst": "Copy the first row's price and stock to all",
+    "errors": {
+      "noOptions": "Add at least one option, or turn options off",
+      "tooManyOptions": "At most {{MAX_OPTIONS}} options",
+      "optionNameRequired": "Every option needs a name",
+      "optionNameTooLong": "An option name can have at most {{MAX_OPTION_NAME}} characters",
+      "optionNameChars": "An option name can't contain a dot (.) or start with $",
+      "valuesRequired": "Every option needs at least one value",
+      "tooManyValues": "At most {{MAX_VALUES}} values per option",
+      "valueTooLong": "A value can have at most {{MAX_OPTION_VALUE}} characters",
+      "duplicateOption": "Two options have the same name",
+      "noVariants": "Tick at least one combination",
+      "tooManyVariants": "At most {{MAX_VARIANTS}} combinations",
+      "rowPrice": "Every ticked combination needs a valid price",
+      "rowQuantity": "Every ticked combination needs a whole-number stock"
+    }
   }
 }

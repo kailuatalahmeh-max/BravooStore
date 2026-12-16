@@ -9,6 +9,12 @@ import { ItemContext } from "../../context/ItemContext";
 import ImageUploadButton from "../../components/imageUploadButton/ImageUploadButton";
 import ImagePreview from "../../components/imagePreview/ImagePreview";
 import DescriptionField from "../../components/descriptionField/DescriptionField";
+import VariantsEditor from "../../components/variantsEditor/VariantsEditor";
+import {
+  emptyVariantForm,
+  validateVariantForm,
+  variantsPayload,
+} from "../../utils/variantForm";
 import { useAuthStore } from "../../store/useAuthStore";
 import { useAdminStore } from "../../store/useAdminStore";
 import { confirmDialog } from "../../store/useConfirmStore";
@@ -32,10 +38,15 @@ export default function AddItemData() {
     itemQuantity: "",
   });
 
+  // Options and variants (color, size...): off = a product with one price
+  const [variantForm, setVariantForm] = useState(emptyVariantForm);
+
   /*<----STATES----> */
 
-  const errors = validateItem(formInputData);
-  const isInvalid = hasErrors(errors);
+  const withVariants = variantForm.enabled;
+  const errors = validateItem(formInputData, { withVariants });
+  const isInvalid =
+    hasErrors(errors) || validateVariantForm(variantForm) !== null;
 
   const { handleAddImageField, handleRemoveImageField, handleImageChange } =
     useItemImages(formInputData, setFormInputData);
@@ -76,6 +87,8 @@ export default function AddItemData() {
       onConfirm: () =>
         addItem({
           formInputData: finalData,
+          variantData: withVariants ? variantsPayload(variantForm) : null,
+          resetVariants: () => setVariantForm(emptyVariantForm()),
           setFormInputData: setFormInputData,
           setItemsData: setItemsData,
         }),
@@ -157,40 +170,50 @@ export default function AddItemData() {
             setFormInputData((p) => ({ ...p, itemDescription: value }))
           }
         />
-        <label>
-          {t("itemForm.price")}
-          <input
-            type="number"
-            lang="en" // أرقام إنجليزية (0-9) حتى في العربية
-            required
-            placeholder={t("itemForm.pricePlaceholder")}
-            step="any"
-            className={styles.input}
-            value={formInputData.itemPrice}
-            onChange={(e) => {
-              setFormInputData((p) => {
-                return { ...p, itemPrice: e.target.value };
-              });
-            }}
-          />
-        </label>
-        <label>
-          {t("itemForm.quantity")}
-          <input
-            type="number"
-            lang="en" // أرقام إنجليزية (0-9) حتى في العربية
-            required
-            placeholder={t("itemForm.quantityPlaceholder")}
-            step="1"
-            className={styles.input}
-            value={formInputData.itemQuantity}
-            onChange={(e) => {
-              setFormInputData((p) => {
-                return { ...p, itemQuantity: e.target.value };
-              });
-            }}
-          />
-        </label>
+        <VariantsEditor
+          inputClassName={styles.input}
+          value={variantForm}
+          onChange={setVariantForm}
+        />
+        {/* With variants, each variant has its own price and stock */}
+        {!withVariants && (
+          <>
+            <label>
+              {t("itemForm.price")}
+              <input
+                type="number"
+                lang="en" // أرقام إنجليزية (0-9) حتى في العربية
+                required
+                placeholder={t("itemForm.pricePlaceholder")}
+                step="any"
+                className={styles.input}
+                value={formInputData.itemPrice}
+                onChange={(e) => {
+                  setFormInputData((p) => {
+                    return { ...p, itemPrice: e.target.value };
+                  });
+                }}
+              />
+            </label>
+            <label>
+              {t("itemForm.quantity")}
+              <input
+                type="number"
+                lang="en" // أرقام إنجليزية (0-9) حتى في العربية
+                required
+                placeholder={t("itemForm.quantityPlaceholder")}
+                step="1"
+                className={styles.input}
+                value={formInputData.itemQuantity}
+                onChange={(e) => {
+                  setFormInputData((p) => {
+                    return { ...p, itemQuantity: e.target.value };
+                  });
+                }}
+              />
+            </label>
+          </>
+        )}
         <button
           type="submit"
           className={styles.buttonSendItemData}

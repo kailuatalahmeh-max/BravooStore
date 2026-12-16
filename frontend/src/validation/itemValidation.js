@@ -33,6 +33,11 @@ function validateNumber(value, regex, max) {
   return null;
 }
 
+export const validatePrice = (value) =>
+  validateNumber(value, PRICE_REGEX, ITEM_LIMITS.MAX_PRICE);
+export const validateQuantity = (value) =>
+  validateNumber(value, QUANTITY_REGEX, ITEM_LIMITS.MAX_QUANTITY);
+
 function validateImages(images = []) {
   const urls = images.map((img) => toText(img.imageURL)).filter(Boolean);
   if (urls.length === 0) return "atLeastOneImage";
@@ -42,12 +47,13 @@ function validateImages(images = []) {
 }
 
 // ترجع object فيه الحقول الغلط بس. مثال: { itemName: "nameTooShort" }
-export function validateItem(values) {
+// withVariants: السعر والكمية من الأنواع، فلا نفحص حقلي المنتج
+export function validateItem(values, { withVariants = false } = {}) {
   const errors = {
     itemName: validateName(values.itemName),
     itemDescription: validateDescription(values.itemDescription),
-    itemPrice: validateNumber(values.itemPrice, PRICE_REGEX, ITEM_LIMITS.MAX_PRICE),
-    itemQuantity: validateNumber(values.itemQuantity, QUANTITY_REGEX, ITEM_LIMITS.MAX_QUANTITY),
+    itemPrice: withVariants ? null : validatePrice(values.itemPrice),
+    itemQuantity: withVariants ? null : validateQuantity(values.itemQuantity),
     images: validateImages(values.images),
   };
   return Object.fromEntries(Object.entries(errors).filter(([, error]) => error));

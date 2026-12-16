@@ -383,5 +383,38 @@
     "topRegions": "📍 المناطق الأكثر طلباً",
     "noOrders": "لا توجد طلبات مسجلة بعد.",
     "regionOrders": "{{count}} طلبات"
+  },
+  "variants": {
+    "enable": "لهذا المنتج خيارات (اللون، المقاس...)",
+    "hint": "اكتب كل خيار وقيمه مفصولة بفواصل، مثل: اللون: رمادي، بيج. لكل نوع سعره ومخزونه. أزل العلامة عن النوع غير المتوفر.",
+    "optionName": "اسم الخيار",
+    "optionNamePlaceholder": "الخيار (مثل اللون)",
+    "optionValues": "قيم الخيار",
+    "optionValuesPlaceholder": "القيم: رمادي، بيج، أخضر",
+    "removeOption": "حذف هذا الخيار",
+    "addOption": "➕ إضافة خيار",
+    "made": "متوفر",
+    "madeLabel": "{{name}} متوفر",
+    "variant": "النوع",
+    "price": "السعر",
+    "quantity": "المخزون",
+    "priceOf": "سعر {{name}}",
+    "quantityOf": "مخزون {{name}}",
+    "copyFirst": "انسخ سعر ومخزون أول سطر للكل",
+    "errors": {
+      "noOptions": "أضف خياراً واحداً على الأقل، أو ألغِ الخيارات",
+      "tooManyOptions": "الحد الأقصى {{MAX_OPTIONS}} خيارات",
+      "optionNameRequired": "كل خيار يحتاج اسماً",
+      "optionNameTooLong": "اسم الخيار بحد أقصى {{MAX_OPTION_NAME}} حرفاً",
+      "optionNameChars": "اسم الخيار لا يحتوي على نقطة (.) ولا يبدأ بـ $",
+      "valuesRequired": "كل خيار يحتاج قيمة واحدة على الأقل",
+      "tooManyValues": "الحد الأقصى {{MAX_VALUES}} قيمة لكل خيار",
+      "valueTooLong": "القيمة بحد أقصى {{MAX_OPTION_VALUE}} حرفاً",
+      "duplicateOption": "يوجد خياران بنفس الاسم",
+      "noVariants": "اختر نوعاً واحداً متوفراً على الأقل",
+      "tooManyVariants": "الحد الأقصى {{MAX_VARIANTS}} نوعاً",
+      "rowPrice": "كل نوع متوفر يحتاج سعراً صحيحاً",
+      "rowQuantity": "كل نوع متوفر يحتاج مخزوناً (عدد صحيح)"
+    }
   }
 }

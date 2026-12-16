@@ -10,6 +10,12 @@ import { ItemContext } from "../../context/ItemContext";
 import ImageUploadButton from "../imageUploadButton/ImageUploadButton";
 import ImagePreview from "../imagePreview/ImagePreview";
 import DescriptionField from "../descriptionField/DescriptionField";
+import VariantsEditor from "../variantsEditor/VariantsEditor";
+import {
+  validateVariantForm,
+  variantFormFromItem,
+  variantsPayload,
+} from "../../utils/variantForm";
 
 import { useItemImages } from "../../hooks/useItemImages";
 
@@ -44,8 +50,16 @@ export default function EditItemData({ onClose, item }) {
   const { handleAddImageField, handleRemoveImageField, handleImageChange } =
     useItemImages(itemEditing, setItemEditing);
 
-  const errors = validateItem(itemEditing);
-  const isInvalid = hasErrors(errors);
+  // Options and variants (color, size...), filled from the product
+  const [variantForm, setVariantForm] = useState(() =>
+    variantFormFromItem(item),
+  );
+  const withVariants = variantForm.enabled;
+  const hadVariants = item.variants?.length > 0;
+
+  const errors = validateItem(itemEditing, { withVariants });
+  const isInvalid =
+    hasErrors(errors) || validateVariantForm(variantForm) !== null;
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -78,6 +92,10 @@ export default function EditItemData({ onClose, item }) {
         editItem({
           id: item._id,
           itemEditing: finalItemEditing,
+          // On: the variants. Turned off: [] and [] removes them.
+          // Never had any: not sent (the server keeps [])
+          variantData:
+            withVariants || hadVariants ? variantsPayload(variantForm) : null,
           setItemsData,
           onClose,
         }),
@@ -164,35 +182,45 @@ export default function EditItemData({ onClose, item }) {
             setItemEditing((p) => ({ ...p, itemDescription: value }))
           }
         />
-        <label>
-          {t("itemForm.price")}
-          <input
-            type="number"
-            lang="en" // أرقام إنجليزية (0-9) حتى في العربية، مثل باقي الموقع
-            placeholder={t("itemForm.newPricePlaceholder")}
-            value={itemEditing.itemPrice}
-            onChange={(e) => {
-              setItemEditing((p) => ({ ...p, itemPrice: e.target.value }));
-            }}
-            className={styles.input}
-          />
-        </label>
-        <label>
-          {t("itemForm.quantity")}
-          <input
-            type="number"
-            lang="en" // أرقام إنجليزية (0-9) حتى في العربية
-            placeholder={t("itemForm.quantityPlaceholder")}
-            value={itemEditing.itemQuantity}
-            onChange={(e) => {
-              setItemEditing((p) => ({
-                ...p,
-                itemQuantity: e.target.value,
-              }));
-            }}
-            className={styles.input}
-          />
-        </label>
+        <VariantsEditor
+          inputClassName={styles.input}
+          value={variantForm}
+          onChange={setVariantForm}
+        />
+        {/* With variants, each variant has its own price and stock */}
+        {!withVariants && (
+          <>
+            <label>
+              {t("itemForm.price")}
+              <input
+                type="number"
+                lang="en" // أرقام إنجليزية (0-9) حتى في العربية، مثل باقي الموقع
+                placeholder={t("itemForm.newPricePlaceholder")}
+                value={itemEditing.itemPrice}
+                onChange={(e) => {
+                  setItemEditing((p) => ({ ...p, itemPrice: e.target.value }));
+                }}
+                className={styles.input}
+              />
+            </label>
+            <label>
+              {t("itemForm.quantity")}
+              <input
+                type="number"
+                lang="en" // أرقام إنجليزية (0-9) حتى في العربية
+                placeholder={t("itemForm.quantityPlaceholder")}
+                value={itemEditing.itemQuantity}
+                onChange={(e) => {
+                  setItemEditing((p) => ({
+                    ...p,
+                    itemQuantity: e.target.value,
+                  }));
+                }}
+                className={styles.input}
+              />
+            </label>
+          </>
+        )}
         <div className={styles.btnsAction}>
           <button
             type="submit"
@@ -204,7 +232,10 @@ export default function EditItemData({ onClose, item }) {
           <button
             type="button"
             className="btn-global btn-danger"
-            onClick={() => setItemEditing(getInitialState(item))}
+            onClick={() => {
+              setItemEditing(getInitialState(item));
+              setVariantForm(variantFormFromItem(item));
+            }}
           >
             {t("itemForm.reset")}
           </button>
