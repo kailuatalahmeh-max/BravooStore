@@ -2,6 +2,11 @@ const mongoose = require("mongoose");
 const Cart = require("../models/Cart");
 const Item = require("../models/Item");
 const { UUID_V4_REGEX } = require("../utils/constants");
+const {
+  readVariantId,
+  resolveVariant,
+  variantErrorBody,
+} = require("../utils/variants");
 
 exports.addToCart = async (req, res, next) => {
   try {
@@ -32,6 +37,13 @@ exports.addToCart = async (req, res, next) => {
       });
     }
 
+    const { variantId, error: variantIdError } = readVariantId(
+      req.body.variantId,
+    );
+    if (variantIdError) {
+      return res.status(400).json(variantErrorBody(variantIdError));
+    }
+
     const itemExists = await Item.findById(itemId);
     if (!itemExists) {
       return res.status(404).json({
@@ -40,37 +52,51 @@ exports.addToCart = async (req, res, next) => {
       });
     }
 
+    const picked = resolveVariant(itemExists, variantId);
+    if (picked.error) {
+      return res.status(400).json(variantErrorBody(picked.error));
+    }
+    const available = picked.variant
+      ? picked.variant.quantity
+      : itemExists.itemQuantity;
+
     let cart = await Cart.findOne({ guestId });
 
     let currentQuantityInCart = 0;
     let itemIndex = -1;
 
+    // One cart row per product + variant (two colors of a sofa = two rows)
     if (cart) {
-      itemIndex = cart.items.findIndex((p) => p.itemId.toString() === itemId);
+      itemIndex = cart.items.findIndex(
+        (p) =>
+          p.itemId.toString() === itemId &&
+          String(p.variantId ?? "") === String(variantId ?? ""),
+      );
       currentQuantityInCart =
         itemIndex > -1 ? cart.items[itemIndex].quantity : 0;
     }
 
     const targetQuantity = currentQuantityInCart + quantity;
 
-    if (itemExists.itemQuantity < targetQuantity) {
+    if (available < targetQuantity) {
       return res.status(400).json({
         success: false,
-        message: `الكمية المطلوبة غير متوفرة! الحد الأقصى المتاح هو ${itemExists.itemQuantity}`,
+        message: `الكمية المطلوبة غير متوفرة! الحد الأقصى المتاح هو ${available}`,
       });
     }
 
+    const newRow = { itemId, quantity, ...(variantId && { variantId }) };
     if (cart) {
       if (itemIndex > -1) {
         cart.items[itemIndex].quantity = targetQuantity;
       } else {
-        cart.items.push({ itemId, quantity });
+        cart.items.push(newRow);
       }
       await cart.save();
     } else {
       cart = await Cart.create({
         guestId,
-        items: [{ itemId, quantity }],
+        items: [newRow],
       });
     }
 
@@ -163,7 +189,13 @@ exports.increaseQuantity = async (req, res, next) => {
       });
     }
 
-    const maxAvailable = itemInCart.itemId.itemQuantity;
+    const picked = resolveVariant(itemInCart.itemId, itemInCart.variantId);
+    if (picked.error) {
+      return res.status(400).json(variantErrorBody(picked.error));
+    }
+    const maxAvailable = picked.variant
+      ? picked.variant.quantity
+      : itemInCart.itemId.itemQuantity;
 
     const updatedCart = await Cart.findOneAndUpdate(
       {

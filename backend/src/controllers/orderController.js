@@ -7,7 +7,18 @@ const {
   buildWhatsAppUrl,
   confirmOrderByCode,
 } = require("../services/orderConfirmation.service");
-const { returnStock, takeStock } = require("../services/stock.service");
+const {
+  returnStock,
+  takeStock,
+  takeStockQuery,
+} = require("../services/stock.service");
+const {
+  findVariantById,
+  readVariantId,
+  resolveVariant,
+  variantErrorBody,
+  variantLabel,
+} = require("../utils/variants");
 
 const CONFIRM_ERRORS = {
   INVALID_CODE: { status: 400, message: "رمز التأكيد غير صالح!" },
@@ -43,25 +54,37 @@ exports.directPurchase = async (req, res, next) => {
       });
     }
 
-    const updatedItem = await Item.findOneAndUpdate(
-      {
-        _id: itemId,
-        itemQuantity: { $gte: quantity },
-      },
-      {
-        $inc: { itemQuantity: -quantity },
-      },
-      { returnDocument: "after" },
+    const { variantId, error: variantIdError } = readVariantId(
+      req.body.variantId,
     );
+    if (variantIdError) {
+      return res.status(400).json(variantErrorBody(variantIdError));
+    }
+
+    const notFound = () =>
+      res.status(404).json({
+        success: false,
+        message: "المنتج غير موجود أو تم حذفه!",
+      });
+
+    // Check the variant choice first, so a missing one gets a clear message
+    const item = await Item.findById(itemId).lean();
+    if (!item) return notFound();
+
+    const picked = resolveVariant(item, variantId);
+    if (picked.error) {
+      return res.status(400).json(variantErrorBody(picked.error));
+    }
+
+    // Take the stock in one atomic step (the variant's and the total)
+    const { filter, update } = takeStockQuery({ itemId, variantId, quantity });
+    const updatedItem = await Item.findOneAndUpdate(filter, update, {
+      returnDocument: "after",
+    });
 
     if (!updatedItem) {
       const itemExists = await Item.exists({ _id: itemId });
-      if (!itemExists) {
-        return res.status(404).json({
-          success: false,
-          message: "المنتج غير موجود أو تم حذفه!",
-        });
-      }
+      if (!itemExists) return notFound();
 
       return res.status(400).json({
         success: false,
@@ -69,14 +92,21 @@ exports.directPurchase = async (req, res, next) => {
       });
     }
 
-    const totalPrice = quantity * updatedItem.itemPrice;
+    // The price at the moment the stock was taken
+    const variant = variantId && findVariantById(updatedItem, variantId);
+    const unitPrice = variant ? variant.price : updatedItem.itemPrice;
+    const totalPrice = quantity * unitPrice;
 
     const orderItems = [
       {
         itemName: updatedItem.itemName,
-        itemPrice: updatedItem.itemPrice,
+        itemPrice: unitPrice,
         quantity: quantity,
         itemId: updatedItem._id,
+        ...(variant && {
+          variantId: variant._id,
+          variantLabel: variantLabel(updatedItem, variant),
+        }),
       },
     ];
     const confirmation = createConfirmation();
@@ -137,9 +167,10 @@ exports.cartPurchase = async (req, res, next) => {
 
     // The checkout failed: give the items back to the cart, unless the
     // customer has already put new items in it meanwhile
-    const claimedItems = cart.items.map(({ itemId, quantity }) => ({
+    const claimedItems = cart.items.map(({ itemId, variantId, quantity }) => ({
       itemId,
       quantity,
+      ...(variantId && { variantId }),
     }));
     const restoreCart = () =>
       Cart.updateOne(
@@ -173,21 +204,42 @@ exports.cartPurchase = async (req, res, next) => {
     };
 
     for (const item of cart.items) {
-      if (item.quantity > item.itemId.itemQuantity) {
+      const product = item.itemId;
+
+      // The product may have got variants, or lost the chosen one,
+      // since it was put in the cart
+      const picked = resolveVariant(product, item.variantId);
+      if (picked.error) {
         await restoreCart();
         return res.status(400).json({
           success: false,
-          message: `الكمية المطلوبة من المنتج "${item.itemId.itemName}" غير متوفرة حالياً`,
+          code: picked.error,
+          message: `المنتج "${product.itemName}" في سلتك تغيّر، يرجى تحديث السلة!`,
         });
       }
 
-      totalAmount += item.quantity * item.itemId.itemPrice;
+      const { variant } = picked;
+      const available = variant ? variant.quantity : product.itemQuantity;
+      if (item.quantity > available) {
+        await restoreCart();
+        return res.status(400).json({
+          success: false,
+          message: `الكمية المطلوبة من المنتج "${product.itemName}" غير متوفرة حالياً`,
+        });
+      }
+
+      const unitPrice = variant ? variant.price : product.itemPrice;
+      totalAmount += item.quantity * unitPrice;
 
       order.items.push({
-        itemName: item.itemId.itemName,
-        itemPrice: item.itemId.itemPrice,
+        itemName: product.itemName,
+        itemPrice: unitPrice,
         quantity: item.quantity,
-        itemId: item.itemId._id,
+        itemId: product._id,
+        ...(variant && {
+          variantId: variant._id,
+          variantLabel: variantLabel(product, variant),
+        }),
       });
     }
 

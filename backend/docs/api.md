@@ -41,6 +41,31 @@ Cart checkout (`POST /api/carts/:guestId/checkout`) is in `cartRoutes.js`, but i
 
 The limits are in `ITEM_LIMITS` in `src/utils/constants.js`.
 
+### Variants (optional, e.g. color × size)
+
+Send `options` and `variants` together:
+
+```json
+{
+  "options": [{ "name": "اللون", "values": ["رمادي", "بيج"] }],
+  "variants": [
+    { "attributes": { "اللون": "رمادي" }, "price": 500, "quantity": 3 },
+    { "attributes": { "اللون": "بيج" }, "price": 450, "quantity": 2 }
+  ]
+}
+```
+
+- **Limits:** up to **3** options, **20** values each, and **100** variants.
+- **Variant fields:** a variant has a value for every option, and two variants can't have the same values. Each variant has a `price`, a `quantity` of `0`–**100,000**, and up to **3** `images`.
+- **Option names:** an option name can't contain `.` or start with `$`.
+- **Price and stock:** with variants, `itemPrice` and `itemQuantity` are not needed. The server sets `itemPrice` to the lowest variant price and `itemQuantity` to the sum of the variants' stock.
+- **Editing:**
+  - Leave `options`/`variants` out → the old ones stay.
+  - Send `[]` and `[]` → the variants are removed, and `itemPrice` and `itemQuantity` are needed again.
+  - Send a variant's `_id` → it keeps the same id, so carts that hold it still work.
+- **Buying:** a product with variants is sold by variant only. `POST /api/carts/:guestId/items` and `POST /api/orders` need a `variantId`. Without one, the answer is `400` with `code: "VARIANT_REQUIRED"`.
+- **Orders:** each order line keeps the `variantId`, the variant's price, and a `variantLabel` (e.g. `"رمادي"`). Stock is taken from the variant and the total together, and a cancelled order gives it back to the variant.
+
 ---
 
 ## 🔑 Auth

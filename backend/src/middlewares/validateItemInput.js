@@ -1,4 +1,5 @@
 const { ITEM_LIMITS } = require("../utils/constants");
+const { parseItemVariants } = require("../utils/parseItemVariants");
 
 exports.validateItemInput = (req, res, next) => {
   try {
@@ -20,6 +21,18 @@ exports.validateItemInput = (req, res, next) => {
         : rawDescription === null
           ? ""
           : undefined;
+
+    // Options + variants are optional. With variants, the price and stock
+    // come from them (the Item model works them out), so itemPrice and
+    // itemQuantity are not needed
+    const parsedVariants = parseItemVariants(req.body);
+    if (parsedVariants.error) {
+      return res
+        .status(400)
+        .json({ success: false, message: parsedVariants.error });
+    }
+    const { options, variants } = parsedVariants;
+    const hasVariants = variants?.length > 0;
 
     let images = [];
 
@@ -75,16 +88,19 @@ exports.validateItemInput = (req, res, next) => {
         message: "رابط الصورة غير صالح أو يتجاوز الحد المسموح",
       },
       {
-        condition: isPriceInvalid,
+        condition: !hasVariants && isPriceInvalid,
         message: "السعر غير صالح أو يتجاوز الحد المسموح",
       },
       {
         condition:
-          Number.isNaN(itemQuantity) || !Number.isInteger(itemQuantity),
+          !hasVariants &&
+          (Number.isNaN(itemQuantity) || !Number.isInteger(itemQuantity)),
         message: "الكمية يجب أن تكون عدداً صحيحاً",
       },
       {
-        condition: itemQuantity < 0 || itemQuantity > ITEM_LIMITS.MAX_QUANTITY,
+        condition:
+          !hasVariants &&
+          (itemQuantity < 0 || itemQuantity > ITEM_LIMITS.MAX_QUANTITY),
         message: `الكمية يجب أن تكون بين 0 و${ITEM_LIMITS.MAX_QUANTITY}`,
       },
       {
@@ -114,10 +130,13 @@ exports.validateItemInput = (req, res, next) => {
 
     req.validatedData = {
       itemName,
-      itemPrice,
-      itemQuantity,
+      // undefined with variants: the model sets them from the variants
+      itemPrice: hasVariants ? undefined : itemPrice,
+      itemQuantity: hasVariants ? undefined : itemQuantity,
       images,
       itemDescription,
+      options,
+      variants,
     };
 
     next();

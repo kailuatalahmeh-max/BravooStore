@@ -28,6 +28,10 @@ const OrderSchema = new mongoose.Schema(
           itemPrice: { type: Number, required: true },
           quantity: { type: Number, required: true },
           itemId: { type: mongoose.Schema.Types.ObjectId, required: true },
+          // Only for a product with variants: which one was bought, and its
+          // values at that time (e.g. "رمادي / كبير"), kept even if it changes
+          variantId: { type: mongoose.Schema.Types.ObjectId },
+          variantLabel: { type: String },
         },
       ],
       required: true,
