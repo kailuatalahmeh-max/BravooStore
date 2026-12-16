@@ -93,8 +93,10 @@ Bravoo-Store
 │   │   │   └── stock.service.js
 │   │   └── utils
 │   │       ├── constants.js
+│   │       ├── parseItemVariants.js
 │   │       ├── phone.js
-│   │       └── trustProxy.js
+│   │       ├── trustProxy.js
+│   │       └── variants.js
 │   └── tests
 │       ├── fixtures
 │       │   ├── itemData.js
@@ -111,7 +113,8 @@ Bravoo-Store
 │       │   ├── items.test.js
 │       │   ├── orders.test.js
 │       │   ├── storeSettings.test.js
-│       │   └── upload.test.js
+│       │   ├── upload.test.js
+│       │   └── variants.test.js
 │       ├── setup
 │       │   └── db.js
 │       └── unit
@@ -198,6 +201,12 @@ Bravoo-Store
 │   │   │   ├── trackOrder
 │   │   │   │   ├── TrackOrder.jsx
 │   │   │   │   └── TrackOrder.module.css
+│   │   │   ├── variantPicker
+│   │   │   │   ├── VariantPicker.jsx
+│   │   │   │   └── VariantPicker.module.css
+│   │   │   ├── variantsEditor
+│   │   │   │   ├── VariantsEditor.jsx
+│   │   │   │   └── VariantsEditor.module.css
 │   │   │   └── whatsAppConfirm
 │   │   │       ├── WhatsAppConfirm.jsx
 │   │   │       └── WhatsAppConfirm.module.css
@@ -264,7 +273,11 @@ Bravoo-Store
 │   │   │   ├── getFirstImageUrl.js
 │   │   │   ├── savedOrders.js
 │   │   │   ├── uploadImage.js
-│   │   │   └── urlHelpers.js
+│   │   │   ├── urlHelpers.js
+│   │   │   ├── variantForm.js
+│   │   │   ├── variantForm.test.js
+│   │   │   ├── variants.js
+│   │   │   └── variants.test.js
 │   │   └── validation
 │   │       ├── itemValidation.js
 │   │       └── itemValidation.test.js
