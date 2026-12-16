@@ -414,7 +414,14 @@
       "noVariants": "اختر نوعاً واحداً متوفراً على الأقل",
       "tooManyVariants": "الحد الأقصى {{MAX_VARIANTS}} نوعاً",
       "rowPrice": "كل نوع متوفر يحتاج سعراً صحيحاً",
-      "rowQuantity": "كل نوع متوفر يحتاج مخزوناً (عدد صحيح)"
-    }
+      "rowQuantity": "كل نوع متوفر يحتاج مخزوناً (عدد صحيح)",
+      "rowTooManyImages": "النوع بحد أقصى {{MAX_IMAGES}} صور",
+      "rowImageUrl": "رابط صورة النوع يجب أن يبدأ بـ http:// أو https://"
+    },
+    "photos": "الصور",
+    "photosOf": "صور {{name}}",
+    "photosHint": "صور {{name}} (حتى {{max}}). تظهر أولاً في صفحة المنتج عند اختيار هذا النوع.",
+    "addPhoto": "➕ إضافة صورة",
+    "removePhoto": "حذف هذه الصورة"
   }
 }

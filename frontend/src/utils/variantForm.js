@@ -10,6 +10,7 @@
 // (not by position), so a row keeps its price and stock while options change.
 
 import { validatePrice, validateQuantity } from "../validation/itemValidation.js";
+import { cleanUrl } from "./urlHelpers.js";
 
 // Same limits as ITEM_LIMITS in the backend
 export const VARIANT_LIMITS = {
@@ -18,7 +19,25 @@ export const VARIANT_LIMITS = {
   MAX_VARIANTS: 100,
   MAX_OPTION_NAME: 30,
   MAX_OPTION_VALUE: 50,
+  MAX_IMAGES: 3, // photos per variant
+  MAX_URL: 500,
 };
+
+const URL_REGEX = /^https?:\/\//i;
+
+// A row's photo links, cleaned; empty fields are skipped
+export const rowImageUrls = (row) =>
+  (row.images ?? []).map((img) => cleanUrl(img.imageURL)).filter(Boolean);
+
+// The first problem with a row's photos (i18n key), or null
+export function validateRowImages(row) {
+  const urls = rowImageUrls(row);
+  if (urls.length > VARIANT_LIMITS.MAX_IMAGES) return "rowTooManyImages";
+  if (urls.some((url) => !URL_REGEX.test(url) || url.length > VARIANT_LIMITS.MAX_URL)) {
+    return "rowImageUrl";
+  }
+  return null;
+}
 
 export const emptyVariantForm = () => ({
   enabled: false,
@@ -91,7 +110,7 @@ export function variantFormFromItem(item) {
       _id: v._id,
       price: String(v.price),
       quantity: String(v.quantity),
-      images: v.images ?? [],
+      images: (v.images ?? []).map((img) => ({ imageURL: img.imageURL })),
       included: true,
     };
   }
@@ -130,6 +149,8 @@ export function validateVariantForm(form) {
   for (const row of included) {
     if (validatePrice(row.price)) return "rowPrice";
     if (validateQuantity(row.quantity)) return "rowQuantity";
+    const imageError = validateRowImages(row);
+    if (imageError) return imageError;
   }
   return null;
 }
@@ -145,7 +166,7 @@ export function variantsPayload(form) {
       attributes: row.attributes,
       price: Number(row.price),
       quantity: Number(row.quantity),
-      images: row.images,
+      images: rowImageUrls(row).map((imageURL) => ({ imageURL })),
     }));
   return { options, variants };
 }

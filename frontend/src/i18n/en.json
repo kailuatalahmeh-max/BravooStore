@@ -414,7 +414,14 @@
       "noVariants": "Tick at least one combination",
       "tooManyVariants": "At most {{MAX_VARIANTS}} combinations",
       "rowPrice": "Every ticked combination needs a valid price",
-      "rowQuantity": "Every ticked combination needs a whole-number stock"
-    }
+      "rowQuantity": "Every ticked combination needs a whole-number stock",
+      "rowTooManyImages": "A variant can have at most {{MAX_IMAGES}} photos",
+      "rowImageUrl": "A variant photo link must start with http:// or https://"
+    },
+    "photos": "Photos",
+    "photosOf": "Photos of {{name}}",
+    "photosHint": "Photos of {{name}} (up to {{max}}). They are shown first on the product page when this variant is chosen.",
+    "addPhoto": "➕ Add photo",
+    "removePhoto": "Remove this photo"
   }
 }

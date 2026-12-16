@@ -15,6 +15,8 @@
   flex-direction: row !important;
   align-items: center;
   gap: 10px;
+  /* The add form gives every label a bottom margin; not this one */
+  margin-bottom: 0 !important;
   font-weight: 700;
   cursor: pointer;
 }
@@ -112,6 +114,65 @@
   width: 100% !important;
   min-width: 80px;
   margin: 0 !important;
+}
+
+.photosBtn {
+  padding: 6px 10px;
+  border: 1px solid #e0e7ff;
+  border-radius: 10px;
+  background-color: #ffffff;
+  font: inherit;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.photosBtn[aria-expanded="true"] {
+  border-color: #667eea;
+  background-color: #f5f3ff;
+}
+
+.photosBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.photosRow td {
+  background-color: #f5f3ff;
+}
+
+.photosPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.photoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.photoInputRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.photoInputRow input {
+  flex: 1;
+  min-width: 0;
+  margin: 0 !important;
+}
+
+/* A smaller preview than the product's own photos */
+.photoPreview {
+  max-width: 200px;
+}
+
+.photoPreview > * {
+  height: 110px !important;
 }
 
 /* A combination that is not made: greyed out */

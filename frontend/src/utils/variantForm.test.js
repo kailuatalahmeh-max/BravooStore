@@ -123,6 +123,43 @@ test("an unticked row is not sent, and its price is not checked", () => {
   });
 });
 
+test("variant photos: empty fields skipped, links cleaned, checked", () => {
+  const f = filled(form(), "300", "4");
+  const [first] = variantTable(f);
+  const withImages = (images) => ({
+    ...f,
+    rows: { ...f.rows, [first.key]: { ...f.rows[first.key], images } },
+  });
+
+  // an empty field and a link with spaces → one clean link
+  const ok = withImages([
+    { imageURL: " https://img.example.com/grey 1.jpg " },
+    { imageURL: "" },
+  ]);
+  assert.equal(validateVariantForm(ok), null);
+  assert.deepEqual(variantsPayload(ok).variants[0].images, [
+    { imageURL: "https://img.example.com/grey1.jpg" },
+  ]);
+
+  assert.equal(
+    validateVariantForm(withImages([{ imageURL: "javascript:alert(1)" }])),
+    "rowImageUrl",
+  );
+  assert.equal(
+    validateVariantForm(
+      withImages(
+        ["a", "b", "c", "d"].map((n) => ({ imageURL: `https://x.com/${n}.jpg` })),
+      ),
+    ),
+    "rowTooManyImages",
+  );
+
+  // an unticked row with a bad link is not checked (it is not sent)
+  const unticked = withImages([{ imageURL: "bad" }]);
+  unticked.rows[first.key].included = false;
+  assert.equal(validateVariantForm(unticked), null);
+});
+
 test("off sends [] and [] (used to remove variants on edit)", () => {
   assert.deepEqual(variantsPayload(emptyVariantForm()), {
     options: [],
@@ -134,7 +171,13 @@ test("an item from the API → the form → the same variants, with their _id", 
   const item = {
     options: [{ name: "اللون", values: ["رمادي", "بيج", "أخضر"] }],
     variants: [
-      { _id: "v1", attributes: { اللون: "رمادي" }, price: 500, quantity: 3, images: [] },
+      {
+        _id: "v1",
+        attributes: { اللون: "رمادي" },
+        price: 500,
+        quantity: 3,
+        images: [{ imageURL: "https://x.com/grey.jpg" }],
+      },
       { _id: "v2", attributes: { اللون: "بيج" }, price: 450, quantity: 0, images: [] },
     ],
   };
@@ -155,6 +198,8 @@ test("an item from the API → the form → the same variants, with their _id", 
       ["v2", 450, 0],
     ],
   );
+  // the saved photo comes back in the payload
+  assert.deepEqual(variants[0].images, [{ imageURL: "https://x.com/grey.jpg" }]);
   assert.equal(variantFormFromItem({ variants: [] }).enabled, false);
 });
 
