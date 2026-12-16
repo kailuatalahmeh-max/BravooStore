@@ -209,7 +209,10 @@ export default function AdminOrders() {
                       key={item._id || item.itemId}
                       className={styles.itemRow}
                     >
-                      <span className={styles.itemName}>{item.itemName}</span>
+                      <span className={styles.itemName}>
+                        {item.itemName}
+                        {item.variantLabel && ` — ${item.variantLabel}`}
+                      </span>
                       <span className={styles.itemQty}>
                         {t("adminOrders.qty", { count: item.quantity })}
                       </span>

@@ -3,7 +3,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatPrice } from "../../utils/formatPrice";
 import { useCartStore } from "../../store/useCartStore";
-import { getFirstImageUrl } from "../../utils/getFirstImageUrl";
+import { cartRowInfo } from "../../utils/variants";
+import { cartRowImage } from "../../utils/getFirstImageUrl";
 
 import CompleteOrder from "../completeOrder/CompleteOrder";
 import Portal from "../Portal/Portal";
@@ -117,13 +118,18 @@ export default function Cart({ onClose }) {
             purchaseType={"cart"}
             items={cartData
               .filter((item) => item?.itemId)
-              .map((item) => ({
-                id: item.itemId._id,
-                name: item.itemId.itemName,
-                image: getFirstImageUrl(item.itemId),
-                price: item.itemId.itemPrice,
-                quantity: item.quantity,
-              }))}
+              .map((item) => {
+                const { price, label } = cartRowInfo(item);
+                return {
+                  id: item._id, // one cart row (two variants = two rows)
+                  name: label
+                    ? `${item.itemId.itemName} — ${label}`
+                    : item.itemId.itemName,
+                  image: cartRowImage(item),
+                  price,
+                  quantity: item.quantity,
+                };
+              })}
           >
             {" "}
           </CompleteOrder>

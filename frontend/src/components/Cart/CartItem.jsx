@@ -1,24 +1,32 @@
 import styles from "./Cart.module.css";
 import { useTranslation } from "react-i18next";
-import { getFirstImageUrl } from "../../utils/getFirstImageUrl";
 import { formatPrice } from "../../utils/formatPrice";
+import { cartRowInfo } from "../../utils/variants";
+import { cartRowImage } from "../../utils/getFirstImageUrl";
 
 export default function CartItem({ item, onReduce, onAdd, onDelete }) {
   const { t } = useTranslation();
+  // A row with a variant: its price, its label (e.g. "رمادي / كبير") and image
+  const { price, label, missing } = cartRowInfo(item);
 
   return (
     <main className={styles.mainCart}>
       <div className={styles.itemDetails}>
         <img
           className={styles.itemImage}
-          src={getFirstImageUrl(item.itemId)}
+          src={cartRowImage(item)}
           alt={t("cart.imageAlt")}
         />
         <div className={styles.itemNameAndPrice}>
           <p className={styles.itemName}>{item.itemId?.itemName}</p>
-          <p className={styles.itemPrice}>
-            {t("cart.itemPrice", { price: formatPrice(item.itemId?.itemPrice) })}
-          </p>
+          {label && <p className={styles.itemVariant}>{label}</p>}
+          {missing ? (
+            <p className={styles.itemMissing}>{t("cart.variantMissing")}</p>
+          ) : (
+            <p className={styles.itemPrice}>
+              {t("cart.itemPrice", { price: formatPrice(price) })}
+            </p>
+          )}
         </div>
       </div>
       <div className={styles.itemManagement}>

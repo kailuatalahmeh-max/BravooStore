@@ -242,7 +242,10 @@ export default function MyOrders() {
                   <ul className={styles.orderItems}>
                     {order.items.map((item) => (
                       <li key={item._id || item.itemId}>
-                        <span>{item.itemName}</span>
+                        <span>
+                          {item.itemName}
+                          {item.variantLabel && ` — ${item.variantLabel}`}
+                        </span>
                         <span>{t("myOrders.qty", { count: item.quantity })}</span>
                       </li>
                     ))}

@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import i18n from "../i18n";
 import axios from "axios";
 import { v4 as uuidv4 } from "uuid";
+import { cartRowInfo } from "../utils/variants";
 
 const apiUrl = import.meta.env.VITE_API_URL;
 
@@ -36,13 +37,15 @@ export const useCartStore = create((set, get) => ({
       localStorage.setItem("guestId", guestId);
     }
   },
-  addToCart: (thisItem, quantity) => {
+  // variantId: only for a product with variants (the chosen one)
+  addToCart: (thisItem, quantity, variantId) => {
     const guestId = localStorage.getItem("guestId");
 
     axios
       .post(`${apiUrl}/api/carts/${guestId}/items`, {
         itemId: thisItem._id,
         quantity: Number(quantity),
+        ...(variantId && { variantId }),
       })
       .then((response) => {
         const newData = response?.data?.data?.items || [];
@@ -123,8 +126,9 @@ export const useCartStore = create((set, get) => ({
 
     if (!items || items.length === 0) return 0;
 
+    // A row with a variant uses the variant's price
     const total = items.reduce((total, item) => {
-      return total + (item.itemId?.itemPrice || 0) * (item.quantity || 0);
+      return total + cartRowInfo(item).price * (item.quantity || 0);
     }, 0);
 
     return Number(total.toFixed(2));

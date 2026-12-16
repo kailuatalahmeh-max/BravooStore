@@ -82,7 +82,8 @@
     "outOfStock": "Out of stock",
     "addToCart": "🛒 Add to cart",
     "codTitle": "Cash on Delivery",
-    "codDesc": "We deliver straight to your doorstep. Pay on delivery."
+    "codDesc": "We deliver straight to your doorstep. Pay on delivery.",
+    "soldOut": "Sold out"
   },
   "cart": {
     "title": "Shopping Cart 🛒",
@@ -97,7 +98,8 @@
     "imageAlt": "Product image",
     "itemPrice": "Price: {{price}}",
     "added": "Product added to cart!",
-    "deleted": "Deleted successfully"
+    "deleted": "Deleted successfully",
+    "variantMissing": "This option is no longer available. Remove it and add it again."
   },
   "checkout": {
     "title": "Complete Order",

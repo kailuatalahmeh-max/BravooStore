@@ -9,9 +9,11 @@ import WhatsAppConfirm from "../whatsAppConfirm/WhatsAppConfirm";
 import { saveOrder } from "../../utils/savedOrders";
 
 // items: [{ id, name, image, price, quantity }] ← ملخص الطلب فوق الفورم
+// (id يجب أن يكون مختلفاً لكل سطر: نوعان من نفس المنتج = سطران)
 export default function CompleteOrder({
   onClose,
   itemId,
+  variantId,
   quantity,
   purchaseType,
   items = [],
@@ -51,6 +53,7 @@ export default function CompleteOrder({
         result = await setDirectPurchaseData({
           purchaseDetails: formData,
           itemId: itemId,
+          variantId: variantId,
           quantity: quantity,
           setItemsData: setItemsData,
         });

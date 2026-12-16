@@ -1,0 +1,74 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.option {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #292524;
+}
+
+.chosen {
+  font-weight: 600;
+  color: #667eea;
+}
+
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.value {
+  min-width: 48px;
+  padding: 8px 16px;
+  border: 2px solid #e7e5e4;
+  border-radius: 12px;
+  background-color: #fafaf9;
+  color: #1c1917;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.value:hover {
+  border-color: #a5b4fc;
+}
+
+.value:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.25);
+}
+
+.selected {
+  border-color: #667eea;
+  background-color: #f5f3ff;
+  color: #3730a3;
+}
+
+/* This combination exists but has no stock */
+.soldOut {
+  color: #a8a29e;
+  text-decoration: line-through;
+}
+
+/* Not made with the other choices: clicking it changes them too */
+.other {
+  border-style: dashed;
+  color: #78716c;
+}

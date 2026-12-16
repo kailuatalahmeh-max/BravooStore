@@ -6,9 +6,16 @@ import toast from "react-hot-toast";
 import { ItemContext } from "../../context/ItemContext";
 import { useCartStore } from "../../store/useCartStore";
 import CompleteOrder from "../../components/completeOrder/CompleteOrder";
+import VariantPicker from "../../components/variantPicker/VariantPicker";
 
 import { getAllImageUrls } from "../../utils/getFirstImageUrl";
 import { formatPrice } from "../../utils/formatPrice";
+import {
+  findVariant,
+  hasVariants,
+  initialSelection,
+  variantLabel,
+} from "../../utils/variants";
 
 
 export default function ItemDetails() {
@@ -21,6 +28,8 @@ export default function ItemDetails() {
   const [quantity, setQuantity] = useState(1);
   const [openCompleted, setOpenCompleted] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
+  // { [optionName]: value } for a product with variants (null = the default)
+  const [selection, setSelection] = useState(null);
 
   if (!itemsData) {
     return (
@@ -38,21 +47,49 @@ export default function ItemDetails() {
     );
   }
 
-  const totalPrice = thisItem ? Number(quantity) * thisItem.itemPrice : 0;
-  const isOutOfStock = thisItem?.itemQuantity === 0;
-  const imageUrls = getAllImageUrls(thisItem);
+  // A product with variants: the chosen variant gives the price, the stock
+  // and its own images (shown first). A choice left from another product
+  // (the page stays mounted when the link changes) falls back to the default.
+  const withVariants = hasVariants(thisItem);
+  const currentSelection =
+    withVariants && findVariant(thisItem, selection)
+      ? selection
+      : initialSelection(thisItem);
+  const variant = withVariants
+    ? findVariant(thisItem, currentSelection)
+    : null;
+  const unitPrice = variant ? variant.price : thisItem.itemPrice;
+  const stock = withVariants ? (variant?.quantity ?? 0) : thisItem.itemQuantity;
+  const label = variant ? variantLabel(thisItem, variant) : "";
+
+  // A smaller stock after changing the variant lowers the quantity too
+  const orderQuantity = Math.min(Number(quantity), Math.max(stock, 1));
+  const totalPrice = orderQuantity * unitPrice;
+  const isOutOfStock = stock === 0;
+  const imageUrls = [
+    ...new Set([
+      ...(variant?.images ?? []).map((img) => img.imageURL),
+      ...getAllImageUrls(thisItem),
+    ]),
+  ];
+  const shownImage = imageUrls[selectedImage] ?? imageUrls[0];
+
+  function handleSelect(newSelection) {
+    setSelection(newSelection);
+    setSelectedImage(0);
+  }
 
   function handleAddToCart() {
-    if (isOutOfStock || quantity <= 0 || quantity > thisItem.itemQuantity) {
+    if (isOutOfStock || orderQuantity <= 0 || orderQuantity > stock) {
       toast.error(t("item.notAvailable"));
       return;
     }
 
-    addToCart(thisItem, quantity);
+    addToCart(thisItem, orderQuantity, variant?._id);
   }
 
   function handleBuyNow() {
-    if (isOutOfStock || quantity <= 0 || quantity > thisItem.itemQuantity) {
+    if (isOutOfStock || orderQuantity <= 0 || orderQuantity > stock) {
       toast.error(t("item.notAvailable"));
       return;
     }
@@ -69,15 +106,16 @@ export default function ItemDetails() {
         <CompleteOrder
           onClose={onClose}
           itemId={thisItem._id}
-          quantity={quantity}
+          variantId={variant?._id}
+          quantity={orderQuantity}
           purchaseType={"direct"}
           items={[
             {
               id: thisItem._id,
-              name: thisItem.itemName,
+              name: label ? `${thisItem.itemName} — ${label}` : thisItem.itemName,
               image: imageUrls[0],
-              price: thisItem.itemPrice,
-              quantity: Number(quantity),
+              price: unitPrice,
+              quantity: orderQuantity,
             },
           ]}
         ></CompleteOrder>
@@ -86,7 +124,7 @@ export default function ItemDetails() {
         {" "}
         <div className={styles.imageSection}>
           <img
-            src={imageUrls[selectedImage]}
+            src={shownImage}
             alt={thisItem.itemName}
             className={styles.imgItem}
           />
@@ -98,7 +136,7 @@ export default function ItemDetails() {
                   src={url}
                   alt={`${thisItem.itemName} - ${index + 1}`}
                   className={`${styles.thumbnail} ${
-                    index === selectedImage ? styles.activeThumb : ""
+                    url === shownImage ? styles.activeThumb : ""
                   }`}
                   onClick={() => setSelectedImage(index)}
                 />
@@ -112,9 +150,16 @@ export default function ItemDetails() {
           {thisItem.itemDescription?.trim() && (
             <p className={styles.itemDescription}>{thisItem.itemDescription}</p>
           )}
+          {withVariants && (
+            <VariantPicker
+              item={thisItem}
+              selection={currentSelection}
+              onChange={handleSelect}
+            />
+          )}
           <div className={styles.priceSection}>
             <p className={styles.priceWord}>{t("item.price")}</p>
-            <span className={styles.lastPrice}>{formatPrice(thisItem.itemPrice)}</span>
+            <span className={styles.lastPrice}>{formatPrice(unitPrice)}</span>
 
             <p className={styles.priceWord}>{t("item.totalPrice")}</p>
             <span className={styles.lastPrice}>{formatPrice(totalPrice)}</span>
@@ -125,13 +170,12 @@ export default function ItemDetails() {
             <span
               className={styles.span_availableQuantity}
               style={{
-                backgroundColor:
-                  thisItem.itemQuantity <= 5 ? "#fee2e2" : "#f3f4f6",
-                color: thisItem.itemQuantity <= 5 ? "#dc2626" : "#1f2937",
-                borderColor: thisItem.itemQuantity <= 5 ? "#fca5a5" : "#e5e7eb",
+                backgroundColor: stock <= 5 ? "#fee2e2" : "#f3f4f6",
+                color: stock <= 5 ? "#dc2626" : "#1f2937",
+                borderColor: stock <= 5 ? "#fca5a5" : "#e5e7eb",
               }}
             >
-              {thisItem.itemQuantity}
+              {stock}
             </span>
           </p>
 
@@ -144,22 +188,19 @@ export default function ItemDetails() {
             <label>
               {t("item.selectQuantity")}{" "}
               <span className={styles.maximumQuantity}>
-                {t("item.maxQuantity", { count: thisItem.itemQuantity })}
+                {t("item.maxQuantity", { count: stock })}
               </span>
               <input
                 type="number"
                 lang="en" // أرقام إنجليزية (0-9) حتى في العربية
                 min="1"
-                max={thisItem.itemQuantity}
+                max={stock}
                 required
-                value={quantity}
+                value={orderQuantity}
                 onChange={(e) => {
                   const val = Math.max(
                     1,
-                    Math.min(
-                      Number(e.target.value),
-                      thisItem?.itemQuantity || 1,
-                    ),
+                    Math.min(Number(e.target.value), stock || 1),
                   );
                   setQuantity(val);
                 }}

@@ -15,3 +15,12 @@ export function getAllImageUrls(item) {
 
   return [PLACEHOLDER_IMAGE];
 }
+
+// The cart row's picture: the variant's first image, else the product's
+export function cartRowImage(row) {
+  const item = row?.itemId;
+  const variant = row?.variantId
+    ? item?.variants?.find((v) => v._id === row.variantId)
+    : null;
+  return variant?.images?.[0]?.imageURL ?? getFirstImageUrl(item);
+}

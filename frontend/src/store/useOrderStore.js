@@ -31,6 +31,7 @@ export const useOrderStore = create((set) => ({
   setDirectPurchaseData: ({
     purchaseDetails,
     itemId,
+    variantId,
     quantity,
     setItemsData,
   }) => {
@@ -44,19 +45,26 @@ export const useOrderStore = create((set) => ({
         purchaseDetails: purchaseDetails,
         itemId: itemId,
         quantity: Number(quantity),
+        ...(variantId && { variantId }),
       })
       .then((response) => {
         toast.success(
           response?.data?.message || i18n.t("checkout.directSuccess"),
         );
-        const itemQuantityUpdated =
-          response.data?.data?.updatedItem?.itemQuantity;
+        const updatedItem = response.data?.data?.updatedItem;
 
-        if (itemQuantityUpdated !== undefined) {
+        // The new stock (of the product, and of each variant)
+        if (updatedItem?.itemQuantity !== undefined) {
           setItemsData((prev) =>
             prev.map((item) =>
               item._id === itemId
-                ? { ...item, itemQuantity: itemQuantityUpdated }
+                ? {
+                    ...item,
+                    itemQuantity: updatedItem.itemQuantity,
+                    ...(updatedItem.variants && {
+                      variants: updatedItem.variants,
+                    }),
+                  }
                 : item,
             ),
           );

@@ -210,6 +210,22 @@
   text-overflow: ellipsis;
 }
 
+/* The chosen variant, e.g. "رمادي / كبير" */
+.itemVariant {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #667eea;
+}
+
+/* The variant was removed, or the product got variants after it was added */
+.itemMissing {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #dc2626;
+}
+
 .itemPrice {
   font-size: 1.1rem;
   font-weight: 700;
