@@ -83,7 +83,8 @@
     "addToCart": "🛒 Add to cart",
     "codTitle": "Cash on Delivery",
     "codDesc": "We deliver straight to your doorstep. Pay on delivery.",
-    "soldOut": "Sold out"
+    "soldOut": "Sold out",
+    "fromPrice": "From {{price}}"
   },
   "cart": {
     "title": "Shopping Cart 🛒",

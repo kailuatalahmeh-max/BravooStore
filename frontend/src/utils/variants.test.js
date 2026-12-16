@@ -35,6 +35,12 @@ test("hasVariants and priceRange", () => {
   assert.equal(hasVariants({}), false);
   assert.deepEqual(priceRange(sofa), { min: 450, max: 600 });
   assert.deepEqual(priceRange(table), { min: 100, max: 100 });
+  // all variants the same price: min === max, so the card shows no "From"
+  const samePrice = {
+    itemPrice: 300,
+    variants: [{ price: 300 }, { price: 300 }],
+  };
+  assert.deepEqual(priceRange(samePrice), { min: 300, max: 300 });
 });
 
 test("initialSelection picks the first variant in stock", () => {
