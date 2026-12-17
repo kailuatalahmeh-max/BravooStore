@@ -8,11 +8,11 @@ The frontend for the online store, built with **React** and **Vite**. It talks t
 
 Main features:
 
-- Product list and product details pages.
+- Product list and product details pages. Products with variants show a picker (e.g. color, size) and "From ₪…" on the home page.
 - Shopping cart without login (uses a `guestId` saved in the browser).
-- Direct purchase and cart purchase, with order confirmation on WhatsApp.
+- Direct purchase and cart purchase, with order confirmation on WhatsApp. The cart and checkout show the packages and the shipping fee.
 - "My orders" page: the orders saved on this device, always with fresh data (by confirmation code + phone, no login).
-- Admin dashboard: products, orders, admin accounts, and analytics.
+- Admin dashboard: products (with options, variants, variant photos and pieces per package), orders, admin accounts, analytics, and store settings (WhatsApp number, shipping fee).
 - Product images: upload from the device to **Cloudinary** (📤), or paste a link. Each image shows under its link.
 - Pages protected by role (`admin`, `moderator`, `super_admin`).
 - Two languages: **Arabic** (default, right-to-left) and **English** (left-to-right), with a switch button on every page.
@@ -70,14 +70,14 @@ frontend/
 │   ├── main.jsx              # Entry point
 │   ├── components/           # Reusable parts (cart, item list, track order, back button, confirm dialog, language switcher, WhatsApp confirm, image upload button, image preview...)
 │   ├── context/              # React context (ItemContext.jsx)
-│   ├── hooks/                # Custom hooks (useItemImages.js: add / remove / change the image fields in the add and edit forms)
+│   ├── hooks/                # Custom hooks (useItemImages.js: the image fields in the add and edit forms; useShippingFee.js: the store's shipping fee)
 │   ├── i18n/                 # Translations: index.js (setup), ar.json, en.json
 │   ├── pages/                # One folder per page
 │   ├── routes/
 │   │   └── ProtectedRoute.jsx  # Blocks pages if the role is not allowed
 │   ├── store/                # Zustand stores
-│   ├── utils/                # Helpers (axiosAdmin, constants, formatPrice, savedOrders, URL helpers, uploadImage)
-│   └── validation/           # itemValidation.js: product form checks (name, price, quantity, images)
+│   ├── utils/                # Helpers (axiosAdmin, constants, formatPrice, savedOrders, URL helpers, uploadImage, variants, variantForm, shipping)
+│   └── validation/           # itemValidation.js: product form checks (name, price, quantity, images, pieces per package)
 └── vercel.json               # Sends all paths to index.html (for React Router)
 ```
 
@@ -90,7 +90,7 @@ frontend/
 | `useCartStore.js`  | Cart: create `guestId`, add, remove, change quantity         |
 | `useOrderStore.js` | Purchases, tracking one order (`trackOrder`), the saved orders (`fetchSavedOrders`, remove, clear all), cancel (`cancelOrder`) |
 | `useAuthStore.js`  | Admin login state (token, role, admin ID)                    |
-| `useAdminStore.js` | Admin actions: products, orders (and manual confirm), admins, analytics, store settings (`getStoreSettings`, `saveStoreWhatsApp`) |
+| `useAdminStore.js` | Admin actions: products, orders (and manual confirm), admins, analytics, store settings (`getStoreSettings`, `saveStoreWhatsApp`, `saveShippingFee`) |
 | `useConfirmStore.js` | `confirmDialog()`: the site's confirm popup (instead of `window.confirm`) |
 | `useUploadStore.js` | `getSignature()`: gets a Cloudinary upload signature from the backend (admin token) |
 
@@ -138,6 +138,7 @@ The app runs at `http://localhost:5173` (Vite default).
 | `npm run build`   | Build for production (`dist/`)       |
 | `npm run preview` | Preview the production build         |
 | `npm run lint`    | Check the code with ESLint           |
+| `npm test`        | Run the tests (validation, variants, shipping) |
 
 > The backend must be running too. See the [backend README](../backend/README.md).
 >
@@ -170,7 +171,7 @@ The app runs at `http://localhost:5173` (Vite default).
 | `/admin/management`          | Admin management         | `super_admin`                      |
 | `/admin/admins-management`   | Admin accounts           | `super_admin`                      |
 | `/admin/analytics`           | Analytics                | `super_admin`                      |
-| `/admin/store-settings`      | Store settings (WhatsApp number) | `super_admin`              |
+| `/admin/store-settings`      | Store settings (WhatsApp number, shipping fee) | `super_admin` |
 | `*`                          | Not found (404)          | Everyone                           |
 
 ---

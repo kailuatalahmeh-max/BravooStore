@@ -21,10 +21,12 @@ Each folder has its own README with the full details.
 ## ✨ Features
 
 - **Store:** product list and product pages (up to 6 images, a description, stock badges), with Arabic (right-to-left) and English.
+- **Options and variants:** a product can have up to 3 options (e.g. color × size). Each variant has its own price, stock and photos; customers pick it on the product page, and the home page shows "From ₪…" when the prices differ.
+- **Shipping:** a fee per package, set by the super admin. Each product says how many pieces fit in one package; the cart and checkout show the packages, the shipping and the total.
 - **Cart without login:** the cart is linked to a guest ID saved in the browser.
 - **Orders:** buy one product or the whole cart, then confirm on WhatsApp with a code. Customers can track or cancel their orders with the code and their phone number.
 - **Safe stock:** stock never goes below zero, even when several people buy at the same time, and the same cart can't be ordered twice.
-- **Admin dashboard:** products (images uploaded to Cloudinary or added by link), orders, admin accounts with roles (`admin`, `moderator`, `super_admin`), analytics, and store settings.
+- **Admin dashboard:** products (images uploaded to Cloudinary or added by link), orders, admin accounts with roles (`admin`, `moderator`, `super_admin`), analytics, and store settings (WhatsApp number, shipping fee).
 - **Security:** rate limits, input validation, security headers, and role checks on every admin route.
 
 ---
@@ -84,6 +86,8 @@ node scripts/seed/seedHomeShop.js
 
 Then log in at `http://localhost:5173/admin/logIn`. Remove `ADMIN_PASSWORD` from `.env` after step 1 works.
 
+Shipping is free until you set the **fee per package** in the admin page **⚙️ Store settings**.
+
 > `seedHomeShop.js --replace` deletes **all** products before adding the new ones (it saves a backup in `backend/backups/` first). See [scripts](backend/docs/scripts.md).
 
 ---
@@ -93,7 +97,7 @@ Then log in at `http://localhost:5173/admin/logIn`. Remove `ADMIN_PASSWORD` from
 | Folder | Command | What it checks |
 | ------ | ------- | -------------- |
 | `backend/` | `npm test` | API tests with Jest and Supertest, on an in-memory MongoDB (your database is never touched) |
-| `frontend/` | `npm test` | Form validation tests (Node's built-in test runner) |
+| `frontend/` | `npm test` | Form validation, variants and shipping tests (Node's built-in test runner) |
 | `frontend/` | `npm run lint` | Code style (ESLint) |
 
 ---

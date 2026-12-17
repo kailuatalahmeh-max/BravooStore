@@ -7,8 +7,9 @@
 A backend for an online store, built with **Express.js** and **MongoDB**. It supports:
 
 - Product management, with up to 6 images per product, uploaded to **Cloudinary** (signed upload) or added by link.
+- Options and variants (e.g. color × size), each with its own price, stock and photos.
 - A shopping cart without login, using a `Guest ID`.
-- Creating and managing orders.
+- Creating and managing orders, with shipping: a fee per package (set in the store settings), packages counted per product.
 - Order confirmation on WhatsApp with a one-time code (confirmed by hand for now).
 - Order tracking by confirmation code + phone number (one order, or many at once).
 - An admin dashboard with multi-level roles, and enabling/disabling admin accounts.
@@ -50,16 +51,19 @@ backend/
 ├── docs/                 # Detailed docs (English), docs/ar/ (Arabic)
 ├── myApp.js              # Express app (middlewares and routes) — imported by the tests
 ├── server.js             # Entry point: connects to the database, starts the server and the expired orders job
-├── backups/              # JSON backups made by seedPhoneShop.js (ignored by git)
-├── scripts/              # Maintenance, data migration and seed scripts (run by hand)
+├── backups/              # JSON backups made by seedHomeShop.js and seedPhoneShop.js --replace (ignored by git)
+├── scripts/              # Scripts you run by hand (from any folder):
+│   ├── seed/             #   add data: products, demo products, the store WhatsApp number
+│   ├── maintenance/      #   checks and clean-ups of the database
+│   └── admin/            #   the first admin, admin data migration
 ├── src/
 │   ├── config/           # Database connection, Cloudinary setup (cloudinary.js)
 │   ├── controllers/      # Business logic
 │   ├── middlewares/      # Auth, roles, validation, rate limiting, error handling, store WhatsApp check
 │   ├── models/           # Admin, Cart, Item, Order, StoreSettings
 │   ├── routes/           # Route definitions
-│   ├── services/         # orderConfirmation (WhatsApp confirm code), stock (return / take stock), expireOrders (expired orders job)
-│   └── utils/            # Shared constants (constants.js), phone number cleaning (phone.js), proxy count (trustProxy.js)
+│   ├── services/         # orderConfirmation (WhatsApp confirm code), stock (return / take stock, per variant too), expireOrders (expired orders job)
+│   └── utils/            # Shared constants (constants.js), variants (variants.js, parseItemVariants.js), shipping (shipping.js), phone number cleaning (phone.js), proxy count (trustProxy.js)
 └── tests/
     ├── setup/            # Test database connection
     ├── fixtures/         # Ready-made test data
