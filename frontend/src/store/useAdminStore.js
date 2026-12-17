@@ -23,6 +23,9 @@ export const useAdminStore = create((set, get) => ({
   ordersData: [],
   analyticsData: null,
   analyticsLoading: false,
+  // Views, orders, units sold and conversion per product (super_admin)
+  productStats: null,
+  productStatsLoading: false,
   // إعدادات المتجر (super_admin فقط):
   // { whatsappNumber, shippingFeePerPackage, updatedAt, updatedBy }
   storeSettings: null,
@@ -307,6 +310,22 @@ export const useAdminStore = create((set, get) => ({
       })
       .finally(() => {
         set({ analyticsLoading: false });
+      });
+  },
+
+  // GET /api/dashboard/product-stats
+  getProductStats: () => {
+    set({ productStatsLoading: true });
+    return axiosAdmin
+      .get(`${apiUrl}/api/dashboard/product-stats`)
+      .then((response) => {
+        set({ productStats: response.data?.data || [] });
+      })
+      .catch((err) => {
+        toast.error(err.response?.data?.message || i18n.t("common.fetchFailed"));
+      })
+      .finally(() => {
+        set({ productStatsLoading: false });
       });
   },
 

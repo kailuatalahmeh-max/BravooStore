@@ -13,6 +13,8 @@ Each product can have **up to 6 images** (more → `ValidationError` `400`). Ima
 | `itemPrice`    | `Number`         | Required, cannot be less than `0`                           |
 | `itemQuantity` | `Number`         | Default `0`, cannot be less than `0`                        |
 | `unitsPerPackage` | `Number`      | Default `1`. Whole number from `1` to `100`: how many units fit in one shipping package. Older products don't have it: counted as `1` |
+| `soldCount`    | `Number`         | **Private** (`select: false`, not in JSON answers). Units sold since it was added; moves with the stock |
+| `views`        | `Number`         | **Private** (`select: false`, not in JSON answers). Page views, once per `guestId` per day |
 
 ### Example
 
@@ -75,6 +77,7 @@ The cart is deleted automatically **7 days** after its last update (TTL index on
 | `confirmation` | `Object` | WhatsApp confirmation (see below). Old orders do not have it     |
 | `cancelledAt`  | `Date`   | When the order was cancelled (optional)                          |
 | `cancelledBy`  | `String` | `customer`, `admin`, or `system` (confirmation expired): who cancelled it (optional) |
+| `salesCounted` | `Boolean` | `true` when its units are in the products' `soldCount` (every order since soldCount was added, or an old one opened again). Cancelling lowers `soldCount` only when `true` |
 
 `confirmation` fields:
 
@@ -87,6 +90,21 @@ The cart is deleted automatically **7 days** after its last update (TTL index on
 | `method`      | `String` | Who confirmed: `whatsapp_bot` or `manual` in the schema list. The admin endpoint saves `admin` |
 
 Indexes: (`phoneNumber`, `createdAt`) to get a user's orders faster, `confirmation.code` (unique), and (`confirmation.status`, `confirmation.expiresAt`).
+
+---
+
+## 👁️ ItemView
+
+One row per product, guest and day: proof that this guest's view was already counted today (see [Product views](api.md#product-views-private)).
+
+| Field       | Type       | Notes |
+| ----------- | ---------- | ----- |
+| `itemId`    | `ObjectId` | Required |
+| `guestId`   | `String`   | Required. The browser's guest ID (UUID v4) |
+| `day`       | `String`   | Required. The store's date, e.g. `2026-12-17` (`Asia/Hebron`) |
+| `createdAt` | `Date`     | MongoDB deletes the row **3 days** after this (TTL index) |
+
+Indexes: (`itemId`, `guestId`, `day`) unique, and `createdAt` (TTL).
 
 ---
 

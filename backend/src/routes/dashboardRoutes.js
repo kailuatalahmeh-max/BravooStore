@@ -15,4 +15,13 @@ router.get(
   adminController.getAnalytics,
 );
 
+// Views, orders, units sold and conversion rate for each product (private)
+router.get(
+  "/product-stats",
+  createLimiter(50),
+  verifyToken,
+  requireRole("super_admin"),
+  adminController.getProductStats,
+);
+
 module.exports = router;

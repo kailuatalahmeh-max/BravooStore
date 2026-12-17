@@ -20,6 +20,16 @@ router.post(
   itemController.addItem,
 );
 
+// A product page was opened: counts once per guestId per day (private stat).
+// 60 per 15 minutes per IP: enough for real browsing, and it stops one
+// person from making up many guestIds to push a product's views up.
+router.post(
+  "/:id/views",
+  createLimiter(60),
+  validateObjectId("id"),
+  itemController.recordItemView,
+);
+
 router.put(
   "/:id",
   createLimiter(50),

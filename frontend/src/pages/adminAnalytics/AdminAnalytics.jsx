@@ -5,6 +5,7 @@ import { useAdminStore } from "../../store/useAdminStore";
 import styles from "./AdminAnalytics.module.css";
 import Loading from "../../components/loading/Loading";
 import { formatPrice } from "../../utils/formatPrice";
+import ProductStatsPanel from "./ProductStatsPanel";
 
 export default function AdminAnalytics() {
   const { t } = useTranslation();
@@ -168,6 +169,8 @@ export default function AdminAnalytics() {
           )}
         </div>
       </section>
+
+      <ProductStatsPanel />
     </div>
   );
 }

@@ -119,6 +119,7 @@ exports.directPurchase = async (req, res, next) => {
         region: region,
         items: orderItems,
         ...orderTotals(orderItems, req.shippingFeePerPackage),
+        salesCounted: true, // takeStockQuery added it to soldCount
         confirmation: confirmation,
       });
     } catch (error) {
@@ -263,6 +264,7 @@ exports.cartPurchase = async (req, res, next) => {
     }
 
     order.confirmation = createConfirmation();
+    order.salesCounted = true; // takeStock added it to soldCount
     let orderCreated;
     try {
       orderCreated = await Order.create(order);
@@ -362,8 +364,10 @@ exports.updateOrderStatus = async (req, res, next) => {
         $set: { status, cancelledAt: new Date(), cancelledBy: "admin" },
       };
     } else if (wasCancelled && !willCancel) {
+      // takeStock adds the units to soldCount again, so the order is
+      // counted now (also an old order made before soldCount existed)
       update = {
-        $set: { status },
+        $set: { status, salesCounted: true },
         $unset: { cancelledAt: "", cancelledBy: "" },
       };
       const ok = await takeStock(order.items);
@@ -393,7 +397,9 @@ exports.updateOrderStatus = async (req, res, next) => {
       });
     }
 
-    if (!wasCancelled && willCancel) await returnStock(order.items);
+    if (!wasCancelled && willCancel) {
+      await returnStock(order.items, { countedSale: order.salesCounted === true });
+    }
 
     return res.status(200).json({
       success: true,
@@ -563,7 +569,7 @@ exports.cancelOrder = async (req, res, next) => {
       });
     }
 
-    await returnStock(order.items);
+    await returnStock(order.items, { countedSale: order.salesCounted === true });
 
     res.status(200).json({
       success: true,

@@ -13,6 +13,8 @@
 | `itemPrice`    | `Number`         | مطلوب، ولا يمكن أن يكون أقل من `0`                                |
 | `itemQuantity` | `Number`         | الافتراضي `0`، ولا يمكن أن يكون أقل من `0`                        |
 | `unitsPerPackage` | `Number`      | الافتراضي `1`. عدد صحيح من `1` إلى `100`: كم قطعة بتنحط بطرد شحن واحد. المنتجات القديمة بدونه: تُحسب `1` |
+| `soldCount`    | `Number`         | **خاص** (`select: false`، لا يظهر في ردود JSON). القطع المباعة منذ إضافته؛ يتحرك مع المخزون |
+| `views`        | `Number`         | **خاص** (`select: false`، لا يظهر في ردود JSON). مشاهدات الصفحة، مرة لكل `guestId` في اليوم |
 
 ### مثال
 
@@ -75,6 +77,7 @@
 | `confirmation` | `Object` | تأكيد واتساب (انظر بالأسفل). الطلبات القديمة لا تحتوي عليه                 |
 | `cancelledAt`  | `Date`   | وقت إلغاء الطلب (اختياري)                                                  |
 | `cancelledBy`  | `String` | `customer` أو `admin` أو `system` (انتهى التأكيد): من ألغى الطلب (اختياري) |
+| `salesCounted` | `Boolean` | `true` عندما قطعه محسوبة في `soldCount` للمنتجات (كل طلب منذ إضافة soldCount، أو طلب قديم أُعيد فتحه). الإلغاء ينقص `soldCount` فقط عندما `true` |
 
 حقول `confirmation`:
 
@@ -87,6 +90,21 @@
 | `method`      | `String` | من أكّد: `whatsapp_bot` أو `manual` في قائمة الـ schema. مسار الأدمن يحفظ `admin` |
 
 الـ Indexes: (`phoneNumber`, `createdAt`) لتسريع جلب طلبات المستخدم، و`confirmation.code` (فريد)، و(`confirmation.status`, `confirmation.expiresAt`).
+
+---
+
+## 👁️ ItemView
+
+سطر لكل منتج وضيف ويوم: دليل أن مشاهدة هذا الضيف حُسبت اليوم (انظر [مشاهدات المنتج](api.md#مشاهدات-المنتج-خاصة)).
+
+| الحقل       | النوع      | ملاحظات |
+| ----------- | ---------- | ------- |
+| `itemId`    | `ObjectId` | مطلوب |
+| `guestId`   | `String`   | مطلوب. معرّف الضيف في المتصفح (UUID v4) |
+| `day`       | `String`   | مطلوب. تاريخ المتجر، مثل `2026-12-17` (`Asia/Hebron`) |
+| `createdAt` | `Date`     | MongoDB يحذف السطر بعد **3 أيام** من هذا الوقت (TTL index) |
+
+الـ Indexes: (`itemId`، `guestId`، `day`) فريد، و`createdAt` (TTL).
 
 ---
 

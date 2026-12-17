@@ -123,10 +123,40 @@ const itemSchema = new mongoose.Schema(
         message: `لا يمكن إضافة أكثر من ${ITEM_LIMITS.MAX_VARIANTS_PER_ITEM} متغيّر للمنتج.`,
       },
     },
+
+    // Private counters, for the admin stats only (GET /api/dashboard/product-stats).
+    // select: false → not loaded by normal queries (the public item list, the
+    // cart, the purchase answer); toJSON below also drops them from answers.
+    // They start at 0 when this was added (old orders are not counted).
+    //   soldCount: units sold. Goes up when the stock is taken and down when
+    //              it comes back (cancel, expired), in the same atomic step.
+    //   views:     product page views, once per guestId per day (ItemView).
+    soldCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+      select: false,
+      validate: { validator: Number.isInteger, message: "soldCount must be a whole number" },
+    },
+    views: {
+      type: Number,
+      default: 0,
+      min: 0,
+      select: false,
+      validate: { validator: Number.isInteger, message: "views must be a whole number" },
+    },
   },
   {
     timestamps: true,
-    toJSON: { virtuals: true, flattenMaps: true },
+    toJSON: {
+      virtuals: true,
+      flattenMaps: true,
+      transform: (doc, ret) => {
+        delete ret.soldCount;
+        delete ret.views;
+        return ret;
+      },
+    },
     toObject: { virtuals: true },
   },
 );

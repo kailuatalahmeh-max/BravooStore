@@ -40,7 +40,7 @@ async function expireOldOrders(now = new Date()) {
     );
     if (!order) continue;
 
-    await returnStock(order.items);
+    await returnStock(order.items, { countedSale: order.salesCounted === true });
     count++;
   }
   return count;

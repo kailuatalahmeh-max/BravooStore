@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { ITEM_LIMITS } = require("../utils/constants");
 
 const ConfirmationSchema = new mongoose.Schema(
   {
@@ -32,7 +33,12 @@ const OrderSchema = new mongoose.Schema(
           // values at that time (e.g. "رمادي / كبير"), kept even if it changes
           variantId: { type: mongoose.Schema.Types.ObjectId },
           variantLabel: { type: String },
-          unitsPerPackage: { type: Number, required: true, min: 1 },
+          unitsPerPackage: {
+            type: Number,
+            required: true,
+            min: 1,
+            max: ITEM_LIMITS.MAX_UNITS_PER_PACKAGE,
+          },
         },
       ],
       required: true,
@@ -59,6 +65,10 @@ const OrderSchema = new mongoose.Schema(
     // WhatsApp confirmation expired ("system"). Removed if it is opened again.
     cancelledAt: { type: Date },
     cancelledBy: { type: String, enum: ["customer", "admin", "system"] },
+    // true when this order's units are in the products' soldCount (every order
+    // made since soldCount was added, or an old one opened again after a
+    // cancel). Cancelling lowers soldCount only when it is true.
+    salesCounted: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

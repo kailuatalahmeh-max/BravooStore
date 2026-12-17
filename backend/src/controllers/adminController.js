@@ -310,3 +310,50 @@ exports.enableAdmin = async (req, res, next) => {
     next(error);
   }
 };
+
+// GET /api/dashboard/product-stats (super_admin): for each product, since
+// the counters were added (no old orders are counted):
+//   views       product page views, once per guestId per day
+//   orderCount  orders that contain the product (one order counts once, even
+//               with many units or two variants), not cancelled or expired
+//   soldCount   units sold (cancelled and expired orders taken off)
+//   conversionRate = orderCount / views, or null when there are no views
+// Sorted by conversion data: most orders first, then most views.
+exports.getProductStats = async (req, res, next) => {
+  try {
+    const items = await Item.find()
+      .select("itemName views soldCount")
+      .lean();
+
+    // Only orders counted since soldCount was added (salesCounted), so
+    // orders and views start on the same day
+    const orderCounts = await Order.aggregate([
+      { $match: { salesCounted: true, status: { $ne: "Cancelled" } } },
+      { $unwind: "$items" },
+      { $group: { _id: { order: "$_id", item: "$items.itemId" } } },
+      { $group: { _id: "$_id.item", orderCount: { $sum: 1 } } },
+    ]);
+    const ordersByItem = new Map(
+      orderCounts.map((row) => [String(row._id), row.orderCount]),
+    );
+
+    const products = items
+      .map((item) => {
+        const views = item.views ?? 0;
+        const orderCount = ordersByItem.get(String(item._id)) ?? 0;
+        return {
+          itemId: item._id,
+          itemName: item.itemName,
+          views,
+          orderCount,
+          soldCount: item.soldCount ?? 0,
+          conversionRate: views > 0 ? orderCount / views : null,
+        };
+      })
+      .sort((a, b) => b.orderCount - a.orderCount || b.views - a.views);
+
+    res.status(200).json({ success: true, data: products });
+  } catch (error) {
+    next(error);
+  }
+};

@@ -27,6 +27,7 @@ Cart checkout (`POST /api/carts/:guestId/checkout`) is in `cartRoutes.js`, but i
 | `POST`   | `/api/items`          | `admin+` | Add a new product  |
 | `PUT`    | `/api/items/:id`      | `admin+` | Edit a product     |
 | `DELETE` | `/api/items/:id`      | `admin+` | Delete a product   |
+| `POST`   | `/api/items/:id/views` | Public  | Count a product page view (Body: `{ "guestId" }`). See [Views](#product-views-private) |
 
 > `admin+` means `admin`, `moderator`, or `super_admin`. In the same way, `moderator+` means `moderator` or `super_admin`.
 
@@ -41,6 +42,17 @@ Cart checkout (`POST /api/carts/:guestId/checkout`) is in `cartRoutes.js`, but i
 | `unitsPerPackage` | Optional. Whole number from `1` to **100**: how many units fit in one shipping package. Not sent → `1` when adding, the old value when editing |
 
 The limits are in `ITEM_LIMITS` in `src/utils/constants.js`.
+
+### Product views (private)
+
+The product page calls `POST /api/items/:id/views` with the browser's `guestId` when it opens.
+
+- A view counts **once per `guestId` per day**. The day starts at midnight in Palestine (`Asia/Hebron`). Later calls that day answer `{ "counted": false }`; the first one `{ "counted": true }`. The answer never shows the number of views.
+- Each counted view is a row in `ItemView` (unique on product + guest + day, so two calls at the same time count once). MongoDB deletes the rows after 3 days.
+- A bad `guestId` (not a UUID v4) or product id → `400`; a missing product → `404`.
+- Rate limit: 60 per 15 minutes per IP, so one person can't push a product's views up with made-up `guestId`s.
+
+`views` and `soldCount` are **private**: the item list, the cart, the purchase answer and the admin add/edit answers never include them. Only `super_admin` sees them, in [product stats](#-analytics).
 
 ### Variants (optional, e.g. color × size)
 
@@ -298,6 +310,7 @@ Only `super_admin` can see analytics.
 | Method | Endpoint                   | Role          | Description            |
 | ------ | -------------------------- | ------------- | ---------------------- |
 | `GET`  | `/api/dashboard/analytics` | `super_admin` | Stats for last 7 days  |
+| `GET`  | `/api/dashboard/product-stats` | `super_admin` | Views, orders, units sold and conversion rate for each product |
 
 The response (`data`) includes:
 
@@ -311,3 +324,16 @@ The response (`data`) includes:
 | `totalItems`     | Number of products                                        | All time     |
 | `activeCarts`    | Number of carts in the database                           | All time     |
 | `lowStockItems`  | ⚠️ Products with quantity **5 or less**                    | Now          |
+
+### Product stats (`/api/dashboard/product-stats`)
+
+One row per product, most orders first (then most views):
+
+| Field            | Meaning |
+| ---------------- | ------- |
+| `views`          | Product page views, once per visitor per day |
+| `orderCount`     | Orders that contain the product. One order counts **once**, even with many units or two variants. Cancelled and expired orders don't count |
+| `soldCount`      | Units sold. Goes up when the stock is taken and down when it comes back (cancel, expiry), in the same atomic step |
+| `conversionRate` | `orderCount ÷ views`, or `null` when `views` is `0` (the page shows "—") |
+
+All of them start at `0` on the day this was added: old orders are **not** counted (only orders with `salesCounted: true`), so orders and views start on the same day. The rate can go over 100% (e.g. a cart filled on one day and ordered on another).

@@ -7,6 +7,7 @@ import { ItemContext } from "../../context/ItemContext";
 import { useCartStore } from "../../store/useCartStore";
 import CompleteOrder from "../../components/completeOrder/CompleteOrder";
 import VariantPicker from "../../components/variantPicker/VariantPicker";
+import { useRecordItemView } from "../../hooks/useRecordItemView";
 
 import { getAllImageUrls } from "../../utils/getFirstImageUrl";
 import { formatPrice } from "../../utils/formatPrice";
@@ -30,6 +31,9 @@ export default function ItemDetails() {
   const [selectedImage, setSelectedImage] = useState(0);
   // { [optionName]: value } for a product with variants (null = the default)
   const [selection, setSelection] = useState(null);
+
+  // Count the page view (private stat), once the product is known to exist
+  useRecordItemView(id, Boolean(thisItem));
 
   if (!itemsData) {
     return (

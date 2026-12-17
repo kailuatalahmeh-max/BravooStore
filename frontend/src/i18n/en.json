@@ -443,5 +443,17 @@
     "photosHint": "Photos of {{name}} (up to {{max}}). They are shown first on the product page when this variant is chosen.",
     "addPhoto": "➕ Add photo",
     "removePhoto": "Remove this photo"
+  },
+  "productStats": {
+    "title": "Products: views and conversion",
+    "note": "Counted from the day these stats were added. A view counts once per visitor per day. Conversion = orders that contain the product ÷ views (cancelled orders don't count). Only you can see these numbers.",
+    "loading": "Loading...",
+    "empty": "No products yet",
+    "product": "Product",
+    "views": "Views",
+    "orders": "Orders",
+    "conversion": "Conversion",
+    "unitsSold": "Units sold",
+    "rateDetail": "{{orders}} orders / {{views}} views"
   }
 }
