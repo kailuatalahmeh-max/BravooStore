@@ -95,6 +95,7 @@ Bravoo-Store
 │   │       ├── constants.js
 │   │       ├── parseItemVariants.js
 │   │       ├── phone.js
+│   │       ├── shipping.js
 │   │       ├── trustProxy.js
 │   │       └── variants.js
 │   └── tests
@@ -112,6 +113,7 @@ Bravoo-Store
 │       │   ├── health.test.js
 │       │   ├── items.test.js
 │       │   ├── orders.test.js
+│       │   ├── shipping.test.js
 │       │   ├── storeSettings.test.js
 │       │   ├── upload.test.js
 │       │   └── variants.test.js
@@ -198,9 +200,14 @@ Bravoo-Store
 │   │   │   ├── loading
 │   │   │   │   ├── Loading.jsx
 │   │   │   │   └── Loading.module.css
+│   │   │   ├── orderShipping
+│   │   │   │   └── OrderShipping.jsx
 │   │   │   ├── trackOrder
 │   │   │   │   ├── TrackOrder.jsx
 │   │   │   │   └── TrackOrder.module.css
+│   │   │   ├── unitsPerPackageField
+│   │   │   │   ├── UnitsPerPackageField.jsx
+│   │   │   │   └── UnitsPerPackageField.module.css
 │   │   │   ├── variantPicker
 │   │   │   │   ├── VariantPicker.jsx
 │   │   │   │   └── VariantPicker.module.css
@@ -213,7 +220,8 @@ Bravoo-Store
 │   │   ├── context
 │   │   │   └── ItemContext.jsx
 │   │   ├── hooks
-│   │   │   └── useItemImages.js
+│   │   │   ├── useItemImages.js
+│   │   │   └── useShippingFee.js
 │   │   ├── i18n
 │   │   │   ├── ar.json
 │   │   │   ├── en.json
@@ -252,6 +260,7 @@ Bravoo-Store
 │   │   │   │   ├── NotFound.jsx
 │   │   │   │   └── NotFound.module.css
 │   │   │   ├── storeSettings
+│   │   │   │   ├── ShippingFeeCard.jsx
 │   │   │   │   ├── StoreSettings.jsx
 │   │   │   │   └── StoreSettings.module.css
 │   │   │   └── superAdminManagement
@@ -272,6 +281,8 @@ Bravoo-Store
 │   │   │   ├── formatPrice.js
 │   │   │   ├── getFirstImageUrl.js
 │   │   │   ├── savedOrders.js
+│   │   │   ├── shipping.js
+│   │   │   ├── shipping.test.js
 │   │   │   ├── uploadImage.js
 │   │   │   ├── urlHelpers.js
 │   │   │   ├── variantForm.js
