@@ -15,6 +15,7 @@ A backend for an online store, built with **Express.js** and **MongoDB**. It sup
 - An admin dashboard with multi-level roles, and enabling/disabling admin accounts.
 - API abuse protection and input validation.
 - Handling stock conflicts during purchases.
+- Private product stats: views (once per guest per day), orders, units sold and conversion rate, for the super admin only.
 - Integration and unit tests with Jest and Supertest.
 
 > 💡 This is my first real backend project. I built it after about one and a half months of learning Express.js and MongoDB.
@@ -60,10 +61,10 @@ backend/
 │   ├── config/           # Database connection, Cloudinary setup (cloudinary.js)
 │   ├── controllers/      # Business logic
 │   ├── middlewares/      # Auth, roles, validation, rate limiting, error handling, store WhatsApp check
-│   ├── models/           # Admin, Cart, Item, Order, StoreSettings
+│   ├── models/           # Admin, Cart, Item, ItemView (counted views), Order, StoreSettings
 │   ├── routes/           # Route definitions
 │   ├── services/         # orderConfirmation (WhatsApp confirm code), stock (return / take stock, per variant too), expireOrders (expired orders job)
-│   └── utils/            # Shared constants (constants.js), variants (variants.js, parseItemVariants.js), shipping (shipping.js), phone number cleaning (phone.js), proxy count (trustProxy.js)
+│   └── utils/            # Shared constants (constants.js), variants (variants.js, parseItemVariants.js), shipping (shipping.js), the store's day (storeDay.js), phone number cleaning (phone.js), proxy count (trustProxy.js)
 └── tests/
     ├── setup/            # Test database connection
     ├── fixtures/         # Ready-made test data
@@ -150,9 +151,9 @@ Response:
 
 | Topic | What is inside |
 | ----- | -------------- |
-| [📚 API](docs/api.md) | Route files, roles, all endpoints, store settings, analytics |
+| [📚 API](docs/api.md) | Route files, roles, all endpoints, store settings, analytics, product stats |
 | [💬 Orders](docs/orders.md) | WhatsApp confirm code, tracking, cancel, expired orders, stock |
-| [🗄️ Models](docs/models.md) | Item, Admin, Cart, Order, StoreSettings |
+| [🗄️ Models](docs/models.md) | Item, Admin, Cart, Order, ItemView, StoreSettings |
 | [🛡️ Security](docs/security.md) | Rate limits, security headers (helmet), CORS, validation, error format, stock conflicts, logging |
 | [🧹 Scripts](docs/scripts.md) | First admin, demo data, store WhatsApp number, maintenance |
 | [🧪 Testing](docs/testing.md) | In-memory test database and what the tests cover |

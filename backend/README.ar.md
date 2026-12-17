@@ -15,6 +15,7 @@
 - لوحة تحكم إدارية مع نظام صلاحيات متعدد المستويات، وإمكانية تفعيل وتعطيل حسابات الأدمن.
 - حماية الـ API من إساءة الاستخدام والتحقق من المدخلات.
 - معالجة تعارضات المخزون أثناء عمليات الشراء.
+- إحصائيات خاصة للمنتجات: المشاهدات (مرة لكل ضيف في اليوم)، الطلبات، القطع المباعة، ونسبة الشراء، للمدير العام فقط.
 - اختبارات تكامل ووحدة باستخدام Jest و Supertest.
 
 > 💡 هذا أول مشروع Backend حقيقي لي. بنيته بعد حوالي شهر ونصف من تعلم Express.js و MongoDB.
@@ -60,10 +61,10 @@ backend/
 │   ├── config/           # الاتصال بقاعدة البيانات، إعداد Cloudinary (cloudinary.js)
 │   ├── controllers/      # منطق العمليات
 │   ├── middlewares/      # المصادقة، الصلاحيات، التحقق، Rate Limiting، معالجة الأخطاء، فحص واتساب المتجر
-│   ├── models/           # Admin, Cart, Item, Order, StoreSettings
+│   ├── models/           # Admin, Cart, Item, ItemView (المشاهدات المحسوبة), Order, StoreSettings
 │   ├── routes/           # تعريف المسارات
 │   ├── services/         # orderConfirmation (رمز تأكيد واتساب)، stock (إرجاع / أخذ المخزون، ولكل نوع أيضاً)، expireOrders (مهمة الطلبات المنتهية)
-│   └── utils/            # ثوابت مشتركة (constants.js)، الأنواع (variants.js، parseItemVariants.js)، الشحن (shipping.js)، تنظيف رقم الهاتف (phone.js)، عدد الـ proxies (trustProxy.js)
+│   └── utils/            # ثوابت مشتركة (constants.js)، الأنواع (variants.js، parseItemVariants.js)، الشحن (shipping.js)، يوم المتجر (storeDay.js)، تنظيف رقم الهاتف (phone.js)، عدد الـ proxies (trustProxy.js)
 └── tests/
     ├── setup/            # الاتصال بقاعدة بيانات الاختبار
     ├── fixtures/         # بيانات جاهزة للاختبارات
@@ -150,9 +151,9 @@ GET /health
 
 | الموضوع | المحتوى |
 | ------- | ------- |
-| [📚 الـ API](docs/ar/api.md) | ملفات المسارات، الصلاحيات، كل الـ endpoints، إعدادات المتجر، الإحصائيات |
+| [📚 الـ API](docs/ar/api.md) | ملفات المسارات، الصلاحيات، كل الـ endpoints، إعدادات المتجر، الإحصائيات، إحصائيات المنتجات |
 | [💬 الطلبات](docs/ar/orders.md) | رمز تأكيد واتساب، التتبّع، الإلغاء، الطلبات المنتهية، المخزون |
-| [🗄️ النماذج](docs/ar/models.md) | Item، Admin، Cart، Order، StoreSettings |
+| [🗄️ النماذج](docs/ar/models.md) | Item، Admin، Cart، Order، ItemView، StoreSettings |
 | [🛡️ الحماية](docs/ar/security.md) | حدود الطلبات، ترويسات الحماية (helmet)، CORS، التحقق، شكل الأخطاء، تعارض المخزون، تسجيل الطلبات |
 | [🧹 السكربتات](docs/ar/scripts.md) | أول أدمن، بيانات تجريبية، رقم واتساب المتجر، الصيانة |
 | [🧪 الاختبارات](docs/ar/testing.md) | قاعدة بيانات الاختبار في الذاكرة وماذا تغطي الاختبارات |

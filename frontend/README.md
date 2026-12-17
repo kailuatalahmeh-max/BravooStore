@@ -12,7 +12,7 @@ Main features:
 - Shopping cart without login (uses a `guestId` saved in the browser).
 - Direct purchase and cart purchase, with order confirmation on WhatsApp. The cart and checkout show the packages and the shipping fee.
 - "My orders" page: the orders saved on this device, always with fresh data (by confirmation code + phone, no login).
-- Admin dashboard: products (with options, variants, variant photos and pieces per package), orders, admin accounts, analytics, and store settings (WhatsApp number, shipping fee).
+- Admin dashboard: products (with options, variants, variant photos and pieces per package), orders, admin accounts, analytics (with views, orders, units sold and conversion rate per product), and store settings (WhatsApp number, shipping fee).
 - Product images: upload from the device to **Cloudinary** (📤), or paste a link. Each image shows under its link.
 - Pages protected by role (`admin`, `moderator`, `super_admin`).
 - Two languages: **Arabic** (default, right-to-left) and **English** (left-to-right), with a switch button on every page.
@@ -70,13 +70,13 @@ frontend/
 │   ├── main.jsx              # Entry point
 │   ├── components/           # Reusable parts (cart, item list, track order, back button, confirm dialog, language switcher, WhatsApp confirm, image upload button, image preview...)
 │   ├── context/              # React context (ItemContext.jsx)
-│   ├── hooks/                # Custom hooks (useItemImages.js: the image fields in the add and edit forms; useShippingFee.js: the store's shipping fee)
+│   ├── hooks/                # Custom hooks (useItemImages.js: the image fields in the add and edit forms; useShippingFee.js: the store's shipping fee; useRecordItemView.js: counts a product page view)
 │   ├── i18n/                 # Translations: index.js (setup), ar.json, en.json
 │   ├── pages/                # One folder per page
 │   ├── routes/
 │   │   └── ProtectedRoute.jsx  # Blocks pages if the role is not allowed
 │   ├── store/                # Zustand stores
-│   ├── utils/                # Helpers (axiosAdmin, constants, formatPrice, savedOrders, URL helpers, uploadImage, variants, variantForm, shipping)
+│   ├── utils/                # Helpers (axiosAdmin, constants, formatPrice, savedOrders, URL helpers, uploadImage, variants, variantForm, shipping, productStats)
 │   └── validation/           # itemValidation.js: product form checks (name, price, quantity, images, pieces per package)
 └── vercel.json               # Sends all paths to index.html (for React Router)
 ```
@@ -90,7 +90,7 @@ frontend/
 | `useCartStore.js`  | Cart: create `guestId`, add, remove, change quantity         |
 | `useOrderStore.js` | Purchases, tracking one order (`trackOrder`), the saved orders (`fetchSavedOrders`, remove, clear all), cancel (`cancelOrder`) |
 | `useAuthStore.js`  | Admin login state (token, role, admin ID)                    |
-| `useAdminStore.js` | Admin actions: products, orders (and manual confirm), admins, analytics, store settings (`getStoreSettings`, `saveStoreWhatsApp`, `saveShippingFee`) |
+| `useAdminStore.js` | Admin actions: products, orders (and manual confirm), admins, analytics (`getAnalyticsData`, `getProductStats`), store settings (`getStoreSettings`, `saveStoreWhatsApp`, `saveShippingFee`) |
 | `useConfirmStore.js` | `confirmDialog()`: the site's confirm popup (instead of `window.confirm`) |
 | `useUploadStore.js` | `getSignature()`: gets a Cloudinary upload signature from the backend (admin token) |
 
@@ -170,7 +170,7 @@ The app runs at `http://localhost:5173` (Vite default).
 | `/admin/orders-management`   | Orders management        | `moderator`, `super_admin`         |
 | `/admin/management`          | Admin management         | `super_admin`                      |
 | `/admin/admins-management`   | Admin accounts           | `super_admin`                      |
-| `/admin/analytics`           | Analytics                | `super_admin`                      |
+| `/admin/analytics`           | Analytics (and product stats) | `super_admin`                 |
 | `/admin/store-settings`      | Store settings (WhatsApp number, shipping fee) | `super_admin` |
 | `*`                          | Not found (404)          | Everyone                           |
 
@@ -182,11 +182,11 @@ The app runs at `http://localhost:5173` (Vite default).
 | --------- | --------------------------------------------------------------------------------------------- |
 | Auth      | `POST /api/auth/login`                                                                        |
 | Admins    | `GET /api/admins`, `POST /api/admins`, `PATCH /api/admins/:id/disable`, `PATCH /api/admins/:id/enable` |
-| Dashboard | `GET /api/dashboard/analytics`                                                                |
+| Dashboard | `GET /api/dashboard/analytics`, `GET /api/dashboard/product-stats`                            |
 | Store settings | `GET /api/store-settings`, `PUT /api/store-settings`, `GET /api/store-settings/public`   |
 | Orders (admin) | `GET /api/orders`, `PATCH /api/orders/:orderId`, `POST /api/orders/confirm`              |
 | Track     | `POST /api/orders/track`, `POST /api/orders/track-many`, `POST /api/orders/cancel`            |
-| Items     | `GET /api/items`, `POST /api/items`, `PUT /api/items/:id`, `DELETE /api/items/:id`            |
+| Items     | `GET /api/items`, `POST /api/items`, `PUT /api/items/:id`, `DELETE /api/items/:id`, `POST /api/items/:id/views` |
 | Cart      | `/api/carts/:guestId/...` (see backend README)                                                |
 | Purchase  | `POST /api/orders`, `POST /api/carts/:guestId/checkout`                                       |
 | Health    | `GET /health`                                                                                 |

@@ -12,7 +12,7 @@
 - سلة مشتريات بدون تسجيل دخول (باستخدام `guestId` محفوظ في المتصفح).
 - شراء مباشر وشراء من السلة، مع تأكيد الطلب عبر واتساب. السلة وصفحة إتمام الطلب تعرضان عدد الطرود ورسوم الشحن.
 - صفحة "طلباتي": الطلبات المحفوظة على هذا الجهاز، دائماً ببيانات جديدة (برمز التأكيد + رقم الهاتف، بدون تسجيل دخول).
-- لوحة تحكم للأدمن: المنتجات (مع الخيارات والأنواع وصور الأنواع وعدد القطع في الطرد)، الطلبات، حسابات الأدمن، الإحصائيات، وإعدادات المتجر (رقم واتساب، رسوم الشحن).
+- لوحة تحكم للأدمن: المنتجات (مع الخيارات والأنواع وصور الأنواع وعدد القطع في الطرد)، الطلبات، حسابات الأدمن، الإحصائيات (مع المشاهدات والطلبات والقطع المباعة ونسبة الشراء لكل منتج)، وإعدادات المتجر (رقم واتساب، رسوم الشحن).
 - صور المنتجات: رفع من الجهاز إلى **Cloudinary** (📤)، أو لصق رابط. كل صورة تظهر تحت رابطها.
 - صفحات محمية حسب الصلاحية (`admin`، `moderator`، `super_admin`).
 - لغتان: **العربية** (الافتراضية، من اليمين لليسار) و **الإنجليزية** (من اليسار لليمين)، مع زر للتبديل في كل الصفحات.
@@ -70,13 +70,13 @@ frontend/
 │   ├── main.jsx              # نقطة التشغيل
 │   ├── components/           # مكوّنات قابلة لإعادة الاستخدام (السلة، قائمة المنتجات، تتبّع الطلب، زر الرجوع، نافذة التأكيد، زر اللغة، تأكيد واتساب، زر رفع الصورة، عرض الصورة...)
 │   ├── context/              # React context (ItemContext.jsx)
-│   ├── hooks/                # Hooks خاصة (useItemImages.js: حقول الصور في فورم الإضافة والتعديل؛ useShippingFee.js: رسوم الشحن للمتجر)
+│   ├── hooks/                # Hooks خاصة (useItemImages.js: حقول الصور في فورم الإضافة والتعديل؛ useShippingFee.js: رسوم الشحن للمتجر؛ useRecordItemView.js: يحسب مشاهدة صفحة المنتج)
 │   ├── i18n/                 # الترجمة: index.js (الإعداد)، ar.json، en.json
 │   ├── pages/                # مجلد لكل صفحة
 │   ├── routes/
 │   │   └── ProtectedRoute.jsx  # يمنع فتح الصفحة إذا الصلاحية غير مسموحة
 │   ├── store/                # Zustand stores
-│   ├── utils/                # دوال مساعدة (axiosAdmin، الثوابت، formatPrice، savedOrders، روابط، uploadImage، variants، variantForm، shipping)
+│   ├── utils/                # دوال مساعدة (axiosAdmin، الثوابت، formatPrice، savedOrders، روابط، uploadImage، variants، variantForm، shipping، productStats)
 │   └── validation/           # itemValidation.js: فحص فورم المنتج (الاسم، السعر، الكمية، الصور، عدد القطع في الطرد)
 └── vercel.json               # توجيه جميع المسارات إلى index.html (من أجل React Router)
 ```
@@ -90,7 +90,7 @@ frontend/
 | `useCartStore.js`  | السلة: إنشاء `guestId`، إضافة، حذف، تعديل الكمية          |
 | `useOrderStore.js` | عمليات الشراء، تتبّع طلب واحد (`trackOrder`)، الطلبات المحفوظة (`fetchSavedOrders`، الحذف، حذف الكل)، الإلغاء (`cancelOrder`) |
 | `useAuthStore.js`  | حالة تسجيل دخول الأدمن (التوكن، الصلاحية، معرّف الأدمن)    |
-| `useAdminStore.js` | عمليات الأدمن: المنتجات، الطلبات (والتأكيد اليدوي)، الأدمنز، الإحصائيات، إعدادات المتجر (`getStoreSettings`، `saveStoreWhatsApp`، `saveShippingFee`) |
+| `useAdminStore.js` | عمليات الأدمن: المنتجات، الطلبات (والتأكيد اليدوي)، الأدمنز، الإحصائيات (`getAnalyticsData`، `getProductStats`)، إعدادات المتجر (`getStoreSettings`، `saveStoreWhatsApp`، `saveShippingFee`) |
 | `useConfirmStore.js` | `confirmDialog()`: نافذة التأكيد الخاصة بالموقع (بدل `window.confirm`) |
 | `useUploadStore.js` | `getSignature()`: يجلب توقيع رفع Cloudinary من الـ backend (بتوكن الأدمن) |
 
@@ -170,7 +170,7 @@ npm run dev
 | `/admin/orders-management`   | إدارة الطلبات            | `moderator`، `super_admin`          |
 | `/admin/management`          | إدارة الأدمن             | `super_admin`                       |
 | `/admin/admins-management`   | حسابات الأدمن            | `super_admin`                       |
-| `/admin/analytics`           | الإحصائيات               | `super_admin`                       |
+| `/admin/analytics`           | الإحصائيات (وإحصائيات المنتجات) | `super_admin`                |
 | `/admin/store-settings`      | إعدادات المتجر (رقم واتساب، رسوم الشحن) | `super_admin`        |
 | `*`                          | صفحة غير موجودة (404)    | الجميع                              |
 
@@ -182,11 +182,11 @@ npm run dev
 | ---------------- | --------------------------------------------------------------------------------------------- |
 | تسجيل الدخول     | `POST /api/auth/login`                                                                        |
 | الأدمنز          | `GET /api/admins`، `POST /api/admins`، `PATCH /api/admins/:id/disable`، `PATCH /api/admins/:id/enable` |
-| الإحصائيات       | `GET /api/dashboard/analytics`                                                                |
+| الإحصائيات       | `GET /api/dashboard/analytics`، `GET /api/dashboard/product-stats`                            |
 | إعدادات المتجر   | `GET /api/store-settings`، `PUT /api/store-settings`، `GET /api/store-settings/public`        |
 | الطلبات (الأدمن) | `GET /api/orders`، `PATCH /api/orders/:orderId`، `POST /api/orders/confirm`                   |
 | تتبّع الطلب      | `POST /api/orders/track`، `POST /api/orders/track-many`، `POST /api/orders/cancel`            |
-| المنتجات         | `GET /api/items`، `POST /api/items`، `PUT /api/items/:id`، `DELETE /api/items/:id`            |
+| المنتجات         | `GET /api/items`، `POST /api/items`، `PUT /api/items/:id`، `DELETE /api/items/:id`، `POST /api/items/:id/views` |
 | السلة            | `/api/carts/:guestId/...` (راجع ملف الـ Backend)                                              |
 | الشراء           | `POST /api/orders`، `POST /api/carts/:guestId/checkout`                                       |
 | حالة السيرفر     | `GET /health`                                                                                 |
