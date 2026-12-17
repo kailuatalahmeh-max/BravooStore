@@ -1,7 +1,7 @@
-require("dotenv").config({ path: "../.env" });
+require("dotenv").config({ path: require("path").join(__dirname, "..", "..", ".env") });
 
 const mongoose = require("mongoose");
-const Item = require("../src/models/Item");
+const Item = require("../../src/models/Item");
 
 async function cleanDatabase() {
   try {

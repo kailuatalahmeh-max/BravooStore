@@ -99,7 +99,7 @@ cp .env.example .env
 | `JWT_SECRET`   | نعم   | المفتاح السري لتوقيع توكنات الأدمن                           |
 | `FRONTEND_URL` | نعم   | الـ origin الوحيد المسموح في CORS (عنوان الـ Frontend)        |
 | `PORT`         | لا    | الافتراضي `5000`                                             |
-| `MONGO_URI2`   | لا    | فقط لـ `scripts/seedPhoneShop.js` و`scripts/updateAdminsLastActivity.js`. السيرفر لا يستخدمه |
+| `MONGO_URI2`   | لا    | فقط لـ `scripts/seed/seedPhoneShop.js` و`scripts/admin/updateAdminsLastActivity.js`. السيرفر لا يستخدمه |
 | `WHATSAPP_BOT_ENABLED` | لا | القيمة `true` تضيف مسار البوت `GET /api/orders/:id/confirmation`. اتركه فارغاً حالياً |
 | `CLOUDINARY_CLOUD_NAME`<br>`CLOUDINARY_API_KEY`<br>`CLOUDINARY_API_SECRET` | لرفع الصور | من Cloudinary Console ← Settings ← API Keys. بدونها يعمل السيرفر، لكن `GET /api/upload/signature` يرجع `500`. **ضعها على Render أيضاً.** الـ secret يبقى في السيرفر فقط |
 | `TRUST_PROXY`  | لا    | عدد الـ proxies أمام التطبيق. الافتراضي `1`. **على Render ضع `2`** (Cloudflare + الـ load balancer). راجع [الحماية](docs/ar/security.md#-عنوان-ip-الحقيقي-للزبون-trust_proxy) |

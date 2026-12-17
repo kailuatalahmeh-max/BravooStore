@@ -7,18 +7,18 @@
 //   ADMIN_ROLE=super_admin                (optional: admin | moderator | super_admin)
 //
 // Run (from any folder):
-//   node scripts/addAdmin.js
+//   node scripts/admin/addAdmin.js
 //
 // After it works, remove ADMIN_PASSWORD from .env.
 // Later admins can be added from the admin page "Create admin account".
 
 const path = require("path");
 // Always read backend/.env, from whatever folder you run the script
-require("dotenv").config({ path: path.join(__dirname, "../.env") });
+require("dotenv").config({ path: path.join(__dirname, "../../.env") });
 
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
-const Admin = require("../src/models/Admin");
+const Admin = require("../../src/models/Admin");
 
 // Same rules as POST /api/admins (adminController.createAdmin)
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

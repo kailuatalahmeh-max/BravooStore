@@ -3,9 +3,9 @@
   قاعدة البيانات: MONGO_URI2
 
   التشغيل (من داخل مجلد backend):
-    node scripts/seedPhoneShop.js --dry-run    ← يعرض فقط (لا يكتب ولا يحذف شيئاً)
-    node scripts/seedPhoneShop.js              ← يضيف المنتجات غير الموجودة فقط
-    node scripts/seedPhoneShop.js --replace    ← نسخة احتياطية للمنتجات، ثم حذف كل المنتجات، ثم إضافة الجديدة
+    node scripts/seed/seedPhoneShop.js --dry-run    ← يعرض فقط (لا يكتب ولا يحذف شيئاً)
+    node scripts/seed/seedPhoneShop.js              ← يضيف المنتجات غير الموجودة فقط
+    node scripts/seed/seedPhoneShop.js --replace    ← نسخة احتياطية للمنتجات، ثم حذف كل المنتجات، ثم إضافة الجديدة
 
   - --replace يحذف مجموعة items فقط (الطلبات، السلات، الأدمن لا تتأثر).
   - النسخة الاحتياطية تُحفظ في backend/backups/ (ملف JSON، غير موجود في git).
@@ -13,15 +13,15 @@
 */
 const fs = require("fs");
 const path = require("path");
-require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
+require("dotenv").config({ path: path.join(__dirname, "..", "..", ".env") });
 
 const mongoose = require("mongoose");
-const Item = require("../src/models/Item");
-const { ITEM_LIMITS } = require("../src/utils/constants");
+const Item = require("../../src/models/Item");
+const { ITEM_LIMITS } = require("../../src/utils/constants");
 
 const DRY_RUN = process.argv.includes("--dry-run");
 const REPLACE = process.argv.includes("--replace");
-const BACKUP_DIR = path.join(__dirname, "..", "backups");
+const BACKUP_DIR = path.join(__dirname, "..", "..", "backups");
 
 const img = (id) => ({
   imageURL: `https://images.unsplash.com/photo-${id}?w=800&q=80&auto=format&fit=crop`,

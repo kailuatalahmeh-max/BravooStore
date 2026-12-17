@@ -99,7 +99,7 @@ cp .env.example .env
 | `JWT_SECRET`   | Yes      | Secret key for signing admin tokens                       |
 | `FRONTEND_URL` | Yes      | The only origin allowed by CORS (your frontend address)   |
 | `PORT`         | No       | Default `5000`                                            |
-| `MONGO_URI2`   | No       | Only for `scripts/seedPhoneShop.js` and `scripts/updateAdminsLastActivity.js`. The server does not use it |
+| `MONGO_URI2`   | No       | Only for `scripts/seed/seedPhoneShop.js` and `scripts/admin/updateAdminsLastActivity.js`. The server does not use it |
 | `WHATSAPP_BOT_ENABLED` | No | `true` adds the bot route `GET /api/orders/:id/confirmation`. Leave it empty for now |
 | `CLOUDINARY_CLOUD_NAME`<br>`CLOUDINARY_API_KEY`<br>`CLOUDINARY_API_SECRET` | For image upload | From Cloudinary Console → Settings → API Keys. Without them the server starts, but `GET /api/upload/signature` answers `500`. **Set them on Render too.** The secret stays on the server |
 | `TRUST_PROXY`  | No       | How many proxies are in front of the app. Default `1`. **On Render set `2`** (Cloudflare + load balancer). See [Security](docs/security.md#-real-client-ip-trust_proxy) |

@@ -72,14 +72,14 @@ Run these once, from `backend/`:
 
 ```bash
 # 1. Create the first admin (set ADMIN_EMAIL and ADMIN_PASSWORD in backend/.env first)
-node scripts/addAdmin.js
+node scripts/admin/addAdmin.js
 
 # 2. Save the store's WhatsApp number (orders don't work without it)
-node scripts/storeSettingsSeed.js +970599123456
+node scripts/seed/storeSettingsSeed.js +970599123456
 
 # 3. Add the 33 Bravoo Home products (check first with --dry-run)
-node scripts/seedHomeShop.js --dry-run
-node scripts/seedHomeShop.js
+node scripts/seed/seedHomeShop.js --dry-run
+node scripts/seed/seedHomeShop.js
 ```
 
 Then log in at `http://localhost:5173/admin/logIn`. Remove `ADMIN_PASSWORD` from `.env` after step 1 works.

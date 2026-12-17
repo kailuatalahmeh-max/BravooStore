@@ -72,14 +72,14 @@ npm run dev                        # http://localhost:5173
 
 ```bash
 # 1. إنشاء أول أدمن (ضع ADMIN_EMAIL و ADMIN_PASSWORD في backend/.env أولاً)
-node scripts/addAdmin.js
+node scripts/admin/addAdmin.js
 
 # 2. حفظ رقم واتساب المتجر (الطلبات لا تعمل بدونه)
-node scripts/storeSettingsSeed.js +970599123456
+node scripts/seed/storeSettingsSeed.js +970599123456
 
 # 3. إضافة منتجات Bravoo Home الـ 33 (تحقق أولاً بـ --dry-run)
-node scripts/seedHomeShop.js --dry-run
-node scripts/seedHomeShop.js
+node scripts/seed/seedHomeShop.js --dry-run
+node scripts/seed/seedHomeShop.js
 ```
 
 بعدها سجّل الدخول من `http://localhost:5173/admin/logIn`. احذف `ADMIN_PASSWORD` من `.env` بعد نجاح الخطوة 1.

@@ -143,7 +143,7 @@ The app runs at `http://localhost:5173` (Vite default).
 >
 > ⚠️ The backend allows only one CORS origin: its `FRONTEND_URL`. For local work, set `FRONTEND_URL=http://localhost:5173` in `backend/.env`, or the browser will block the requests.
 >
-> ⚠️ Buying does not work until the store's WhatsApp number is saved once: in the admin page **⚙️ Store settings** (`super_admin`), or `node scripts/storeSettingsSeed.js +970599123456` (from `backend/`). Without it the API returns `503`.
+> ⚠️ Buying does not work until the store's WhatsApp number is saved once: in the admin page **⚙️ Store settings** (`super_admin`), or `node scripts/seed/storeSettingsSeed.js +970599123456` (from `backend/`). Without it the API returns `503`.
 
 ### Test on a phone (same Wi-Fi)
 

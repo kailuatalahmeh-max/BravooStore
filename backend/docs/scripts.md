@@ -4,24 +4,31 @@
 
 Scripts you run by hand from the command line. They connect to the database in `MONGO_URI`.
 
-> ⚠️ **Important — where to run:** some scripts read `../.env` and some read `.env` from the current folder, so the folder matters:
-> - Scripts marked **(from `scripts/`)**: run them after `cd scripts`.
-> - Scripts marked **(from `backend/`)**: run them from the `backend/` folder.
+The scripts are in three folders:
+
+```
+scripts/
+├── seed/          ← add data: products, the store WhatsApp number
+├── maintenance/   ← checks and clean-ups of the database
+└── admin/         ← admin accounts
+```
+
+Every script reads `backend/.env` by its own location, so it works **from any folder**. The commands below are written from `backend/`.
 
 | Script                        | What it does                                                                                     | Run                                                    |
 | ----------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
-| `addAdmin.js`                 | Create the first admin account. Email and password come from `.env` (see [First admin](#-first-admin-addadminjs)) | `node scripts/addAdmin.js` (from any folder)           |
-| `updateAdminsLastActivity.js` | Migration: adds `lastActivityAt`, `isActive`, and `firstName` to old admins that do not have them | `node updateAdminsLastActivity.js` (from `scripts/`)   |
-| `checkLegacyImageURL.js`      | Check only: shows for each product if it still has the old `imageURL` field, and how many `images` | `node checkLegacyImageURL.js` (from `scripts/`)        |
-| `checkBeforeCleanup.js`       | Check only: makes sure all products have `images` before deleting the old `imageURL`             | `node checkBeforeCleanup.js` (from `scripts/`)         |
-| `cleanDatabase.js`            | **Deletes** the old `imageURL` field from all products                                           | `node cleanDatabase.js` (from `scripts/`)              |
-| `scanInvisibleChars.js`       | Check only: finds hidden Unicode characters in `Admin`, `Cart`, `Item`, and `Order`              | `node scripts/scanInvisibleChars.js` (from `backend/`) |
-| `cleanInvisibleChars.js`      | Removes hidden Unicode characters from the same collections. Default mode is **DRY RUN** (show only, no changes) | `node scripts/cleanInvisibleChars.js` (from `backend/`) |
+| `addAdmin.js`                 | Create the first admin account. Email and password come from `.env` (see [First admin](#-first-admin-addadminjs)) | `node scripts/admin/addAdmin.js`           |
+| `updateAdminsLastActivity.js` | Migration: adds `lastActivityAt`, `isActive`, and `firstName` to old admins that do not have them | `node scripts/admin/updateAdminsLastActivity.js`   |
+| `checkLegacyImageURL.js`      | Check only: shows for each product if it still has the old `imageURL` field, and how many `images` | `node scripts/maintenance/checkLegacyImageURL.js`        |
+| `checkBeforeCleanup.js`       | Check only: makes sure all products have `images` before deleting the old `imageURL`             | `node scripts/maintenance/checkBeforeCleanup.js`         |
+| `cleanDatabase.js`            | **Deletes** the old `imageURL` field from all products                                           | `node scripts/maintenance/cleanDatabase.js`              |
+| `scanInvisibleChars.js`       | Check only: finds hidden Unicode characters in `Admin`, `Cart`, `Item`, and `Order`              | `node scripts/maintenance/scanInvisibleChars.js` |
+| `cleanInvisibleChars.js`      | Removes hidden Unicode characters from the same collections. Default mode is **DRY RUN** (show only, no changes) | `node scripts/maintenance/cleanInvisibleChars.js` |
 
 To really run `cleanInvisibleChars.js` (not only show):
 
 ```bash
-DRY_RUN=false node scripts/cleanInvisibleChars.js
+DRY_RUN=false node scripts/maintenance/cleanInvisibleChars.js
 ```
 
 ### 👤 First admin: `addAdmin.js`
@@ -37,7 +44,7 @@ Creates the first admin account (usually `super_admin`), so you can log in to th
    ADMIN_ROLE=super_admin           # optional: admin | moderator | super_admin
    ```
 
-2. Run `node scripts/addAdmin.js`. It always reads `backend/.env`, so it works from any folder.
+2. Run `node scripts/admin/addAdmin.js`. It always reads `backend/.env`, so it works from any folder.
 3. **Remove `ADMIN_PASSWORD` from `.env`** after it works.
 
 - It uses the same rules as `POST /api/admins`: a valid email, a password of 8 to 72 characters, a name longer than 5 characters, and a valid role. If something is wrong, it lists all the problems and does not connect to the database.
@@ -50,10 +57,10 @@ Creates the first admin account (usually `super_admin`), so you can log in to th
 Fills the database in **`MONGO_URI`** (the same database the server uses) with **33 products** for the "Bravoo Home" store: sofas, armchairs and chairs, dining sets and tables, beds, storage, lighting, and decor. It works exactly like `seedPhoneShop.js` below (same modes, same backup, same checks). Run it from `backend/`:
 
 ```bash
-node scripts/seedHomeShop.js --dry-run            # show only, change nothing
-node scripts/seedHomeShop.js                      # add the products that do not exist yet (by name)
-node scripts/seedHomeShop.js --dry-run --replace  # show what --replace would do
-node scripts/seedHomeShop.js --replace            # backup → delete ALL items (the old phones too) → add the 33 products
+node scripts/seed/seedHomeShop.js --dry-run            # show only, change nothing
+node scripts/seed/seedHomeShop.js                      # add the products that do not exist yet (by name)
+node scripts/seed/seedHomeShop.js --dry-run --replace  # show what --replace would do
+node scripts/seed/seedHomeShop.js --replace            # backup → delete ALL items (the old phones too) → add the 33 products
 ```
 
 - To add more products later, add them to the `ITEMS` list in the script and run it **without** `--replace`: only the new names are added.
@@ -64,10 +71,10 @@ node scripts/seedHomeShop.js --replace            # backup → delete ALL items 
 Fills the database in **`MONGO_URI2`** (not `MONGO_URI`) with **22 demo products** for the "Bravoo Phones" store: phones, earbuds, chargers, watches and a tablet. The products are not real. Some quantities are set on purpose to show the stock badges (`0` = out of stock, `2`–`4` = few left). Run it from `backend/`:
 
 ```bash
-node scripts/seedPhoneShop.js --dry-run            # show only, change nothing
-node scripts/seedPhoneShop.js                      # add the products that do not exist yet (by name)
-node scripts/seedPhoneShop.js --dry-run --replace  # show what --replace would do
-node scripts/seedPhoneShop.js --replace            # backup → delete ALL items → add the 22 products
+node scripts/seed/seedPhoneShop.js --dry-run            # show only, change nothing
+node scripts/seed/seedPhoneShop.js                      # add the products that do not exist yet (by name)
+node scripts/seed/seedPhoneShop.js --dry-run --replace  # show what --replace would do
+node scripts/seed/seedPhoneShop.js --replace            # backup → delete ALL items → add the 22 products
 ```
 
 - `--replace` deletes **only the `items` collection**. Orders, carts and admins are not touched.
@@ -80,10 +87,10 @@ node scripts/seedPhoneShop.js --replace            # backup → delete ALL items
 Adds many fake products to the database in **`MONGO_URI3`** only, to test the store with a lot of data (scrolling, search, speed). Run it from `backend/`:
 
 ```bash
-node scripts/seedFakeItems.js --dry-run     # show only, change nothing
-node scripts/seedFakeItems.js               # add 100 fake products
-node scripts/seedFakeItems.js --count=300   # add 300 (1 to 1000)
-node scripts/seedFakeItems.js --remove      # delete only the fake products
+node scripts/seed/seedFakeItems.js --dry-run     # show only, change nothing
+node scripts/seed/seedFakeItems.js               # add 100 fake products
+node scripts/seed/seedFakeItems.js --count=300   # add 300 (1 to 1000)
+node scripts/seed/seedFakeItems.js --remove      # delete only the fake products
 ```
 
 - Every name ends with `(Fake #001)`, so `--remove` deletes only them.
@@ -97,7 +104,7 @@ node scripts/seedFakeItems.js --remove      # delete only the fake products
 Saves the store's WhatsApp number in `StoreSettings` (database in `MONGO_URI`). **Purchases do not work until you run it once.** Run it from `backend/`:
 
 ```bash
-node scripts/storeSettingsSeed.js +970599123456
+node scripts/seed/storeSettingsSeed.js +970599123456
 ```
 
 Run it again with another number to change it. A wrong number is rejected.

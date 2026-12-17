@@ -1,16 +1,16 @@
-require("dotenv").config();
+require("dotenv").config({ path: require("path").join(__dirname, "..", "..", ".env") });
 const mongoose = require("mongoose");
-const StoreSettings = require("../src/models/StoreSettings");
+const StoreSettings = require("../../src/models/StoreSettings");
 
 // الاستخدام:
-//   node scripts/storeSettingsSeed.js +970599123456
+//   node scripts/seed/storeSettingsSeed.js +970599123456
 
 async function run() {
   const whatsappNumber = process.argv[2];
 
   if (!whatsappNumber) {
     console.error("❌ اكتب رقم واتساب المتجر بعد اسم الملف");
-    console.error("   مثال: node scripts/storeSettingsSeed.js +970599123456");
+    console.error("   مثال: node scripts/seed/storeSettingsSeed.js +970599123456");
     process.exit(1);
   }
 

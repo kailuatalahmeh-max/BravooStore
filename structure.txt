@@ -35,17 +35,20 @@ Bravoo-Store
 │   ├── package-lock.json
 │   ├── package.json
 │   ├── scripts
-│   │   ├── addAdmin.js
-│   │   ├── checkBeforeCleanup.js
-│   │   ├── checkLegacyImageURL.js
-│   │   ├── cleanDatabase.js
-│   │   ├── cleanInvisibleChars.js
-│   │   ├── scanInvisibleChars.js
-│   │   ├── seedFakeItems.js
-│   │   ├── seedHomeShop.js
-│   │   ├── seedPhoneShop.js
-│   │   ├── storeSettingsSeed.js
-│   │   └── updateAdminsLastActivity.js
+│   │   ├── admin
+│   │   │   ├── addAdmin.js
+│   │   │   └── updateAdminsLastActivity.js
+│   │   ├── maintenance
+│   │   │   ├── checkBeforeCleanup.js
+│   │   │   ├── checkLegacyImageURL.js
+│   │   │   ├── cleanDatabase.js
+│   │   │   ├── cleanInvisibleChars.js
+│   │   │   └── scanInvisibleChars.js
+│   │   └── seed
+│   │       ├── seedFakeItems.js
+│   │       ├── seedHomeShop.js
+│   │       ├── seedPhoneShop.js
+│   │       └── storeSettingsSeed.js
 │   ├── server.js
 │   ├── src
 │   │   ├── config

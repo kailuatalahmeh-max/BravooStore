@@ -3,10 +3,10 @@
   قاعدة البيانات: MONGO_URI3 فقط.
 
   التشغيل (من داخل مجلد backend):
-    node scripts/seedFakeItems.js --dry-run          ← يعرض فقط (لا يكتب شيئاً)
-    node scripts/seedFakeItems.js                    ← يضيف 100 منتج وهمي
-    node scripts/seedFakeItems.js --count=300        ← يضيف 300 (من 1 إلى 1000)
-    node scripts/seedFakeItems.js --remove           ← يحذف المنتجات الوهمية فقط
+    node scripts/seed/seedFakeItems.js --dry-run          ← يعرض فقط (لا يكتب شيئاً)
+    node scripts/seed/seedFakeItems.js                    ← يضيف 100 منتج وهمي
+    node scripts/seed/seedFakeItems.js --count=300        ← يضيف 300 (من 1 إلى 1000)
+    node scripts/seed/seedFakeItems.js --remove           ← يحذف المنتجات الوهمية فقط
 
   - كل اسم ينتهي بـ "(Fake #001)"، لذلك --remove يحذفها هي فقط.
   - نفس العدد يعطي نفس المنتجات، والمنتج الموجود لا يُضاف مرة ثانية.
@@ -14,11 +14,11 @@
   - الصور من picsum.photos (صور عشوائية، لا تطابق المنتج).
 */
 const path = require("path");
-require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
+require("dotenv").config({ path: path.join(__dirname, "..", "..", ".env") });
 
 const mongoose = require("mongoose");
-const Item = require("../src/models/Item");
-const { ITEM_LIMITS } = require("../src/utils/constants");
+const Item = require("../../src/models/Item");
+const { ITEM_LIMITS } = require("../../src/utils/constants");
 
 const DRY_RUN = process.argv.includes("--dry-run");
 const REMOVE = process.argv.includes("--remove");

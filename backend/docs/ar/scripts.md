@@ -4,24 +4,31 @@
 
 سكربتات تُشغَّل يدوياً من سطر الأوامر، وتتصل بقاعدة البيانات الموجودة في `MONGO_URI`.
 
-> ⚠️ **مهم — مكان التشغيل:** بعض السكربتات تقرأ `../.env` وبعضها يقرأ `.env` من المجلد الحالي، لذلك مكان تشغيلها مهم:
-> - السكربتات المحددة بـ **(من `scripts/`)** نفّذها بعد `cd scripts`.
-> - السكربتات المحددة بـ **(من `backend/`)** نفّذها من مجلد `backend/`.
+السكربتات في ثلاثة مجلدات:
+
+```
+scripts/
+├── seed/          ← إضافة بيانات: المنتجات، رقم واتساب المتجر
+├── maintenance/   ← فحص وتنظيف قاعدة البيانات
+└── admin/         ← حسابات الأدمن
+```
+
+كل سكربت يقرأ `backend/.env` حسب مكانه هو، لذلك يعمل **من أي مجلد**. الأوامر هنا مكتوبة من `backend/`.
 
 | السكربت                       | الوظيفة                                                                                                  | التشغيل                                                  |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `addAdmin.js`                 | إنشاء أول حساب أدمن. البريد وكلمة المرور من `.env` (انظر [أول أدمن](#-أول-أدمن-addadminjs))              | `node scripts/addAdmin.js` (من أي مجلد)                  |
-| `updateAdminsLastActivity.js` | ترحيل: يضيف `lastActivityAt` و`isActive` و`firstName` للأدمنز القدامى الذين لا يملكونها                  | `node updateAdminsLastActivity.js` (من `scripts/`)       |
-| `checkLegacyImageURL.js`      | فحص فقط: يعرض لكل منتج هل ما زال يملك الحقل القديم `imageURL` وعدد الصور في `images`                      | `node checkLegacyImageURL.js` (من `scripts/`)            |
-| `checkBeforeCleanup.js`       | فحص فقط: يتأكد أن كل المنتجات لديها `images` قبل حذف `imageURL` القديم                                    | `node checkBeforeCleanup.js` (من `scripts/`)             |
-| `cleanDatabase.js`            | **يحذف** الحقل القديم `imageURL` من جميع المنتجات                                                         | `node cleanDatabase.js` (من `scripts/`)                  |
-| `scanInvisibleChars.js`       | فحص فقط: يبحث عن محارف Unicode الخفية في `Admin` و`Cart` و`Item` و`Order` ويطبع النتائج                    | `node scripts/scanInvisibleChars.js` (من `backend/`)     |
-| `cleanInvisibleChars.js`      | يزيل محارف Unicode الخفية من نفس الجداول. الوضع الافتراضي **DRY RUN** (عرض فقط بدون تعديل)               | `node scripts/cleanInvisibleChars.js` (من `backend/`)    |
+| `addAdmin.js`                 | إنشاء أول حساب أدمن. البريد وكلمة المرور من `.env` (انظر [أول أدمن](#-أول-أدمن-addadminjs))              | `node scripts/admin/addAdmin.js`                  |
+| `updateAdminsLastActivity.js` | ترحيل: يضيف `lastActivityAt` و`isActive` و`firstName` للأدمنز القدامى الذين لا يملكونها                  | `node scripts/admin/updateAdminsLastActivity.js`       |
+| `checkLegacyImageURL.js`      | فحص فقط: يعرض لكل منتج هل ما زال يملك الحقل القديم `imageURL` وعدد الصور في `images`                      | `node scripts/maintenance/checkLegacyImageURL.js`            |
+| `checkBeforeCleanup.js`       | فحص فقط: يتأكد أن كل المنتجات لديها `images` قبل حذف `imageURL` القديم                                    | `node scripts/maintenance/checkBeforeCleanup.js`             |
+| `cleanDatabase.js`            | **يحذف** الحقل القديم `imageURL` من جميع المنتجات                                                         | `node scripts/maintenance/cleanDatabase.js`                  |
+| `scanInvisibleChars.js`       | فحص فقط: يبحث عن محارف Unicode الخفية في `Admin` و`Cart` و`Item` و`Order` ويطبع النتائج                    | `node scripts/maintenance/scanInvisibleChars.js`     |
+| `cleanInvisibleChars.js`      | يزيل محارف Unicode الخفية من نفس الجداول. الوضع الافتراضي **DRY RUN** (عرض فقط بدون تعديل)               | `node scripts/maintenance/cleanInvisibleChars.js`    |
 
 للتنفيذ الفعلي (وليس العرض فقط) لسكربت `cleanInvisibleChars.js`:
 
 ```bash
-DRY_RUN=false node scripts/cleanInvisibleChars.js
+DRY_RUN=false node scripts/maintenance/cleanInvisibleChars.js
 ```
 
 ### 👤 أول أدمن: `addAdmin.js`
@@ -37,7 +44,7 @@ DRY_RUN=false node scripts/cleanInvisibleChars.js
    ADMIN_ROLE=super_admin           # اختياري: admin | moderator | super_admin
    ```
 
-2. شغّل `node scripts/addAdmin.js`. يقرأ دائماً `backend/.env`، لذلك يعمل من أي مجلد.
+2. شغّل `node scripts/admin/addAdmin.js`. يقرأ دائماً `backend/.env`، لذلك يعمل من أي مجلد.
 3. **احذف `ADMIN_PASSWORD` من `.env`** بعد أن ينجح.
 
 - يستخدم نفس قواعد `POST /api/admins`: بريد صحيح، كلمة مرور من 8 إلى 72 حرف، اسم أطول من 5 أحرف، وصلاحية صحيحة. إذا كان هناك خطأ، يعرض كل المشاكل ولا يتصل بقاعدة البيانات.
@@ -50,10 +57,10 @@ DRY_RUN=false node scripts/cleanInvisibleChars.js
 يملأ قاعدة البيانات في **`MONGO_URI`** (نفس قاعدة بيانات السيرفر) بـ **33 منتجاً** لمتجر "Bravoo Home": كنب، كراسي استرخاء وكراسي، أطقم سفرة وطاولات، أسرّة، تخزين، إضاءة، وديكور. يعمل تماماً مثل `seedPhoneShop.js` في الأسفل (نفس الأوضاع، نفس النسخة الاحتياطية، نفس الفحوصات). شغّله من مجلد `backend/`:
 
 ```bash
-node scripts/seedHomeShop.js --dry-run            # عرض فقط، بدون أي تغيير
-node scripts/seedHomeShop.js                      # إضافة المنتجات غير الموجودة فقط (حسب الاسم)
-node scripts/seedHomeShop.js --dry-run --replace  # عرض ما سيفعله --replace
-node scripts/seedHomeShop.js --replace            # نسخة احتياطية ← حذف كل المنتجات (والهواتف القديمة) ← إضافة الـ 33 منتجاً
+node scripts/seed/seedHomeShop.js --dry-run            # عرض فقط، بدون أي تغيير
+node scripts/seed/seedHomeShop.js                      # إضافة المنتجات غير الموجودة فقط (حسب الاسم)
+node scripts/seed/seedHomeShop.js --dry-run --replace  # عرض ما سيفعله --replace
+node scripts/seed/seedHomeShop.js --replace            # نسخة احتياطية ← حذف كل المنتجات (والهواتف القديمة) ← إضافة الـ 33 منتجاً
 ```
 
 - لإضافة منتجات لاحقاً: أضفها إلى قائمة `ITEMS` في السكربت وشغّله **بدون** `--replace`، فتُضاف الأسماء الجديدة فقط.
@@ -64,10 +71,10 @@ node scripts/seedHomeShop.js --replace            # نسخة احتياطية �
 يملأ قاعدة البيانات في **`MONGO_URI2`** (وليس `MONGO_URI`) بـ **22 منتجاً تجريبياً** لمتجر "Bravoo Phones": هواتف، سماعات، شواحن، ساعات، وتابلت. المنتجات ليست حقيقية. بعض الكميات مقصودة لإظهار شارات المخزون (`0` = نفذت الكمية، `2`–`4` = كمية قليلة). شغّله من مجلد `backend/`:
 
 ```bash
-node scripts/seedPhoneShop.js --dry-run            # عرض فقط، بدون أي تغيير
-node scripts/seedPhoneShop.js                      # إضافة المنتجات غير الموجودة فقط (حسب الاسم)
-node scripts/seedPhoneShop.js --dry-run --replace  # عرض ما سيفعله --replace
-node scripts/seedPhoneShop.js --replace            # نسخة احتياطية ← حذف كل المنتجات ← إضافة الـ 22 منتجاً
+node scripts/seed/seedPhoneShop.js --dry-run            # عرض فقط، بدون أي تغيير
+node scripts/seed/seedPhoneShop.js                      # إضافة المنتجات غير الموجودة فقط (حسب الاسم)
+node scripts/seed/seedPhoneShop.js --dry-run --replace  # عرض ما سيفعله --replace
+node scripts/seed/seedPhoneShop.js --replace            # نسخة احتياطية ← حذف كل المنتجات ← إضافة الـ 22 منتجاً
 ```
 
 - `--replace` يحذف **مجموعة `items` فقط**. الطلبات، السلات، والأدمن لا تتأثر.
@@ -80,10 +87,10 @@ node scripts/seedPhoneShop.js --replace            # نسخة احتياطية �
 يضيف منتجات وهمية كثيرة إلى قاعدة البيانات في **`MONGO_URI3`** فقط، لتجربة المتجر مع بيانات كثيرة (التمرير، البحث، السرعة). شغّله من مجلد `backend/`:
 
 ```bash
-node scripts/seedFakeItems.js --dry-run     # يعرض فقط، لا يغيّر شيئاً
-node scripts/seedFakeItems.js               # يضيف 100 منتج وهمي
-node scripts/seedFakeItems.js --count=300   # يضيف 300 (من 1 إلى 1000)
-node scripts/seedFakeItems.js --remove      # يحذف المنتجات الوهمية فقط
+node scripts/seed/seedFakeItems.js --dry-run     # يعرض فقط، لا يغيّر شيئاً
+node scripts/seed/seedFakeItems.js               # يضيف 100 منتج وهمي
+node scripts/seed/seedFakeItems.js --count=300   # يضيف 300 (من 1 إلى 1000)
+node scripts/seed/seedFakeItems.js --remove      # يحذف المنتجات الوهمية فقط
 ```
 
 - كل اسم ينتهي بـ `(Fake #001)`، لذلك `--remove` يحذفها هي فقط.
@@ -97,7 +104,7 @@ node scripts/seedFakeItems.js --remove      # يحذف المنتجات الوه
 يحفظ رقم واتساب المتجر في `StoreSettings` (قاعدة البيانات في `MONGO_URI`). **الشراء لا يعمل حتى تشغّله مرة واحدة.** شغّله من `backend/`:
 
 ```bash
-node scripts/storeSettingsSeed.js +970599123456
+node scripts/seed/storeSettingsSeed.js +970599123456
 ```
 
 شغّله مرة أخرى برقم آخر لتغييره. الرقم الخاطئ يُرفض.

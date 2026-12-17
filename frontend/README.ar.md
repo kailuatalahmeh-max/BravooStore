@@ -143,7 +143,7 @@ npm run dev
 >
 > ⚠️ الـ Backend يسمح بـ CORS origin واحد فقط وهو `FRONTEND_URL`. للتطوير المحلي ضع `FRONTEND_URL=http://localhost:5173` في `backend/.env`، وإلا سيمنع المتصفح الطلبات.
 >
-> ⚠️ الشراء لا يعمل حتى يتم حفظ رقم واتساب المتجر مرة واحدة: من صفحة الأدمن **⚙️ إعدادات المتجر** (`super_admin`)، أو `node scripts/storeSettingsSeed.js +970599123456` (من `backend/`). بدونه يرجع الـ API الكود `503`.
+> ⚠️ الشراء لا يعمل حتى يتم حفظ رقم واتساب المتجر مرة واحدة: من صفحة الأدمن **⚙️ إعدادات المتجر** (`super_admin`)، أو `node scripts/seed/storeSettingsSeed.js +970599123456` (من `backend/`). بدونه يرجع الـ API الكود `503`.
 
 ### التجربة على الهاتف (نفس شبكة الـ Wi-Fi)
 

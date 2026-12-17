@@ -3,15 +3,15 @@
 // الوضع الافتراضي: DRY RUN — يعرض التغييرات بدون تعديل قاعدة البيانات.
 //
 // للتنفيذ الفعلي:
-// DRY_RUN=false node scripts/cleanInvisibleChars.js
+// DRY_RUN=false node scripts/maintenance/cleanInvisibleChars.js
 
-require("dotenv").config();
+require("dotenv").config({ path: require("path").join(__dirname, "..", "..", ".env") });
 const mongoose = require("mongoose");
 
-const Admin = require("../src/models/Admin");
-const Cart = require("../src/models/Cart");
-const Item = require("../src/models/Item");
-const Order = require("../src/models/Order");
+const Admin = require("../../src/models/Admin");
+const Cart = require("../../src/models/Cart");
+const Item = require("../../src/models/Item");
+const Order = require("../../src/models/Order");
 
 // محارف Unicode الخفية / التحكمية التي نريد إزالتها.
 const INVISIBLE_UNICODE_REGEX = /[\u200B-\u200F\u202A-\u202E\uFEFF]/g;

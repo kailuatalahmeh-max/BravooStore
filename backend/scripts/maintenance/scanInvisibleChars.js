@@ -1,12 +1,12 @@
 // scanInvisibleChars.js
 // سكربت فحص فقط — لا يعدّل أي بيانات، فقط يطبع النتائج
-require("dotenv").config();
+require("dotenv").config({ path: require("path").join(__dirname, "..", "..", ".env") });
 const mongoose = require("mongoose");
 
-const Admin = require("../src/models/Admin");
-const Cart = require("../src/models/Cart");
-const Item = require("../src/models/Item");
-const Order = require("../src/models/Order");
+const Admin = require("../../src/models/Admin");
+const Cart = require("../../src/models/Cart");
+const Item = require("../../src/models/Item");
+const Order = require("../../src/models/Order");
 
 const INVISIBLE_UNICODE_REGEX = /[\u200B-\u200F\u202A-\u202E\uFEFF]/;
 
