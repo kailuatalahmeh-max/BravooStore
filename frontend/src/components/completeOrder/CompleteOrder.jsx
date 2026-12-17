@@ -7,9 +7,13 @@ import { COUNTRY_CODES, REGIONS } from "../../utils/constants";
 import { formatPrice } from "../../utils/formatPrice";
 import WhatsAppConfirm from "../whatsAppConfirm/WhatsAppConfirm";
 import { saveOrder } from "../../utils/savedOrders";
+import { orderTotals } from "../../utils/shipping";
+import { useShippingFee } from "../../hooks/useShippingFee";
 
-// items: [{ id, name, image, price, quantity }] ← ملخص الطلب فوق الفورم
-// (id يجب أن يكون مختلفاً لكل سطر: نوعان من نفس المنتج = سطران)
+// items: [{ id, itemId, name, image, price, quantity, unitsPerPackage }]
+// ← ملخص الطلب فوق الفورم
+// (id يجب أن يكون مختلفاً لكل سطر: نوعان من نفس المنتج = سطران؛
+// itemId نفسه للنوعين، لأن الطرود تُحسب لكل منتج)
 export default function CompleteOrder({
   onClose,
   itemId,
@@ -19,7 +23,8 @@ export default function CompleteOrder({
   items = [],
 }) {
   const { t } = useTranslation();
-  const totalPrice = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  const shippingFee = useShippingFee();
+  const totals = orderTotals(items, shippingFee);
   const piecesCount = items.reduce((sum, i) => sum + i.quantity, 0);
   const setDirectPurchaseData = useOrderStore(
     (state) => state.setDirectPurchaseData,
@@ -162,9 +167,30 @@ export default function CompleteOrder({
                 </li>
               ))}
             </ul>
+            <dl className={styles.costLines}>
+              <div className={styles.costLine}>
+                <dt>{t("checkout.itemsTotal")}</dt>
+                <dd>{formatPrice(totals.itemsTotal)}</dd>
+              </div>
+              <div className={styles.costLine}>
+                <dt>
+                  {t("checkout.shipping")}{" "}
+                  <span className={styles.packagesNote}>
+                    ({t("checkout.packagesCount", { count: totals.packages })})
+                  </span>
+                </dt>
+                <dd>
+                  {totals.shippingFee === null
+                    ? "—"
+                    : totals.shippingFee === 0
+                      ? t("checkout.freeShipping")
+                      : formatPrice(totals.shippingFee)}
+                </dd>
+              </div>
+            </dl>
             <div className={styles.summaryBox}>
               <span>{t("checkout.totalPrice")} </span>
-              <strong>{formatPrice(totalPrice)}</strong>
+              <strong>{formatPrice(totals.totalPrice)}</strong>
             </div>
           </section>
         )}

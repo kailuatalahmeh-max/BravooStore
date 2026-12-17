@@ -7,6 +7,7 @@ import { useOrderStore } from "../../store/useOrderStore";
 import { useNavigate } from "react-router-dom";
 import { getDateLocale } from "../../i18n";
 import { formatPrice } from "../../utils/formatPrice";
+import OrderShipping from "../../components/orderShipping/OrderShipping";
 import { getSavedOrders } from "../../utils/savedOrders";
 
 const STATUSES = ["Pending", "Accepted", "Delivered", "Cancelled"];
@@ -250,6 +251,7 @@ export default function MyOrders() {
                       </li>
                     ))}
                   </ul>
+                  <OrderShipping order={order} className={styles.shippingLine} />
                   <span className={styles.orderPrice}>
                     {formatPrice(order.totalPrice)}
                   </span>

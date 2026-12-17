@@ -65,10 +65,13 @@ describe("Store settings (WhatsApp number)", () => {
     expect(saved.whatsappNumber).toBe("+970599111222");
   });
 
-  it("GET /public gives everyone only the WhatsApp number", async () => {
+  it("GET /public gives everyone only the WhatsApp number and the shipping fee", async () => {
     const empty = await request(app).get(`${URL}/public`);
     expect(empty.status).toBe(200);
-    expect(empty.body.data).toEqual({ whatsappNumber: null });
+    expect(empty.body.data).toEqual({
+      whatsappNumber: null,
+      shippingFeePerPackage: 0,
+    });
 
     const { admin } = await createTestAdmin("super_admin");
     await StoreSettings.create({
@@ -80,7 +83,10 @@ describe("Store settings (WhatsApp number)", () => {
     const res = await request(app).get(`${URL}/public`); // no token
     expect(res.status).toBe(200);
     // nothing else (no updatedBy, no dates)
-    expect(res.body.data).toEqual({ whatsappNumber: "+970599111222" });
+    expect(res.body.data).toEqual({
+      whatsappNumber: "+970599111222",
+      shippingFeePerPackage: 0,
+    });
   });
 
   it("only super_admin can see or change it", async () => {

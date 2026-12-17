@@ -19,6 +19,7 @@ const {
   variantErrorBody,
   variantLabel,
 } = require("../utils/variants");
+const { orderTotals } = require("../utils/shipping");
 
 const CONFIRM_ERRORS = {
   INVALID_CODE: { status: 400, message: "رمز التأكيد غير صالح!" },
@@ -95,7 +96,6 @@ exports.directPurchase = async (req, res, next) => {
     // The price at the moment the stock was taken
     const variant = variantId && findVariantById(updatedItem, variantId);
     const unitPrice = variant ? variant.price : updatedItem.itemPrice;
-    const totalPrice = quantity * unitPrice;
 
     const orderItems = [
       {
@@ -103,6 +103,7 @@ exports.directPurchase = async (req, res, next) => {
         itemPrice: unitPrice,
         quantity: quantity,
         itemId: updatedItem._id,
+        unitsPerPackage: updatedItem.unitsPerPackage ?? 1,
         ...(variant && {
           variantId: variant._id,
           variantLabel: variantLabel(updatedItem, variant),
@@ -117,7 +118,7 @@ exports.directPurchase = async (req, res, next) => {
         phoneNumber: `${countryCode}${phoneNumber}`,
         region: region,
         items: orderItems,
-        totalPrice: totalPrice,
+        ...orderTotals(orderItems, req.shippingFeePerPackage),
         confirmation: confirmation,
       });
     } catch (error) {
@@ -195,7 +196,6 @@ exports.cartPurchase = async (req, res, next) => {
       });
     }
 
-    let totalAmount = 0;
     let order = {
       customerName: fullName,
       phoneNumber: `${countryCode}${phoneNumber}`,
@@ -229,13 +229,13 @@ exports.cartPurchase = async (req, res, next) => {
       }
 
       const unitPrice = variant ? variant.price : product.itemPrice;
-      totalAmount += item.quantity * unitPrice;
 
       order.items.push({
         itemName: product.itemName,
         itemPrice: unitPrice,
         quantity: item.quantity,
         itemId: product._id,
+        unitsPerPackage: product.unitsPerPackage ?? 1,
         ...(variant && {
           variantId: variant._id,
           variantLabel: variantLabel(product, variant),
@@ -243,7 +243,7 @@ exports.cartPurchase = async (req, res, next) => {
       });
     }
 
-    order.totalPrice = totalAmount;
+    Object.assign(order, orderTotals(order.items, req.shippingFeePerPackage));
 
     // All or nothing: if one item ran out meanwhile, nothing is taken
     let stockTaken;

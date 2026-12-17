@@ -209,6 +209,7 @@ test("validateItem skips price and quantity when the product has variants", () =
     itemDescription: "",
     itemPrice: "",
     itemQuantity: "",
+    unitsPerPackage: "1",
     images: [{ imageURL: "https://example.com/a.jpg" }],
   };
   assert.deepEqual(Object.keys(validateItem(values)), [

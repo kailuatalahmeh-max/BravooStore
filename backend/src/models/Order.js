@@ -26,17 +26,27 @@ const OrderSchema = new mongoose.Schema(
         {
           itemName: { type: String, required: true },
           itemPrice: { type: Number, required: true },
-          quantity: { type: Number, required: true },
+          quantity: { type: Number, required: true, min: 1 },
           itemId: { type: mongoose.Schema.Types.ObjectId, required: true },
           // Only for a product with variants: which one was bought, and its
           // values at that time (e.g. "رمادي / كبير"), kept even if it changes
           variantId: { type: mongoose.Schema.Types.ObjectId },
           variantLabel: { type: String },
+          unitsPerPackage: { type: Number, required: true, min: 1 },
         },
       ],
       required: true,
+      validate: {
+        validator: (val) => val.length > 0,
+        message: "الطلب لازم يحتوي على منتج واحد على الأقل.",
+      },
     },
+
+    itemsTotal: { type: Number, required: true, min: 0 },
+    packages: { type: Number, required: true, min: 1 },
+    shippingFee: { type: Number, required: true, min: 0 },
     totalPrice: { type: Number, required: true },
+
     status: {
       type: String,
       required: true,

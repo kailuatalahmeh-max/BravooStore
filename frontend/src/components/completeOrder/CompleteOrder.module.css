@@ -522,3 +522,29 @@
     right: 0.6rem;
   }
 }
+/* ===== المنتجات + الشحن (فوق المجموع) ===== */
+.costLines {
+  margin: 0.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.95rem;
+}
+
+.costLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1rem;
+}
+
+.costLine dt,
+.costLine dd {
+  margin: 0;
+}
+
+.packagesNote {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.85rem;
+}

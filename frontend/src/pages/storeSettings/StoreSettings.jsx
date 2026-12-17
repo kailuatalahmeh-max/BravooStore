@@ -6,6 +6,7 @@ import { useAdminStore } from "../../store/useAdminStore";
 import Loading from "../../components/loading/Loading";
 import { COUNTRY_CODES } from "../../utils/constants";
 import { getDateLocale } from "../../i18n";
+import ShippingFeeCard from "./ShippingFeeCard";
 
 // نفس تنظيف الباك إند: نحذف المسافات و - والأقواس والنقاط، وصفراً واحداً في البداية
 function cleanLocal(input) {
@@ -13,7 +14,7 @@ function cleanLocal(input) {
 }
 
 /*
-  إعدادات المتجر (super_admin فقط): رقم واتساب المتجر.
+  إعدادات المتجر (super_admin فقط): رقم واتساب المتجر، ورسوم الشحن لكل طرد.
   الزبائن يرسلون رمز تأكيد الطلب لهذا الرقم، وبدونه الشراء متوقف.
   الباك إند: GET / PUT /api/store-settings
 */
@@ -154,6 +155,8 @@ export default function StoreSettings() {
           </button>
         </form>
       </section>
+
+      <ShippingFeeCard storeSettings={storeSettings} />
     </div>
   );
 }

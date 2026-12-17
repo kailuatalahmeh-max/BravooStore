@@ -38,6 +38,7 @@ Cart checkout (`POST /api/carts/:guestId/checkout`) is in `cartRoutes.js`, but i
 | `itemPrice`    | Number from `0` to **1,000,000**                            |
 | `itemQuantity` | Whole number from `0` to **100,000**                        |
 | `images`       | **1 to 6** images; each `imageURL` must be `http`/`https` and max **500** characters |
+| `unitsPerPackage` | Optional. Whole number from `1` to **100**: how many units fit in one shipping package. Not sent → `1` when adding, the old value when editing |
 
 The limits are in `ITEM_LIMITS` in `src/utils/constants.js`.
 
@@ -123,6 +124,20 @@ The `guestId` is sent in the URL and is validated before the request runs. Produ
 | `POST`  | `/api/orders/cancel`                    | Public       | The customer cancels a `Pending` order with code + phone (Body: `{ "code", "phoneNumber" }`). The stock comes back |
 | `POST`  | `/api/orders/confirm`                   | `moderator+` | Confirm an order by hand (Body: `{ "code", "senderPhone" }`) |
 | `GET`   | `/api/orders/:id/confirmation`          | `bot`        | WhatsApp confirm status. 🚧 **Only exists when `WHATSAPP_BOT_ENABLED=true`** (otherwise `404`) |
+
+### Shipping
+
+Each order pays a fee for every package: `shippingFee = packages × shippingFeePerPackage` (from [Store Settings](#-store-settings); `0` or not set = free shipping).
+
+Packages are counted **per product**: the quantities of all its lines (all its variants together) are added, then divided by the product's `unitsPerPackage`, rounded up. Then the products are added.
+
+| Cart | Packages |
+| ---- | -------- |
+| 3 chairs (2 per package) | 2 |
+| 1 grey + 1 beige chair (2 per package) | 1 (same product) |
+| 2 sofas (1 per package) + 1 chair | 3 |
+
+Every new order saves `itemsTotal` (the products), `packages`, `shippingFee`, and `totalPrice` (= `itemsTotal + shippingFee`), and each line saves its `unitsPerPackage`. The code is in `src/utils/shipping.js` (the frontend has the same rules in `src/utils/shipping.js`, only to show the cart).
 
 ### Purchase body
 
@@ -214,9 +229,9 @@ Only `super_admin` can see or change them (except `/public`). Used by the fronte
 
 | Method | Endpoint              | Role          | Description                                      |
 | ------ | --------------------- | ------------- | ------------------------------------------------ |
-| `GET`  | `/api/store-settings` | `super_admin` | The store WhatsApp number, when and by whom it was changed |
-| `GET`  | `/api/store-settings/public` | Public | **Only** the store WhatsApp number (`{ "whatsappNumber" }`, or `null`). Used by "Contact support" in "My orders" |
-| `PUT`  | `/api/store-settings` | `super_admin` | Save the store WhatsApp number (Body: `{ "whatsappNumber" }`) |
+| `GET`  | `/api/store-settings` | `super_admin` | The store WhatsApp number, the shipping fee, when and by whom they were changed |
+| `GET`  | `/api/store-settings/public` | Public | **Only** `{ "whatsappNumber", "shippingFeePerPackage" }` (the number is `null` when not saved, the fee `0`). Used by "Contact support" in "My orders" and by the cart total |
+| `PUT`  | `/api/store-settings` | `super_admin` | Save the WhatsApp number and/or the shipping fee (Body: `{ "whatsappNumber", "shippingFeePerPackage" }`, each optional) |
 
 `GET` answer (`whatsappNumber` is `null` when no number is saved):
 
@@ -225,6 +240,7 @@ Only `super_admin` can see or change them (except `/public`). Used by the fronte
   "success": true,
   "data": {
     "whatsappNumber": "+970599123456",
+    "shippingFeePerPackage": 20,
     "updatedAt": "2026-11-26T12:00:00.000Z",
     "updatedBy": "Super Admin"
   }
@@ -232,6 +248,7 @@ Only `super_admin` can see or change them (except `/public`). Used by the fronte
 ```
 
 - `PUT` cleans the number with `normalizePhone` (`"+970 0599-123-456"` → `"+970599123456"`). A bad number → `400` `INVALID_PHONE`, and the old number stays.
+- `shippingFeePerPackage`: a number from `0` to **1,000,000** (kept with 2 decimals). A bad fee → `400` `INVALID_SHIPPING_FEE`, and nothing is saved. A field not sent keeps its old value; an empty body → `400` `INVALID_PHONE`.
 - It saves `updatedBy` (the admin who changed it). There is always **one** settings document (`key: "main"`, upsert).
 - The number can be **changed but not removed**: with no number, all purchases stop (`503`).
 - `/public` shows nothing else (no dates, no admin name). The number is not secret: customers already see it in the WhatsApp link after buying.
@@ -286,7 +303,7 @@ The response (`data`) includes:
 
 | Field            | Meaning                                                   | Period       |
 | ---------------- | --------------------------------------------------------- | ------------ |
-| `totalRevenue`   | 💰 Sum of `totalPrice`                                     | Last 7 days  |
+| `totalRevenue`   | 💰 Sum of `itemsTotal` (products only, no shipping; older orders: `totalPrice`) | Last 7 days  |
 | `totalOrders`    | Number of orders                                          | Last 7 days  |
 | `ordersByStatus` | 📦 Orders per status (`Pending`, `Accepted`...)            | Last 7 days  |
 | `topProduct`     | 🏆 Best-selling product (by quantity)                      | Last 7 days  |

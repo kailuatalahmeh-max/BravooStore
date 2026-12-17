@@ -3,6 +3,7 @@ import axiosAdmin from "../utils/axiosAdmin";
 import toast from "react-hot-toast";
 import i18n from "../i18n";
 import { confirmDialog } from "./useConfirmStore";
+import { formatPrice } from "../utils/formatPrice";
 const apiUrl = import.meta.env.VITE_API_URL;
 
 // With variants the server works out the price and stock from them,
@@ -22,7 +23,8 @@ export const useAdminStore = create((set, get) => ({
   ordersData: [],
   analyticsData: null,
   analyticsLoading: false,
-  // إعدادات المتجر (super_admin فقط): { whatsappNumber, updatedAt, updatedBy }
+  // إعدادات المتجر (super_admin فقط):
+  // { whatsappNumber, shippingFeePerPackage, updatedAt, updatedBy }
   storeSettings: null,
   storeSettingsLoading: false,
 
@@ -67,6 +69,33 @@ export const useAdminStore = create((set, get) => ({
     return saved;
   },
 
+  // PUT /api/store-settings { shippingFeePerPackage } بعد نافذة التأكيد
+  // يرجع true إذا تم الحفظ
+  saveShippingFee: async (shippingFeePerPackage) => {
+    let saved = false;
+    await confirmDialog({
+      title: i18n.t("storeSettings.confirmFeeTitle"),
+      message: i18n.t("storeSettings.confirmFeeMessage", {
+        price: formatPrice(shippingFeePerPackage),
+      }),
+      confirmText: i18n.t("storeSettings.saveFee"),
+      variant: "primary",
+      onConfirm: async () => {
+        try {
+          const response = await axiosAdmin.put(`${apiUrl}/api/store-settings`, {
+            shippingFeePerPackage,
+          });
+          set({ storeSettings: response.data?.data || null });
+          toast.success(i18n.t("storeSettings.feeSaved"));
+          saved = true;
+        } catch (err) {
+          toast.error(err.response?.data?.message || i18n.t("common.errorGeneric"));
+        }
+      },
+    });
+    return saved;
+  },
+
   // variantData: { options, variants } or null (a product with one price)
   addItem: ({
     formInputData,
@@ -89,6 +118,7 @@ export const useAdminStore = create((set, get) => ({
         images: images,
         itemName: formInputData.itemName.trim(),
         itemDescription: String(formInputData.itemDescription ?? "").trim(),
+        unitsPerPackage: Number(formInputData.unitsPerPackage),
         ...itemPriceAndVariants(formInputData, variantData),
       })
       .then((response) => {
@@ -102,6 +132,7 @@ export const useAdminStore = create((set, get) => ({
           itemDescription: "",
           itemPrice: "",
           itemQuantity: "",
+          unitsPerPackage: "1",
         });
         resetVariants?.();
         setItemsData((p) => [...p, newProductFromServer]);
@@ -125,6 +156,7 @@ export const useAdminStore = create((set, get) => ({
         itemName: itemEditing.itemName.trim(),
         // يُرسل دائماً: "" = مسح الوصف عمداً
         itemDescription: String(itemEditing.itemDescription ?? "").trim(),
+        unitsPerPackage: Number(itemEditing.unitsPerPackage),
         ...itemPriceAndVariants(itemEditing, variantData),
       })
       .then((response) => {

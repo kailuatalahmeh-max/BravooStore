@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const { normalizePhone } = require("../utils/phone");
+const { ITEM_LIMITS } = require("../utils/constants");
 
 const StoreSettingsSchema = new mongoose.Schema(
   {
@@ -20,6 +21,14 @@ const StoreSettingsSchema = new mongoose.Schema(
         validator: (value) => normalizePhone(value) === value,
         message: "رقم واتساب المتجر غير صحيح",
       },
+    },
+
+    // رسوم الشحن لكل طرد (الطلب يدفع: عدد الطرود × هذا المبلغ). 0 = شحن مجاني
+    shippingFeePerPackage: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: ITEM_LIMITS.MAX_PRICE,
     },
 
     updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "Admin" },

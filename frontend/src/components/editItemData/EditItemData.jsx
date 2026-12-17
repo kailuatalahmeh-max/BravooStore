@@ -10,6 +10,7 @@ import { ItemContext } from "../../context/ItemContext";
 import ImageUploadButton from "../imageUploadButton/ImageUploadButton";
 import ImagePreview from "../imagePreview/ImagePreview";
 import DescriptionField from "../descriptionField/DescriptionField";
+import UnitsPerPackageField from "../unitsPerPackageField/UnitsPerPackageField";
 import VariantsEditor from "../variantsEditor/VariantsEditor";
 import {
   validateVariantForm,
@@ -42,6 +43,8 @@ export default function EditItemData({ onClose, item }) {
       itemDescription: item.itemDescription ?? "",
       itemPrice: item.itemPrice,
       itemQuantity: item.itemQuantity,
+      // منتج قديم بدون الحقل ← 1
+      unitsPerPackage: item.unitsPerPackage ?? 1,
     };
   }
 
@@ -221,6 +224,14 @@ export default function EditItemData({ onClose, item }) {
             </label>
           </>
         )}
+        <UnitsPerPackageField
+          inputClassName={styles.input}
+          value={itemEditing.unitsPerPackage}
+          error={errors.unitsPerPackage}
+          onChange={(value) =>
+            setItemEditing((p) => ({ ...p, unitsPerPackage: value }))
+          }
+        />
         <div className={styles.btnsAction}>
           <button
             type="submit"

@@ -12,6 +12,7 @@
 | `itemName`     | `String`         | مطلوب                                                             |
 | `itemPrice`    | `Number`         | مطلوب، ولا يمكن أن يكون أقل من `0`                                |
 | `itemQuantity` | `Number`         | الافتراضي `0`، ولا يمكن أن يكون أقل من `0`                        |
+| `unitsPerPackage` | `Number`      | الافتراضي `1`. عدد صحيح من `1` إلى `100`: كم قطعة بتنحط بطرد شحن واحد. المنتجات القديمة بدونه: تُحسب `1` |
 
 ### مثال
 
@@ -65,8 +66,11 @@
 | `customerName` | `String` | مطلوب                                                                      |
 | `phoneNumber`  | `String` | مطلوب. يُحفظ كرمز الدولة + الرقم، مثل `+970599123456`                       |
 | `region`       | `String` | مطلوب. قيمة من قائمة `REGIONS` في `src/utils/constants.js`                  |
-| `items`        | `Array`  | كل عنصر يحتوي على `itemId` و`itemName` و`itemPrice` و`quantity`           |
-| `totalPrice`   | `Number` | مطلوب                                                                      |
+| `items`        | `Array`  | عنصر واحد على الأقل. كل عنصر يحتوي على `itemId` و`itemName` و`itemPrice` و`quantity` (`1` على الأقل) و`unitsPerPackage` |
+| `itemsTotal`   | `Number` | مطلوب. المنتجات بدون الشحن                                                 |
+| `packages`     | `Number` | مطلوب، `1` على الأقل (انظر [الشحن](api.md#الشحن))                           |
+| `shippingFee`  | `Number` | مطلوب. `packages × رسوم المتجر لكل طرد`                                     |
+| `totalPrice`   | `Number` | مطلوب. `itemsTotal + shippingFee`                                          |
 | `status`       | `String` | `Pending` (الافتراضي) / `Accepted` / `Delivered` / `Cancelled`             |
 | `confirmation` | `Object` | تأكيد واتساب (انظر بالأسفل). الطلبات القديمة لا تحتوي عليه                 |
 | `cancelledAt`  | `Date`   | وقت إلغاء الطلب (اختياري)                                                  |
@@ -94,6 +98,7 @@
 | ---------------- | ---------- | -------------------------------------------------------------------- |
 | `key`            | `String`   | دائماً `"main"`. فريد ولا يمكن تغييره                                |
 | `whatsappNumber` | `String`   | رقم واتساب المتجر. يُنظَّف بـ `normalizePhone`، مثل `+970599123456`   |
+| `shippingFeePerPackage` | `Number` | الافتراضي `0` (شحن مجاني)، من `0` إلى `1,000,000`. كل طلب يدفعه عن كل طرد |
 | `updatedBy`      | `ObjectId` | الأدمن الذي غيّره (اختياري)                                          |
 
 > ⚠️ إذا لم يوجد `whatsappNumber`، **يتم منع كل عمليات الشراء** بـ `503` ("الشراء غير متاح حالياً"). احفظه من صفحة الأدمن **⚙️ إعدادات المتجر** (`super_admin`، انظر [إعدادات المتجر](api.md#-إعدادات-المتجر-store-settings))، أو باستخدام [`storeSettingsSeed.js`](scripts.md#-رقم-واتساب-المتجر-storesettingsseedjs).

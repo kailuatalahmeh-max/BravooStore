@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { useAdminStore } from "../../store/useAdminStore";
 import { getDateLocale } from "../../i18n";
 import { formatPrice } from "../../utils/formatPrice";
+import OrderShipping from "../../components/orderShipping/OrderShipping";
 import { ORDER_TRANSITIONS } from "../../utils/constants";
 
 const STATUSES = ["Pending", "Accepted", "Delivered", "Cancelled"];
@@ -227,6 +228,7 @@ export default function AdminOrders() {
               <div className={styles.cardFooter}>
                 <span className={styles.totalLabel}>
                   {t("adminOrders.total")}
+                  <OrderShipping order={order} className={styles.shippingLine} />
                 </span>
                 <span className={styles.totalPrice}>{formatPrice(order.totalPrice)}</span>
               </div>

@@ -22,6 +22,18 @@ exports.validateItemInput = (req, res, next) => {
           ? ""
           : undefined;
 
+    // How many units fit in one shipping package. Optional: not sent →
+    // undefined (add: the model's default 1, edit: the old value stays)
+    const rawUnits = req.body.unitsPerPackage;
+    const unitsPerPackage =
+      rawUnits === undefined || rawUnits === null ? undefined : rawUnits;
+    const isUnitsInvalid =
+      unitsPerPackage !== undefined &&
+      (typeof unitsPerPackage !== "number" ||
+        !Number.isInteger(unitsPerPackage) ||
+        unitsPerPackage < 1 ||
+        unitsPerPackage > ITEM_LIMITS.MAX_UNITS_PER_PACKAGE);
+
     // Options + variants are optional. With variants, the price and stock
     // come from them (the Item model works them out), so itemPrice and
     // itemQuantity are not needed
@@ -104,6 +116,10 @@ exports.validateItemInput = (req, res, next) => {
         message: `الكمية يجب أن تكون بين 0 و${ITEM_LIMITS.MAX_QUANTITY}`,
       },
       {
+        condition: isUnitsInvalid,
+        message: `عدد القطع في الطرد يجب أن يكون عدداً صحيحاً بين 1 و${ITEM_LIMITS.MAX_UNITS_PER_PACKAGE}`,
+      },
+      {
         condition: images.length > ITEM_LIMITS.MAX_IMAGES_PER_ITEM,
         message: `الحد الأقصى للصور هو ${ITEM_LIMITS.MAX_IMAGES_PER_ITEM} صور`,
       },
@@ -135,6 +151,7 @@ exports.validateItemInput = (req, res, next) => {
       itemQuantity: hasVariants ? undefined : itemQuantity,
       images,
       itemDescription,
+      unitsPerPackage,
       options,
       variants,
     };

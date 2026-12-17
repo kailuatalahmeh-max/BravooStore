@@ -92,7 +92,7 @@
     "emptyText": "You have not added any products yet.",
     "startShopping": "Start shopping",
     "itemsInCart": "items in your cart",
-    "total": "Total price: {{price}}",
+    "total": "Products: {{price}}",
     "deleteAll": "Delete all",
     "addMore": "Add other products",
     "checkout": "Complete your order",
@@ -100,7 +100,9 @@
     "itemPrice": "Price: {{price}}",
     "added": "Product added to cart!",
     "deleted": "Deleted successfully",
-    "variantMissing": "This option is no longer available. Remove it and add it again."
+    "variantMissing": "This option is no longer available. Remove it and add it again.",
+    "shippingNote": "+ shipping {{price}} (packages: {{count}})",
+    "freeShipping": "Free shipping (packages: {{count}})"
   },
   "checkout": {
     "title": "Complete Order",
@@ -119,7 +121,11 @@
     "fillData": "Please make sure all the details are filled in correctly",
     "directSuccess": "Purchased! You can find it in My Orders",
     "cartSuccess": "Purchased! You can find the items in My Orders",
-    "failed": "Purchase failed, please try again"
+    "failed": "Purchase failed, please try again",
+    "itemsTotal": "Products:",
+    "shipping": "Shipping",
+    "packagesCount": "packages: {{count}}",
+    "freeShipping": "Free"
   },
   "confirmOrder": {
     "title": "Confirm your order on WhatsApp",
@@ -272,7 +278,10 @@
     "edited": "Updated successfully",
     "editFailed": "Update failed, please try again later!",
     "deleted": "Product deleted successfully!",
-    "deleteFailed": "Delete failed, please try again later!"
+    "deleteFailed": "Delete failed, please try again later!",
+    "unitsPerPackage": "Pieces per package (for shipping):",
+    "unitsPerPackageHint": "How many of this product fit in one package. Shipping is paid per package.",
+    "unitsPerPackageError": "A whole number from 1 to {{max}}"
   },
   "adminOrders": {
     "title": "Orders Management",
@@ -360,7 +369,17 @@
     "save": "Save number",
     "saved": "The store WhatsApp number was saved",
     "confirmTitle": "Save the store WhatsApp number?",
-    "confirmMessage": "From now on, customers will send their confirmation codes to {{number}}. Make sure WhatsApp works on this number."
+    "confirmMessage": "From now on, customers will send their confirmation codes to {{number}}. Make sure WhatsApp works on this number.",
+    "shippingTitle": "Shipping fee per package",
+    "shippingText": "Each order pays this fee for every package. A product's package size is set on the product. 0 = free shipping.",
+    "currentFee": "Current fee",
+    "newFee": "New fee",
+    "feeHint": "A number from 0 to 1,000,000, with at most 2 decimals",
+    "sameFee": "This is already the current fee",
+    "saveFee": "Save fee",
+    "feeSaved": "The shipping fee was saved",
+    "confirmFeeTitle": "Save the shipping fee?",
+    "confirmFeeMessage": "New orders will pay {{price}} for each package. Orders already made do not change."
   },
   "analytics": {
     "title": "General Analytics",

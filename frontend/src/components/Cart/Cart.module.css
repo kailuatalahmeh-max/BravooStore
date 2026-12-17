@@ -372,6 +372,12 @@
   font-size: 1.1rem;
 }
 
+.shippingNote {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  color: #718096;
+}
+
 .deleteAllBtn {
   padding: 8px 20px;
   background: rgba(220, 38, 38, 0.08);
@@ -714,6 +720,10 @@
   }
 
   .CartDetails {
+    color: #a0aec0;
+  }
+
+  .shippingNote {
     color: #a0aec0;
   }
 

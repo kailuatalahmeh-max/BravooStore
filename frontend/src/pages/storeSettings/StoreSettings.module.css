@@ -71,6 +71,11 @@
   line-height: 1.6;
 }
 
+/* two cards (WhatsApp, shipping): space between them */
+.card + .card {
+  margin-top: 1.5rem;
+}
+
 .currentBox {
   display: flex;
   flex-direction: column;

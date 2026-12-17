@@ -87,6 +87,19 @@ const itemSchema = new mongoose.Schema(
       min: 0,
     },
 
+    // كم قطعة من هذا المنتج بتنحط بطرد واحد
+    unitsPerPackage: {
+      type: Number,
+      default: 1,
+      required: true,
+      min: 1,
+      max: ITEM_LIMITS.MAX_UNITS_PER_PACKAGE,
+      validate: {
+        validator: Number.isInteger,
+        message: "عدد القطع في الطرد لازم يكون رقم صحيح.",
+      },
+    },
+
     itemDescription: {
       type: String,
       default: "",

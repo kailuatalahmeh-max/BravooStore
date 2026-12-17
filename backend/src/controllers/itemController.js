@@ -22,6 +22,7 @@ exports.addItem = async (req, res, next) => {
       itemQuantity,
       images,
       itemDescription,
+      unitsPerPackage,
       options,
       variants,
     } = req.validatedData;
@@ -31,6 +32,7 @@ exports.addItem = async (req, res, next) => {
       itemQuantity,
       images,
       itemDescription: itemDescription ?? "",
+      unitsPerPackage: unitsPerPackage ?? 1,
       options: options ?? [],
       variants: variants ?? [],
     });
@@ -71,6 +73,7 @@ exports.editItem = async (req, res, next) => {
       itemQuantity,
       images,
       itemDescription,
+      unitsPerPackage,
       options,
       variants,
     } = req.validatedData;
@@ -95,6 +98,9 @@ exports.editItem = async (req, res, next) => {
     // الوصف غير مُرسل ← يبقى القديم (لا نمسحه بالغلط)
     if (itemDescription !== undefined) {
       itemUpdated.itemDescription = itemDescription;
+    }
+    if (unitsPerPackage !== undefined) {
+      itemUpdated.unitsPerPackage = unitsPerPackage;
     }
     // Options/variants not sent → the old ones stay
     if (options !== undefined) {

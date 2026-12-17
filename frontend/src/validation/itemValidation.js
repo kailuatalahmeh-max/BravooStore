@@ -38,6 +38,17 @@ export const validatePrice = (value) =>
 export const validateQuantity = (value) =>
   validateNumber(value, QUANTITY_REGEX, ITEM_LIMITS.MAX_QUANTITY);
 
+// كم قطعة بالطرد الواحد (للشحن): عدد صحيح من 1 لـ 100
+export function validateUnitsPerPackage(value) {
+  const str = toText(value);
+  if (!str) return "required";
+  if (!QUANTITY_REGEX.test(str)) return "invalidNumber";
+  const num = Number(str);
+  if (num < 1) return "invalidNumber";
+  if (num > ITEM_LIMITS.MAX_UNITS_PER_PACKAGE) return "tooLarge";
+  return null;
+}
+
 function validateImages(images = []) {
   const urls = images.map((img) => toText(img.imageURL)).filter(Boolean);
   if (urls.length === 0) return "atLeastOneImage";
@@ -55,6 +66,7 @@ export function validateItem(values, { withVariants = false } = {}) {
     itemPrice: withVariants ? null : validatePrice(values.itemPrice),
     itemQuantity: withVariants ? null : validateQuantity(values.itemQuantity),
     images: validateImages(values.images),
+    unitsPerPackage: validateUnitsPerPackage(values.unitsPerPackage),
   };
   return Object.fromEntries(Object.entries(errors).filter(([, error]) => error));
 }

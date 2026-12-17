@@ -9,6 +9,7 @@ import { ItemContext } from "../../context/ItemContext";
 import ImageUploadButton from "../../components/imageUploadButton/ImageUploadButton";
 import ImagePreview from "../../components/imagePreview/ImagePreview";
 import DescriptionField from "../../components/descriptionField/DescriptionField";
+import UnitsPerPackageField from "../../components/unitsPerPackageField/UnitsPerPackageField";
 import VariantsEditor from "../../components/variantsEditor/VariantsEditor";
 import {
   emptyVariantForm,
@@ -36,6 +37,7 @@ export default function AddItemData() {
     itemDescription: "",
     itemPrice: "",
     itemQuantity: "",
+    unitsPerPackage: "1",
   });
 
   // Options and variants (color, size...): off = a product with one price
@@ -214,6 +216,14 @@ export default function AddItemData() {
             </label>
           </>
         )}
+        <UnitsPerPackageField
+          inputClassName={styles.input}
+          value={formInputData.unitsPerPackage}
+          error={errors.unitsPerPackage}
+          onChange={(value) =>
+            setFormInputData((p) => ({ ...p, unitsPerPackage: value }))
+          }
+        />
         <button
           type="submit"
           className={styles.buttonSendItemData}

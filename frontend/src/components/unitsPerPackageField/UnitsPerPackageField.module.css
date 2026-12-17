@@ -1,0 +1,18 @@
+/* The add form puts an icon on its labels by position (nth-of-type):
+   this field moves when the price fields are hidden, so it has none */
+.field::before {
+  content: none !important;
+}
+
+.hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: #718096;
+}
+
+.hintError {
+  color: #c53030;
+  font-weight: 600;
+}

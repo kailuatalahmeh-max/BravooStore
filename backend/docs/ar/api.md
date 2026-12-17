@@ -38,6 +38,7 @@
 | `itemPrice`    | رقم من `0` إلى **1,000,000**                                |
 | `itemQuantity` | عدد صحيح من `0` إلى **100,000**                             |
 | `images`       | من **1 إلى 6** صور؛ كل `imageURL` يجب أن يكون `http`/`https` وبحد أقصى **500** حرف |
+| `unitsPerPackage` | اختياري. عدد صحيح من `1` إلى **100**: كم قطعة بتنحط بطرد شحن واحد. غير مُرسل ← `1` عند الإضافة، والقيمة القديمة عند التعديل |
 
 الحدود موجودة في `ITEM_LIMITS` داخل `src/utils/constants.js`.
 
@@ -123,6 +124,20 @@
 | `POST`  | `/api/orders/cancel`                    | عام          | الزبون يلغي طلباً `Pending` بالرمز + الرقم (Body: `{ "code", "phoneNumber" }`). المخزون يرجع |
 | `POST`  | `/api/orders/confirm`                   | `moderator+` | تأكيد الطلب يدوياً (Body: `{ "code", "senderPhone" }`) |
 | `GET`   | `/api/orders/:id/confirmation`          | `bot`        | حالة تأكيد واتساب. 🚧 **موجود فقط عندما `WHATSAPP_BOT_ENABLED=true`** (غير ذلك `404`) |
+
+### الشحن
+
+كل طلب يدفع رسوماً عن كل طرد: `shippingFee = packages × shippingFeePerPackage` (من [إعدادات المتجر](#-إعدادات-المتجر-store-settings)؛ `0` أو غير محددة = شحن مجاني).
+
+الطرود تُحسب **لكل منتج**: تُجمع كميات كل أسطره (كل أنواعه معاً)، ثم تُقسم على `unitsPerPackage` للمنتج وتُقرّب للأعلى. ثم تُجمع المنتجات.
+
+| السلة | الطرود |
+| ----- | ------ |
+| 3 كراسي (2 بالطرد) | 2 |
+| كرسي رمادي + كرسي بيج (2 بالطرد) | 1 (نفس المنتج) |
+| كنبتان (1 بالطرد) + كرسي | 3 |
+
+كل طلب جديد يحفظ `itemsTotal` (المنتجات) و`packages` و`shippingFee` و`totalPrice` (= `itemsTotal + shippingFee`)، وكل سطر يحفظ `unitsPerPackage`. الكود في `src/utils/shipping.js` (وفي الفرونت نفس القواعد في `src/utils/shipping.js`، فقط لعرض السلة).
 
 ### بيانات الشراء (Body)
 
@@ -214,9 +229,9 @@ Authorization: Bearer <token>
 
 | الطريقة | المسار                | الصلاحية      | الوصف                                            |
 | ------- | --------------------- | ------------- | ------------------------------------------------ |
-| `GET`   | `/api/store-settings` | `super_admin` | رقم واتساب المتجر، ومتى ومن غيّره                |
-| `GET`   | `/api/store-settings/public` | عام    | رقم واتساب المتجر **فقط** (`{ "whatsappNumber" }` أو `null`). يستخدمه قسم "تواصل مع الدعم" في "طلباتي" |
-| `PUT`   | `/api/store-settings` | `super_admin` | حفظ رقم واتساب المتجر (Body: `{ "whatsappNumber" }`) |
+| `GET`   | `/api/store-settings` | `super_admin` | رقم واتساب المتجر ورسوم الشحن، ومتى ومن غيّرهما |
+| `GET`   | `/api/store-settings/public` | عام    | **فقط** `{ "whatsappNumber", "shippingFeePerPackage" }` (الرقم `null` إذا غير محفوظ، والرسوم `0`). يستخدمه قسم "تواصل مع الدعم" في "طلباتي" ومجموع السلة |
+| `PUT`   | `/api/store-settings` | `super_admin` | حفظ رقم واتساب و/أو رسوم الشحن (Body: `{ "whatsappNumber", "shippingFeePerPackage" }`، كل واحد اختياري) |
 
 رد `GET` (`whatsappNumber` يكون `null` إذا لا يوجد رقم محفوظ):
 
@@ -225,6 +240,7 @@ Authorization: Bearer <token>
   "success": true,
   "data": {
     "whatsappNumber": "+970599123456",
+    "shippingFeePerPackage": 20,
     "updatedAt": "2026-11-26T12:00:00.000Z",
     "updatedBy": "Super Admin"
   }
@@ -232,6 +248,7 @@ Authorization: Bearer <token>
 ```
 
 - `PUT` ينظّف الرقم بـ `normalizePhone` (`"+970 0599-123-456"` ← `"+970599123456"`). الرقم الخاطئ ← `400` `INVALID_PHONE`، والرقم القديم يبقى.
+- `shippingFeePerPackage`: رقم من `0` إلى **1,000,000** (يُحفظ بخانتين عشريتين). الرسوم الخاطئة ← `400` `INVALID_SHIPPING_FEE`، ولا يُحفظ شيء. الحقل غير المُرسل يبقى كما هو؛ والـ Body الفارغ ← `400` `INVALID_PHONE`.
 - يحفظ `updatedBy` (الأدمن الذي غيّره). يوجد دائماً مستند إعدادات **واحد** (`key: "main"`، upsert).
 - يمكن **تغيير** الرقم لكن **لا يمكن حذفه**: بدون رقم، كل عمليات الشراء تتوقف (`503`).
 - `/public` لا يعرض أي شيء آخر (لا تواريخ ولا اسم الأدمن). الرقم ليس سرياً: الزبائن يرونه أصلاً في رابط واتساب بعد الشراء.
@@ -286,7 +303,7 @@ Authorization: Bearer <token>
 
 | الحقل            | المعنى                                                  | الفترة         |
 | ---------------- | ------------------------------------------------------- | -------------- |
-| `totalRevenue`   | 💰 مجموع `totalPrice`                                    | آخر 7 أيام     |
+| `totalRevenue`   | 💰 مجموع `itemsTotal` (المنتجات فقط بدون الشحن؛ الطلبات القديمة: `totalPrice`) | آخر 7 أيام     |
 | `totalOrders`    | عدد الطلبات                                             | آخر 7 أيام     |
 | `ordersByStatus` | 📦 عدد الطلبات لكل حالة (`Pending`، `Accepted`...)       | آخر 7 أيام     |
 | `topProduct`     | 🏆 أكثر منتج مبيعاً (حسب الكمية)                         | آخر 7 أيام     |

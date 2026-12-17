@@ -12,6 +12,7 @@ Each product can have **up to 6 images** (more → `ValidationError` `400`). Ima
 | `itemName`     | `String`         | Required                                                    |
 | `itemPrice`    | `Number`         | Required, cannot be less than `0`                           |
 | `itemQuantity` | `Number`         | Default `0`, cannot be less than `0`                        |
+| `unitsPerPackage` | `Number`      | Default `1`. Whole number from `1` to `100`: how many units fit in one shipping package. Older products don't have it: counted as `1` |
 
 ### Example
 
@@ -65,8 +66,11 @@ The cart is deleted automatically **7 days** after its last update (TTL index on
 | `customerName` | `String` | Required                                                         |
 | `phoneNumber`  | `String` | Required. Saved as country code + number, e.g. `+970599123456`   |
 | `region`       | `String` | Required. A value from the `REGIONS` list in `src/utils/constants.js` |
-| `items`        | `Array`  | Each item has `itemId`, `itemName`, `itemPrice`, and `quantity`  |
-| `totalPrice`   | `Number` | Required                                                         |
+| `items`        | `Array`  | At least one. Each item has `itemId`, `itemName`, `itemPrice`, `quantity` (at least `1`), and `unitsPerPackage` |
+| `itemsTotal`   | `Number` | Required. The products, without shipping                         |
+| `packages`     | `Number` | Required, at least `1` (see [Shipping](api.md#shipping))         |
+| `shippingFee`  | `Number` | Required. `packages × the store's fee per package`               |
+| `totalPrice`   | `Number` | Required. `itemsTotal + shippingFee`                             |
 | `status`       | `String` | `Pending` (default) / `Accepted` / `Delivered` / `Cancelled`     |
 | `confirmation` | `Object` | WhatsApp confirmation (see below). Old orders do not have it     |
 | `cancelledAt`  | `Date`   | When the order was cancelled (optional)                          |
@@ -94,6 +98,7 @@ One document for the whole store (`key: "main"`).
 | ---------------- | ---------- | ------------------------------------------------------------------------- |
 | `key`            | `String`   | Always `"main"`. Unique and cannot change                                 |
 | `whatsappNumber` | `String`   | The store's WhatsApp number. Cleaned with `normalizePhone`, e.g. `+970599123456` |
+| `shippingFeePerPackage` | `Number` | Default `0` (free shipping), from `0` to `1,000,000`. Each order pays it for every package |
 | `updatedBy`      | `ObjectId` | The admin who changed it (optional)                                       |
 
 > ⚠️ If there is no `whatsappNumber`, **all purchases are blocked** with `503` ("الشراء غير متاح حالياً"). Set it in the admin page **⚙️ Store settings** (`super_admin`, see [Store Settings](api.md#-store-settings)), or with [`storeSettingsSeed.js`](scripts.md#-store-whatsapp-number-storesettingsseedjs).

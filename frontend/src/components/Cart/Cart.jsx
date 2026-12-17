@@ -5,6 +5,8 @@ import { formatPrice } from "../../utils/formatPrice";
 import { useCartStore } from "../../store/useCartStore";
 import { cartRowInfo } from "../../utils/variants";
 import { cartRowImage } from "../../utils/getFirstImageUrl";
+import { orderTotals } from "../../utils/shipping";
+import { useShippingFee } from "../../hooks/useShippingFee";
 
 import CompleteOrder from "../completeOrder/CompleteOrder";
 import Portal from "../Portal/Portal";
@@ -20,6 +22,20 @@ export default function Cart({ onClose }) {
   const totalPrice = useCartStore((state) => state.totalPrice);
 
   const [openCompleted, setOpenCompleted] = useState(false);
+  const shippingFee = useShippingFee();
+
+  // The products that still exist, for the shipping line
+  const shipping = orderTotals(
+    (cartData || [])
+      .filter((row) => row?.itemId)
+      .map((row) => ({
+        itemId: row.itemId._id,
+        unitsPerPackage: row.itemId.unitsPerPackage,
+        quantity: row.quantity,
+        price: cartRowInfo(row).price,
+      })),
+    shippingFee,
+  );
 
   function handleClose() {
     setOpenCompleted(false);
@@ -88,6 +104,16 @@ export default function Cart({ onClose }) {
               {t("cart.deleteAll")}
             </button>
           </div>
+          {shipping.packages > 0 && shipping.shippingFee !== null && (
+            <p className={styles.shippingNote}>
+              {shipping.shippingFee === 0
+                ? t("cart.freeShipping", { count: shipping.packages })
+                : t("cart.shippingNote", {
+                    count: shipping.packages,
+                    price: formatPrice(shipping.shippingFee),
+                  })}
+            </p>
+          )}
           <hr className={styles.hr} />
           <div className={styles.btnFooter}>
             <button
@@ -122,6 +148,8 @@ export default function Cart({ onClose }) {
                 const { price, label } = cartRowInfo(item);
                 return {
                   id: item._id, // one cart row (two variants = two rows)
+                  itemId: item.itemId._id,
+                  unitsPerPackage: item.itemId.unitsPerPackage,
                   name: label
                     ? `${item.itemId.itemName} — ${label}`
                     : item.itemId.itemName,

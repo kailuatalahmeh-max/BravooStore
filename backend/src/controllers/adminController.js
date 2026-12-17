@@ -146,7 +146,9 @@ exports.getAnalytics = async (req, res, next) => {
       {
         $group: {
           _id: null,
-          totalRevenue: { $sum: "$totalPrice" },
+          // Product sales only, without shipping (orders saved before
+          // shipping was added have no itemsTotal: their totalPrice is the same)
+          totalRevenue: { $sum: { $ifNull: ["$itemsTotal", "$totalPrice"] } },
           totalOrders: { $sum: 1 },
         },
       },

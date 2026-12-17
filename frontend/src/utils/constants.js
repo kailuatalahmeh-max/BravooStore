@@ -31,6 +31,7 @@ export const ITEM_LIMITS = {
   MAX_PRICE: 1_000_000,
   MAX_QUANTITY: 100_000,
   MAX_IMAGES_PER_ITEM: 6,
+  MAX_UNITS_PER_PACKAGE: 100, // نفس الحد في الـ backend
 };
 
 // نفس قيم REGIONS في الـ backend؛ الأسماء في src/i18n (regions.*)

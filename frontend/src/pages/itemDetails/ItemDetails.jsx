@@ -112,6 +112,8 @@ export default function ItemDetails() {
           items={[
             {
               id: thisItem._id,
+              itemId: thisItem._id,
+              unitsPerPackage: thisItem.unitsPerPackage,
               name: label ? `${thisItem.itemName} — ${label}` : thisItem.itemName,
               image: imageUrls[0],
               price: unitPrice,

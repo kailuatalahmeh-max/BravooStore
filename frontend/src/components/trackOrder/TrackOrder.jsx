@@ -7,6 +7,7 @@ import { useOrderStore } from "../../store/useOrderStore";
 import { COUNTRY_CODES } from "../../utils/constants";
 import { getDateLocale } from "../../i18n";
 import { formatPrice } from "../../utils/formatPrice";
+import OrderShipping from "../orderShipping/OrderShipping";
 import { getSavedOrders, saveOrder } from "../../utils/savedOrders";
 
 // نفس حروف رمز التأكيد في الباك إند (بدون 0 O 1 I L)
@@ -147,6 +148,7 @@ export default function TrackOrder({ handleClose }) {
               ))}
             </ul>
 
+            <OrderShipping order={order} className={styles.shippingLine} />
             <div className={`${styles.resultRow} ${styles.totalRow}`}>
               <span>{t("myOrders.totalAmount")}</span>
               <strong>{formatPrice(order.totalPrice)}</strong>
