@@ -11,10 +11,6 @@ Bravoo-Store
 │   ├── .gitpod.yml
 │   ├── README.ar.md
 │   ├── README.md
-│   ├── backups
-│   │   ├── items-myapp_db-2026-11-23T15-05-46-305Z.json
-│   │   ├── items-test-2026-11-20T19-54-36-467Z.json
-│   │   └── items-test-2026-12-03T21-26-47-928Z.json
 │   ├── docs
 │   │   ├── api.md
 │   │   ├── ar
