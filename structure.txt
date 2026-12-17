@@ -73,6 +73,7 @@ Bravoo-Store
 │   │   │   ├── Admin.js
 │   │   │   ├── Cart.js
 │   │   │   ├── Item.js
+│   │   │   ├── ItemView.js
 │   │   │   ├── Order.js
 │   │   │   └── StoreSettings.js
 │   │   ├── routes
@@ -93,6 +94,7 @@ Bravoo-Store
 │   │       ├── parseItemVariants.js
 │   │       ├── phone.js
 │   │       ├── shipping.js
+│   │       ├── storeDay.js
 │   │       ├── trustProxy.js
 │   │       └── variants.js
 │   └── tests
@@ -110,6 +112,7 @@ Bravoo-Store
 │       │   ├── health.test.js
 │       │   ├── items.test.js
 │       │   ├── orders.test.js
+│       │   ├── productStats.test.js
 │       │   ├── shipping.test.js
 │       │   ├── storeSettings.test.js
 │       │   ├── upload.test.js
@@ -217,6 +220,7 @@ Bravoo-Store
 │   │   │   └── ItemContext.jsx
 │   │   ├── hooks
 │   │   │   ├── useItemImages.js
+│   │   │   ├── useRecordItemView.js
 │   │   │   └── useShippingFee.js
 │   │   ├── i18n
 │   │   │   ├── ar.json
@@ -230,7 +234,9 @@ Bravoo-Store
 │   │   │   │   └── AddItemData.module.css
 │   │   │   ├── adminAnalytics
 │   │   │   │   ├── AdminAnalytics.jsx
-│   │   │   │   └── AdminAnalytics.module.css
+│   │   │   │   ├── AdminAnalytics.module.css
+│   │   │   │   ├── ProductStatsPanel.jsx
+│   │   │   │   └── ProductStatsPanel.module.css
 │   │   │   ├── adminController
 │   │   │   │   ├── AdminController.jsx
 │   │   │   │   └── AdminController.module.css
@@ -276,6 +282,8 @@ Bravoo-Store
 │   │   │   ├── constants.js
 │   │   │   ├── formatPrice.js
 │   │   │   ├── getFirstImageUrl.js
+│   │   │   ├── productStats.js
+│   │   │   ├── productStats.test.js
 │   │   │   ├── savedOrders.js
 │   │   │   ├── shipping.js
 │   │   │   ├── shipping.test.js
