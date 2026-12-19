@@ -80,7 +80,7 @@ node scripts/admin/addAdmin.js
 # 2. حفظ رقم واتساب المتجر (الطلبات لا تعمل بدونه)
 node scripts/seed/storeSettingsSeed.js +970599123456
 
-# 3. إضافة منتجات Bravoo Home الـ 33 (تحقق أولاً بـ --dry-run)
+# 3. إضافة منتجات Bravoo Home الـ 32 (تحقق أولاً بـ --dry-run)
 node scripts/seed/seedHomeShop.js --dry-run
 node scripts/seed/seedHomeShop.js
 ```

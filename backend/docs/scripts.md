@@ -54,13 +54,14 @@ Creates the first admin account (usually `super_admin`), so you can log in to th
 
 ### 🛋️ Store products: `seedHomeShop.js`
 
-Fills the database in **`MONGO_URI`** (the same database the server uses) with **33 products** for the "Bravoo Home" store: sofas, armchairs and chairs, dining sets and tables, beds, storage, lighting, and decor. It works exactly like `seedPhoneShop.js` below (same modes, same backup, same checks). Run it from `backend/`:
+Fills the database in **`MONGO_URI`** (the same database the server uses) with **32 products** (prices in ₪; some have sizes or colors) for the "Bravoo Home" store: sofas, armchairs and chairs, dining sets and tables, beds, storage, lighting, and decor. It works exactly like `seedPhoneShop.js` below (same modes, same backup, same checks). Run it from `backend/`:
 
 ```bash
 node scripts/seed/seedHomeShop.js --dry-run            # show only, change nothing
 node scripts/seed/seedHomeShop.js                      # add the products that do not exist yet (by name)
 node scripts/seed/seedHomeShop.js --dry-run --replace  # show what --replace would do
-node scripts/seed/seedHomeShop.js --replace            # backup → delete ALL items (the old phones too) → add the 33 products
+node scripts/seed/seedHomeShop.js --replace            # backup → delete ALL items (the old phones too) → add the 32 products
+node scripts/seed/seedHomeShop.js --db=MONGO_URI4      # use another database from .env (works with the other options too)
 ```
 
 - To add more products later, add them to the `ITEMS` list in the script and run it **without** `--replace`: only the new names are added.

@@ -54,13 +54,14 @@ DRY_RUN=false node scripts/maintenance/cleanInvisibleChars.js
 
 ### 🛋️ منتجات المتجر: `seedHomeShop.js`
 
-يملأ قاعدة البيانات في **`MONGO_URI`** (نفس قاعدة بيانات السيرفر) بـ **33 منتجاً** لمتجر "Bravoo Home": كنب، كراسي استرخاء وكراسي، أطقم سفرة وطاولات، أسرّة، تخزين، إضاءة، وديكور. يعمل تماماً مثل `seedPhoneShop.js` في الأسفل (نفس الأوضاع، نفس النسخة الاحتياطية، نفس الفحوصات). شغّله من مجلد `backend/`:
+يملأ قاعدة البيانات في **`MONGO_URI`** (نفس قاعدة بيانات السيرفر) بـ **32 منتجاً** (الأسعار بالشيكل، ولبعضها مقاسات أو ألوان) لمتجر "Bravoo Home": كنب، كراسي استرخاء وكراسي، أطقم سفرة وطاولات، أسرّة، تخزين، إضاءة، وديكور. يعمل تماماً مثل `seedPhoneShop.js` في الأسفل (نفس الأوضاع، نفس النسخة الاحتياطية، نفس الفحوصات). شغّله من مجلد `backend/`:
 
 ```bash
 node scripts/seed/seedHomeShop.js --dry-run            # عرض فقط، بدون أي تغيير
 node scripts/seed/seedHomeShop.js                      # إضافة المنتجات غير الموجودة فقط (حسب الاسم)
 node scripts/seed/seedHomeShop.js --dry-run --replace  # عرض ما سيفعله --replace
-node scripts/seed/seedHomeShop.js --replace            # نسخة احتياطية ← حذف كل المنتجات (والهواتف القديمة) ← إضافة الـ 33 منتجاً
+node scripts/seed/seedHomeShop.js --replace            # نسخة احتياطية ← حذف كل المنتجات (والهواتف القديمة) ← إضافة الـ 32 منتجاً
+node scripts/seed/seedHomeShop.js --db=MONGO_URI4      # قاعدة بيانات أخرى من .env (يعمل مع باقي الخيارات)
 ```
 
 - لإضافة منتجات لاحقاً: أضفها إلى قائمة `ITEMS` في السكربت وشغّله **بدون** `--replace`، فتُضاف الأسماء الجديدة فقط.
