@@ -2,11 +2,15 @@
 
 # 🧪 Tests
 
+Run from `backend/`:
+
 ```bash
-npm test
+npm test                              # all tests
+npm test -- shipping                  # only the files with "shipping" in their name
+npm test -- -t "cart checkout"        # only the tests with these words in their name
 ```
 
-Tests run with `jest --runInBand` (one file after another). Running in parallel (`npx jest`) also works, because each file has its own database.
+Tests run with `jest --runInBand` (one file after another). Use this command to decide if the tests pass; the CI uses it too. `npx jest` runs the files in parallel (each file has its own database), but it can sometimes fail: we saw 2 failures in one run, and none in the next two. If that happens, run `npm test`.
 
 ### Test database (in memory)
 
@@ -21,7 +25,23 @@ Tests use **[mongodb-memory-server](https://github.com/typegoose/mongodb-memory-
 
 ### What do the tests cover?
 
+| File (in `tests/`) | Tests |
+|---|---|
+| `integration/orders.test.js` | 39 |
+| `integration/items.test.js` | 22 |
+| `integration/variants.test.js` | 18 |
+| `integration/shipping.test.js` | 14 |
+| `integration/productStats.test.js` | 13 |
+| `integration/upload.test.js` | 8 |
+| `integration/storeSettings.test.js` | 5 |
+| `integration/auth.test.js` | 3 |
+| `integration/health.test.js` | 2 |
+| `integration/cart.test.js` | 1 |
+| `unit/trustProxy.test.js` | 4 |
+| **Total** | **129** |
+
 - **`items.test.js`**: Get products, add and edit by an admin, reject missing or invalid tokens, reject disabled admins, reject invalid data (negative price, `javascript:` links), invalid or missing IDs
+  - **Description:** saved trimmed with its line breaks, optional, up to 500 characters; a longer one, an object, an array or a number → `400`; an edit without it keeps the old one, an empty one clears it
 
 **`orders.test.js`**
 
@@ -34,6 +54,7 @@ Tests use **[mongodb-memory-server](https://github.com/typegoose/mongodb-memory-
 - **Max 3 waiting orders per phone:** the 4th direct or cart purchase → `429` `TOO_MANY_PENDING_ORDERS`, no stock taken and the cart is kept; another phone can still buy; confirmed, expired and cancelled orders don't count
 - **Expired:** an expired `Pending` order becomes `Cancelled` (`cancelledBy: "system"`) and its stock comes back only once; fresh, confirmed and accepted orders are not touched; an order the customer already cancelled is not returned twice
 - **Saving fails:** if `Order.create` fails, direct and cart purchase answer `500` and the stock comes back (the cart is kept); a normal cart purchase → `201`, the stock goes down, and the cart is empty
+- **Same cart checked out twice at the same time:** one `201` and one `404`, and the stock is taken once; five checkouts at once still make one order; not enough stock → `400`, nothing is taken and the cart is kept
 
 - **`auth.test.js`**: Admin routes return `401` with no token, a fake token, or a valid token for an admin that does not exist
 
@@ -41,10 +62,34 @@ Tests use **[mongodb-memory-server](https://github.com/typegoose/mongodb-memory-
 
 - **`cart.test.js`**: Adding the same item twice adds up the quantity in **one** cart row (2 + 3 = 5), and adding to the cart does not take stock
 
-- **`storeSettings.test.js`**: `super_admin` saves a messy number and it is saved clean (`+970599111222`), only one settings document; `GET` gives `null` with no number; a bad, empty, object or unknown country number → `400` `INVALID_PHONE` and the old number stays; `admin` and `moderator` → `403`, no token → `401`; `GET /public` works with no token and returns **only** `whatsappNumber`
+- **`storeSettings.test.js`**: `super_admin` saves a messy number and it is saved clean (`+970599111222`), only one settings document; `GET` gives `null` with no number; a bad, empty, object or unknown country number → `400` `INVALID_PHONE` and the old number stays; `admin` and `moderator` → `403`, no token → `401`; `GET /public` works with no token and returns **only** `whatsappNumber` and `shippingFeePerPackage`
+
+- **`variants.test.js`**: products with options (color, size…)
+  - **Model:** the product price is the lowest variant price and its stock is the sum; broken rules and an option name with a dot are a `ValidationError`
+  - **Admin:** add and edit with variants; bad options or variants → `400`; an edit without them keeps them, an edit keeps the `_id` that is sent, and `[]` + `[]` removes them
+  - **Cart:** a product with variants needs a `variantId`, and a product without variants refuses one; each variant is its own row, limited by its own stock
+  - **Orders:** the variant's price and stock are used; the last unit is sold once, even with two buyers at the same time; a variant that was removed meanwhile → `400` and the cart is kept; cancel gives the stock back to the variant, and reopening takes it again
+
+- **`shipping.test.js`**: packages and the shipping fee
+  - **Counting:** all lines of the same product are added together, then rounded up per product; a missing or bad `unitsPerPackage` counts as 1; totals are rounded to 2 decimals
+  - **Product field:** `unitsPerPackage` is `1` when not sent; `0`, too big, decimals, text and objects are refused; an edit without it keeps the old value
+  - **Store fee:** saved alone or with the WhatsApp number; `0` means free shipping; a bad fee is refused and nothing changes
+  - **Orders:** direct and cart purchases save the right packages and totals; no fee saved yet → free shipping; the dashboard revenue counts products only, not shipping
+
+- **`productStats.test.js`**: the private counters `soldCount` and `views`
+  - **Private:** they are never in the product list, the cart, the purchase answer, or the admin add / edit answers
+  - **`soldCount`:** goes up with each purchase; a refused purchase adds nothing; cancel and expiry take the units off, reopening adds them back; cancelling an order made before the counter existed doesn't lower it
+  - **`views`:** once per `guestId` per day, even with five requests at the same time; the day starts at midnight in Palestine (summer and winter time); bad `guestId` or product ID → `400`, missing product → `404`
+  - **Admin stats:** orders ÷ views per product; one order counts once; cancelled and old orders don't count; only `super_admin` can see it
 
 - **`upload.test.js`**: `admin`, `moderator` and `super_admin` get a signature that is right for `folder + timestamp + secret` (checked with sha1), with the folder `products`, and the secret is **not** in the answer; no token or a fake token → `401`; each missing `CLOUDINARY_*` value → `500` and the log names it. The tests use fake Cloudinary values
 
 - **`unit/trustProxy.test.js`**: `TRUST_PROXY` reads `0`–`10`, and a missing or wrong value gives `1`; with `2` (Cloudflare + Render) `req.ip` is the real client IP and a fake `X-Forwarded-For` can't change it; with `1` it is the Cloudflare IP
 
-All **71 tests** pass.
+All **129 tests** pass (11 files).
+
+### Automatic tests (GitHub Actions)
+
+`.github/workflows/backend-tests.yml` runs `npm test` on every push or pull request to `main` that changes `backend/`. It needs no secrets.
+
+The frontend has its own tests: run `npm test` in `frontend/`.
