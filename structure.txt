@@ -191,6 +191,9 @@ Bravoo-Store
 │   │   │   ├── itemList
 │   │   │   │   ├── ItemList.jsx
 │   │   │   │   └── ItemList.module.css
+│   │   │   ├── itemSkeleton
+│   │   │   │   ├── ItemSkeletons.jsx
+│   │   │   │   └── ItemSkeletons.module.css
 │   │   │   ├── languageSwitcher
 │   │   │   │   ├── LanguageSwitcher.jsx
 │   │   │   │   └── LanguageSwitcher.module.css
@@ -291,6 +294,8 @@ Bravoo-Store
 │   │   │   ├── formatPrice.js
 │   │   │   ├── formatPrice.test.js
 │   │   │   ├── getFirstImageUrl.js
+│   │   │   ├── itemsView.js
+│   │   │   ├── itemsView.test.js
 │   │   │   ├── productStats.js
 │   │   │   ├── productStats.test.js
 │   │   │   ├── savedOrders.js
