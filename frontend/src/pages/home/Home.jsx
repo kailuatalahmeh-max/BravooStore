@@ -6,13 +6,16 @@ import { ItemContext } from "../../context/ItemContext";
 import { useCartStore } from "../../store/useCartStore";
 import { useAuthStore } from "../../store/useAuthStore";
 import ItemList from "../../components/itemList/ItemList";
+import ItemSkeletons from "../../components/itemSkeleton/ItemSkeletons";
 import Cart from "../../components/cart/Cart";
 import TrackOrder from "../../components/trackOrder/TrackOrder";
 import { useStoreName } from "../../hooks/useStoreName";
+import { itemsView } from "../../utils/itemsView";
 export default function Home() {
   const { t } = useTranslation();
   const storeName = useStoreName();
-  const { itemsData } = useContext(ItemContext);
+  const { itemsData, itemsLoading, itemsError, loadItems } =
+    useContext(ItemContext);
   const { role } = useAuthStore();
   const cartData = useCartStore((state) => state.cartData);
   const logout = useAuthStore((state) => state.logout);
@@ -24,6 +27,13 @@ export default function Home() {
     itemsData?.filter((item) =>
       item.itemName.toLowerCase().includes(searchTerm.toLowerCase().trim()),
     ) || [];
+
+  // skeleton (first load), error (failed, nothing to show) or the list
+  const view = itemsView({
+    loading: itemsLoading,
+    error: itemsError,
+    count: itemsData?.length || 0,
+  });
 
   function onClose() {
     setOpenCart(false);
@@ -113,7 +123,20 @@ export default function Home() {
         </div>
       </div>
       <div className={styles.itemLinks}>
-        {filteredItems.length > 0 ? (
+        {view === "skeleton" ? (
+          <ItemSkeletons />
+        ) : view === "error" ? (
+          <div className={styles.loadError} role="alert">
+            <p>{t("home.loadError")}</p>
+            <button
+              type="button"
+              className={styles.retryBtn}
+              onClick={loadItems}
+            >
+              {t("home.retry")}
+            </button>
+          </div>
+        ) : filteredItems.length > 0 ? (
           filteredItems.map((item) => <ItemList key={item._id} {...item} />)
         ) : (
           <p className={styles.noResults}>{t("home.noResults")}</p>

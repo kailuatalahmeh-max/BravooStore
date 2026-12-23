@@ -323,6 +323,53 @@
   grid-column: 1 / -1;
 }
 
+/* ===== تعذّر تحميل المنتجات: رسالة + زر إعادة المحاولة ===== */
+.loadError {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  border-radius: 12px;
+  border: 2px dashed rgba(220, 38, 38, 0.35);
+  background: rgba(220, 38, 38, 0.04);
+}
+
+.loadError p {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.retryBtn {
+  padding: 0.6rem 1.6rem;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.retryBtn:hover {
+  filter: brightness(1.08);
+}
+
+.retryBtn:active {
+  transform: scale(0.97);
+}
+
+.retryBtn:focus-visible {
+  outline: 3px solid rgba(102, 126, 234, 0.45);
+  outline-offset: 2px;
+}
+
 /* ===== تحسينات للشاشات المختلفة ===== */
 @media (min-width: 1400px) {
   .itemLinks {
@@ -499,5 +546,14 @@
   .noResults {
     color: #a0aec0;
     border-color: #4a5568;
+  }
+
+  .loadError {
+    background: rgba(220, 38, 38, 0.08);
+    border-color: rgba(252, 129, 129, 0.35);
+  }
+
+  .loadError p {
+    color: #fc8181;
   }
 }

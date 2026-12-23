@@ -66,7 +66,11 @@
     "controlPanel": "🛠 Control Panel",
     "installApp": "📥 Install our app",
     "myOrders": "🎁 My Orders",
-    "noResults": "No products match your search"
+    "noResults": "No products match your search",
+    "loadingItems": "Loading products...",
+    "slowLoading": "This is taking longer than usual. Please wait a moment...",
+    "loadError": "Couldn't load the products. Check your connection and try again.",
+    "retry": "Retry"
   },
   "stock": {
     "out": "Out of stock",

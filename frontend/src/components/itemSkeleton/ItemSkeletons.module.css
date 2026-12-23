@@ -1,0 +1,201 @@
+/* ItemSkeletons.module.css: the same size and shape as the product card
+   (components/itemList/ItemList.module.css), so nothing jumps when the
+   real products arrive */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1rem;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid rgba(226, 232, 240, 0.6);
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  min-height: 180px;
+  width: 100%;
+}
+
+/* A grey block with a soft light moving across it */
+.block {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    #edf0f5 0%,
+    #edf0f5 35%,
+    #f7f8fb 50%,
+    #edf0f5 65%,
+    #edf0f5 100%
+  );
+  background-size: 300% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.image {
+  width: 80%;
+  height: 60%;
+  border-radius: 12px;
+}
+
+.name {
+  width: 60%;
+  height: 14px;
+}
+
+.price {
+  width: 35%;
+  height: 18px;
+}
+
+/* the stock badge place, top right like the real card */
+.badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 64px;
+  height: 18px;
+  border-radius: 20px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* In Arabic the light moves from right to left */
+:global([dir="rtl"]) .block {
+  animation-direction: reverse;
+}
+
+/* "Taking longer than usual": a full-width line above the cards */
+.slowMessage {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: #6b5a1e;
+  background: rgba(245, 196, 81, 0.15);
+  border: 1px solid rgba(245, 196, 81, 0.45);
+  border-radius: 12px;
+}
+
+/* Read by screen readers, hidden on screen */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (min-width: 1400px) {
+  .card {
+    min-height: 220px;
+    padding: 1.25rem;
+    border-radius: 20px;
+  }
+
+  .image {
+    width: 75%;
+    height: 55%;
+  }
+}
+
+@media (max-width: 1024px) {
+  .card {
+    min-height: 200px;
+    padding: 0.9rem;
+  }
+
+  .image {
+    width: 75%;
+    height: 55%;
+  }
+}
+
+/* Phones: like the real card, not square; the image is 4:3 */
+@media (max-width: 640px) {
+  .card {
+    aspect-ratio: auto;
+    min-height: 0;
+    justify-content: flex-start;
+    padding: 0.75rem;
+    padding-top: 1.9rem;
+    border-radius: 12px;
+  }
+
+  .image {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    flex-shrink: 0;
+  }
+
+  .name {
+    height: 12px;
+  }
+
+  .price {
+    height: 15px;
+  }
+
+  .badge {
+    top: 8px;
+    right: 8px;
+    width: 52px;
+    height: 15px;
+  }
+}
+
+@media (max-width: 380px) {
+  .card {
+    padding: 0.6rem;
+    padding-top: 1.7rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .card {
+    background: rgba(26, 32, 44, 0.95);
+    border-color: rgba(74, 85, 104, 0.3);
+  }
+
+  .block {
+    background-image: linear-gradient(
+      90deg,
+      #2a3344 0%,
+      #2a3344 35%,
+      #364055 50%,
+      #2a3344 65%,
+      #2a3344 100%
+    );
+  }
+
+  .slowMessage {
+    color: #f5c451;
+    background: rgba(245, 196, 81, 0.1);
+    border-color: rgba(245, 196, 81, 0.35);
+  }
+}
+
+/* No moving light for people who turn animations off */
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    animation: none;
+    background-position: 50% 0;
+  }
+}
