@@ -263,11 +263,13 @@ Bravoo-Store
 │   │   │   │   ├── NotFound.jsx
 │   │   │   │   └── NotFound.module.css
 │   │   │   ├── storeSettings
+│   │   │   │   ├── ContactHoursCard.jsx
 │   │   │   │   ├── CurrencyCard.jsx
 │   │   │   │   ├── ShippingFeeCard.jsx
 │   │   │   │   ├── StoreNameCard.jsx
 │   │   │   │   ├── StoreSettings.jsx
-│   │   │   │   └── StoreSettings.module.css
+│   │   │   │   ├── StoreSettings.module.css
+│   │   │   │   └── WhatsAppCard.jsx
 │   │   │   └── superAdminManagement
 │   │   │       ├── SuperAdminManagement.jsx
 │   │   │       └── SuperAdminManagement.module.css
@@ -284,6 +286,8 @@ Bravoo-Store
 │   │   ├── utils
 │   │   │   ├── axiosAdmin.js
 │   │   │   ├── constants.js
+│   │   │   ├── contactHours.js
+│   │   │   ├── contactHours.test.js
 │   │   │   ├── formatPrice.js
 │   │   │   ├── formatPrice.test.js
 │   │   │   ├── getFirstImageUrl.js
