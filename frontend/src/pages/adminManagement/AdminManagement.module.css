@@ -1,174 +1,445 @@
-/* الحاوية الرئيسية للمسار */
+/* ==========================================================================
+   AdminManagement.module.css — Visual Redesign
+   Different look · same class names · morph-ready
+   ========================================================================== */
+
 .managementContainer {
+  /* Surfaces */
+  --surface-0: #f4f6fb;
+  --surface-1: #ffffff;
+  --surface-2: #eef2f8;
+  --surface-3: #e2e8f2;
+
+  /* Borders */
+  --line-1: #e4e9f1;
+  --line-2: #cfd8e6;
+  --line-3: #a9b6cc;
+
+  /* Text */
+  --ink-1: #0b1220;
+  --ink-2: #334155;
+  --ink-3: #64748b;
+  --ink-4: #94a3b8;
+
+  /* Accent */
+  --accent: #5b6cff;
+  --accent-hi: #7c8bff;
+  --accent-lo: #3f4de0;
+  --accent-ghost: rgba(91, 108, 255, 0.08);
+  --accent-ring: rgba(91, 108, 255, 0.25);
+
+  /* Warm */
+  --warm: #b45309;
+  --warm-soft: #fff8e6;
+  --warm-line: #fde68a;
+  --warm-ink: #78350f;
+  --warm-dot: #d97706;
+
+  /* Radii */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+
+  /* Elevation */
+  --elev-1: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --elev-2: 0 8px 24px rgba(15, 23, 42, 0.07), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --elev-3: 0 20px 48px rgba(15, 23, 42, 0.1), 0 6px 12px rgba(15, 23, 42, 0.05);
+
+  --ring: 0 0 0 3px var(--accent-ring);
+  --fade: 90deg;
+
+  --t: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  --t-morph: 280ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Base — different: subtle radial glow behind the page */
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  padding: 2.5rem 2rem;
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(91, 108, 255, 0.06), transparent 60%),
+    radial-gradient(900px 500px at 100% 100%, rgba(217, 119, 6, 0.05), transparent 55%),
+    var(--surface-0);
+  color: var(--ink-2);
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* الهيدر العلوي لعنوان الصفحة */
+.managementContainer > div {
+  width: 100%;
+  max-width: 1080px;
+}
+
+/* --------------------------------------------------------------------------
+   HEADER — different: title sits inside a "badge row" with a status dot
+   -------------------------------------------------------------------------- */
 .managementHeader {
-  margin-bottom: 32px;
+  margin-bottom: 2rem;
+  display: grid;
+  gap: 0.35rem;
 }
 
 .managementHeader h2 {
-  margin: 0 0 8px 0;
-  color: #0f172a;
-  font-size: 1.65rem;
-  font-weight: 700;
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--ink-1);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.managementHeader h2::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-ghost);
 }
 
 .managementHeader p {
   margin: 0;
-  color: #64748b;
-  font-size: 0.95rem;
+  font-size: 0.925rem;
+  color: var(--ink-3);
   line-height: 1.6;
+  max-width: 60ch;
+  padding-inline-start: 1.6rem;
 }
 
-/* تقسيم المحتوى لعمودين متجاوبين */
+/* --------------------------------------------------------------------------
+   GRID — different: tighter ratio (2fr : 1fr), wider gap
+   -------------------------------------------------------------------------- */
 .contentGrid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr; /* نموذج الإدخال أكبر من قسم الإرشادات */
-  gap: 28px;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.75rem;
   align-items: start;
 }
 
-/* كارت حماية وتصميم النماذج */
+/* --------------------------------------------------------------------------
+   CARDS — different: no visible border, elevation does the work
+   -------------------------------------------------------------------------- */
 .formCard,
 .infoCard {
-  background-color: #ffffff;
-  border-radius: 16px;
-  padding: 28px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+  position: relative;
+  padding: 1.75rem;
+  background: var(--surface-1);
+  border: 1px solid transparent;
+  border-radius: var(--r-lg);
+  box-shadow: var(--elev-2);
+  transition:
+    border-color var(--t),
+    box-shadow var(--t),
+    border-radius var(--t-morph),
+    transform var(--t-morph);
+  will-change: border-radius, transform;
+}
+
+.formCard:hover,
+.infoCard:hover {
+  border-color: var(--line-2);
+  box-shadow: var(--elev-3);
+  transform: translateY(-2px);
+}
+
+/* Top accent — different: a short pill, not a full hairline */
+.formCard::before,
+.infoCard::before {
+  content: "";
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-start: 1.75rem;
+  width: 36px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--accent);
+  transition: width var(--t-morph), background var(--t);
+}
+
+.infoCard::before {
+  background: var(--warm-dot);
+}
+
+.formCard:hover::before {
+  width: 64px;
+}
+
+.infoCard:hover::before {
+  width: 64px;
 }
 
 .formCard h3,
 .infoCard h3 {
-  margin: 0 0 20px 0;
-  font-size: 1.15rem;
-  color: #1e293b;
-  font-weight: 600;
-  border-bottom: 2px solid #f1f5f9;
-  padding-bottom: 12px;
+  margin: 1.25rem 0 1.25rem;
+  padding: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink-1);
+  letter-spacing: -0.01em;
+  border: none;
 }
 
-/* تركيبة الحقول والـ Form */
+/* --------------------------------------------------------------------------
+   FORM — different: fields are "floating" chips with soft bg
+   -------------------------------------------------------------------------- */
 .adminForm {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 1rem;
 }
 
 .inputGroup {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0.4rem;
   cursor: pointer;
 }
 
 .inputGroup span {
-  font-size: 0.9rem;
-  color: #475569;
+  font-size: 0.78rem;
   font-weight: 600;
+  color: var(--ink-2);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .inputGroup input,
 .inputGroup select {
   width: 100%;
-  padding: 12px 14px;
-  border-radius: 8px;
-  border: 1px solid #cbd5e1;
-  background-color: #f8fafc;
-  color: #333;
+  padding: 0.8rem 1rem;
+  font: inherit;
   font-size: 0.95rem;
-  transition: all 0.2s ease;
+  color: var(--ink-1);
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
   outline: none;
+  transition:
+    border-color var(--t),
+    background var(--t),
+    box-shadow var(--t),
+    border-radius var(--t-morph),
+    transform var(--t-morph);
+  will-change: border-radius, transform;
 }
 
-/* عند التركيز على المدخلات */
+.inputGroup select {
+  appearance: none;
+  cursor: pointer;
+  padding-inline-end: 2rem;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+}
+
+.inputGroup input::placeholder {
+  color: var(--ink-4);
+  opacity: 0.8;
+}
+
+.inputGroup input:hover,
+.inputGroup select:hover {
+  background: var(--surface-1);
+  border-color: var(--line-2);
+}
+
 .inputGroup input:focus,
 .inputGroup select:focus {
-  border-color: #3b82f6;
-  background-color: #fff;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  background: var(--surface-1);
+  border-color: var(--accent);
+  box-shadow: var(--ring);
 }
 
-/* زر إرسال تفعيل الحساب */
+/* --------------------------------------------------------------------------
+   SUBMIT — different: taller, pill-shaped, wider hover glow
+   -------------------------------------------------------------------------- */
 .submitBtn {
   width: 100%;
-  background-color: #3b82f6;
+  margin-top: 0.5rem;
+  padding: 0.95rem 1rem;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: #ffffff;
-  border: none;
-  padding: 14px;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
+  background: linear-gradient(180deg, var(--accent-hi), var(--accent));
+  border: 1px solid var(--accent-lo);
+  border-radius: var(--r-xl);
   cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 14px rgba(91, 108, 255, 0.25);
   transition:
-    background-color 0.2s ease,
-    transform 0.1s ease;
-  margin-top: 8px;
+    filter var(--t),
+    transform var(--t),
+    box-shadow var(--t),
+    border-radius var(--t-morph);
+  will-change: border-radius, transform;
 }
 
-.submitBtn:hover {
-  background-color: #2563eb;
+.submitBtn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 8px 24px rgba(91, 108, 255, 0.35);
 }
 
-.submitBtn:active {
-  transform: scale(0.99);
+.submitBtn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+  filter: brightness(0.97);
+}
+
+.submitBtn:focus-visible {
+  outline: none;
+  box-shadow: var(--ring), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .submitBtn:disabled {
-  background-color: #94a3b8;
+  color: var(--ink-4);
+  background: var(--surface-2);
+  border-color: var(--line-1);
+  box-shadow: none;
   cursor: not-allowed;
+  filter: none;
 }
 
-/* تخصيص قائمة الإرشادات الأمنية */
+/* --------------------------------------------------------------------------
+   INFO CARD — different: dark-warm panel instead of pale yellow
+   -------------------------------------------------------------------------- */
 .infoCard {
-  background-color: #fffbeb; /* تلوين خفيف بلون دافئ تحذيري */
-  border-color: #fde68a;
+  background: linear-gradient(180deg, #2a1f0a, #1f1706);
+  color: #f5e6c8;
+  border-color: transparent;
+  box-shadow: var(--elev-2);
+}
+
+.infoCard:hover {
+  border-color: rgba(245, 196, 81, 0.35);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.3), 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+.infoCard::before {
+  background: #f5c451;
 }
 
 .infoCard h3 {
-  color: #b45309;
-  border-bottom-color: #fef3c7;
+  color: #f5c451;
+  margin-top: 1.25rem;
 }
 
 .infoList {
   list-style: none;
-  padding: 0;
   margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 1rem;
 }
 
 .infoList li {
-  font-size: 0.9rem;
-  color: #78350f;
-  line-height: 1.6;
   position: relative;
-  padding-right: 18px;
+  padding-inline-start: 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: #e8d9b8;
 }
 
-/* إضافة نقطة مخصصة قبل عناصر القائمة الإرشادية */
 .infoList li::before {
-  content: "•";
-  color: #d97706;
-  font-weight: bold;
-  font-size: 1.2rem;
+  content: "";
   position: absolute;
-  right: 0;
-  top: -2px;
+  inset-inline-start: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f5c451;
+  box-shadow: 0 0 0 3px rgba(245, 196, 81, 0.15);
 }
 
-/* التجاوب مع شاشات الهواتف والتابلت */
+/* --------------------------------------------------------------------------
+   RTL
+   -------------------------------------------------------------------------- */
+:global([dir="rtl"]) .managementContainer {
+  --fade: 270deg;
+}
+
+:global([dir="rtl"]) .managementHeader h2,
+:global([dir="rtl"]) .formCard h3,
+:global([dir="rtl"]) .infoCard h3,
+:global([dir="rtl"]) .inputGroup span {
+  letter-spacing: normal;
+}
+
+:global([dir="rtl"]) .inputGroup span {
+  font-size: 0.82rem;
+}
+
+:global([dir="rtl"]) .inputGroup select {
+  background-position: left 0.85rem center;
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE
+   -------------------------------------------------------------------------- */
 @media (max-width: 968px) {
   .contentGrid {
     grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .managementContainer {
+    padding: 1.25rem 1rem;
+    font-size: 14.5px;
+    align-items: flex-start;
+  }
+
+  .managementHeader {
+    margin-bottom: 1.5rem;
+  }
+
+  .managementHeader h2 {
+    font-size: 1.4rem;
+  }
+
+  .managementHeader p {
+    padding-inline-start: 0;
+  }
+
+  .formCard,
+  .infoCard {
+    padding: 1.25rem;
+    border-radius: var(--r-md);
+  }
+
+  .submitBtn {
+    min-height: 46px;
+  }
+
+  .formCard::before,
+  .infoCard::before {
+    inset-inline-start: 1.25rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   MOTION SAFETY
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .managementContainer * {
+    transition: none !important;
+    animation: none !important;
   }
 }
