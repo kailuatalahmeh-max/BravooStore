@@ -12,7 +12,7 @@ Main features:
 - Shopping cart without login (uses a `guestId` saved in the browser).
 - Direct purchase and cart purchase, with order confirmation on WhatsApp. The cart and checkout show the packages and the shipping fee.
 - "My orders" page: the orders saved on this device, always with fresh data (by confirmation code + phone, no login).
-- Admin dashboard: products (with options, variants, variant photos and pieces per package), orders, admin accounts, analytics (with views, orders, units sold and conversion rate per product), and store settings (store name, currency, WhatsApp number, shipping fee). The saved store name shows in the home page title and the browser tab, and the currency sign next to every price (`formatPrice`).
+- Admin dashboard: products (with options, variants, variant photos and pieces per package), orders, admin accounts, analytics (with views, orders, units sold and conversion rate per product), and store settings (store name, currency, WhatsApp number, shipping fee). The saved store name shows in the home page title and the browser tab, and the currency sign next to every price (`formatPrice`). Each order shows its own currency, and totals of many orders ("My orders", the dashboard revenue) show each currency on its own (`formatTotals`).
 - Product images: upload from the device to **Cloudinary** (📤), or paste a link. Each image shows under its link.
 - Pages protected by role (`admin`, `moderator`, `super_admin`).
 - Two languages: **Arabic** (default, right-to-left) and **English** (left-to-right), with a switch button on every page.
@@ -68,11 +68,11 @@ frontend/
 ├── src/
 │   ├── App.jsx               # All page routes
 │   ├── main.jsx              # Entry point
-│   ├── components/           # Reusable parts (cart, item list, track order, back button, confirm dialog, language switcher, WhatsApp confirm, image upload button, image preview...)
+│   ├── components/           # Reusable parts (cart, portal, item list, track order, back button, confirm dialog, language switcher, WhatsApp confirm, image upload button, image preview...)
 │   ├── context/              # React context (ItemContext.jsx)
 │   ├── hooks/                # Custom hooks (useItemImages.js: the image fields in the add and edit forms; useShippingFee.js: the store's shipping fee; useStoreName.js: the store name; useRecordItemView.js: counts a product page view)
 │   ├── i18n/                 # Translations: index.js (setup), ar.json, en.json
-│   ├── pages/                # One folder per page
+│   ├── pages/                # One folder per page (adminDashboard: the admin products page and menu)
 │   ├── routes/
 │   │   └── ProtectedRoute.jsx  # Blocks pages if the role is not allowed
 │   ├── store/                # Zustand stores

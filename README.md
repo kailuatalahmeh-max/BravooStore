@@ -27,6 +27,7 @@ Each folder has its own README with the full details.
 - **Orders:** buy one product or the whole cart, then confirm on WhatsApp with a code. Customers can track or cancel their orders with the code and their phone number.
 - **Safe stock:** stock never goes below zero, even when several people buy at the same time, and the same cart can't be ordered twice.
 - **Admin dashboard:** products (images uploaded to Cloudinary or added by link), orders, admin accounts with roles (`admin`, `moderator`, `super_admin`), analytics, and store settings (store name, currency, WhatsApp number, shipping fee).
+- **Store name and currency:** the super admin sets the store name (home page title, browser tab, WhatsApp message) and the currency: ₪ shekel by default, or JD, $ or €. Only the sign changes, prices are not converted. Each order keeps the currency it was made in, and totals of many orders show each currency on its own (e.g. `500.00 ₪ + 20.00 $`).
 - **Product stats (private):** views (once per visitor per day), orders, units sold and the conversion rate (orders ÷ views) for each product. Only the super admin sees them.
 - **Security:** rate limits, input validation, security headers, and role checks on every admin route.
 
