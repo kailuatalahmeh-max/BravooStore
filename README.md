@@ -20,7 +20,7 @@ Each folder has its own README with the full details.
 
 ## ✨ Features
 
-- **Store:** product list and product pages (up to 6 images, a description, stock badges), with Arabic (right-to-left) and English.
+- **Store:** product list and product pages (up to 6 images, a description, stock badges), with Arabic (right-to-left) and English. While products load, the home page shows skeleton cards; if loading fails, a Retry button.
 - **Options and variants:** a product can have up to 3 options (e.g. color × size). Each variant has its own price, stock and photos; customers pick it on the product page, and the home page shows "From ₪…" when the prices differ.
 - **Shipping:** a fee per package, set by the super admin. Each product says how many pieces fit in one package; the cart and checkout show the packages, the shipping and the total.
 - **Cart without login:** the cart is linked to a guest ID saved in the browser.

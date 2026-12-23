@@ -9,6 +9,7 @@
 أهم المميزات:
 
 - صفحة عرض المنتجات وصفحة تفاصيل المنتج. المنتجات ذات الأنواع تعرض أزرار اختيار (مثل اللون والمقاس)، و"يبدأ من ₪…" في الصفحة الرئيسية.
+- تحميل الصفحة الرئيسية: بطاقات رمادية (skeleton) في أول تحميل، وسطر "التحميل يأخذ وقتاً أطول من المعتاد" بعد 5 ثوانٍ، ورسالة خطأ مع زر **إعادة المحاولة** إذا تعذّر تحميل المنتجات (وليس "لا توجد نتائج" أبداً).
 - سلة مشتريات بدون تسجيل دخول (باستخدام `guestId` محفوظ في المتصفح).
 - شراء مباشر وشراء من السلة، مع تأكيد الطلب عبر واتساب. السلة وصفحة إتمام الطلب تعرضان عدد الطرود ورسوم الشحن.
 - صفحة "طلباتي": الطلبات المحفوظة على هذا الجهاز، دائماً ببيانات جديدة (برمز التأكيد + رقم الهاتف، بدون تسجيل دخول).
@@ -68,7 +69,7 @@ frontend/
 ├── src/
 │   ├── App.jsx               # تعريف جميع الصفحات
 │   ├── main.jsx              # نقطة التشغيل
-│   ├── components/           # مكوّنات قابلة لإعادة الاستخدام (السلة، portal، قائمة المنتجات، تتبّع الطلب، زر الرجوع، نافذة التأكيد، زر اللغة، تأكيد واتساب، زر رفع الصورة، عرض الصورة...)
+│   ├── components/           # مكوّنات قابلة لإعادة الاستخدام (السلة، portal، قائمة المنتجات، تتبّع الطلب، زر الرجوع، نافذة التأكيد، زر اللغة، تأكيد واتساب، زر رفع الصورة، عرض الصورة، بطاقات التحميل...)
 │   ├── context/              # React context (ItemContext.jsx)
 │   ├── hooks/                # Hooks خاصة (useItemImages.js: حقول الصور في فورم الإضافة والتعديل؛ useShippingFee.js: رسوم الشحن للمتجر؛ useStoreName.js: اسم المتجر؛ useRecordItemView.js: يحسب مشاهدة صفحة المنتج)
 │   ├── i18n/                 # الترجمة: index.js (الإعداد)، ar.json، en.json
@@ -76,7 +77,7 @@ frontend/
 │   ├── routes/
 │   │   └── ProtectedRoute.jsx  # يمنع فتح الصفحة إذا الصلاحية غير مسموحة
 │   ├── store/                # Zustand stores
-│   ├── utils/                # دوال مساعدة (axiosAdmin، الثوابت، formatPrice، savedOrders، روابط، uploadImage، variants، variantForm، shipping، productStats، storeName)
+│   ├── utils/                # دوال مساعدة (axiosAdmin، الثوابت، formatPrice، savedOrders، روابط، uploadImage، variants، variantForm، shipping، productStats، storeName، contactHours، itemsView)
 │   └── validation/           # itemValidation.js: فحص فورم المنتج (الاسم، السعر، الكمية، الصور، عدد القطع في الطرد)
 └── vercel.json               # توجيه جميع المسارات إلى index.html (من أجل React Router)
 ```
@@ -85,12 +86,12 @@ frontend/
 
 | الملف              | المحتوى                                                   |
 | ------------------ | --------------------------------------------------------- |
-| `context/ItemContext.jsx` | React context: جلب قائمة المنتجات                  |
+| `context/ItemContext.jsx` | React context: جلب قائمة المنتجات، مع `itemsLoading` و`itemsError` و`loadItems()` (يستخدمها زر إعادة المحاولة) |
 | **`store/`** (Zustand) |                                                       |
 | `useCartStore.js`  | السلة: إنشاء `guestId`، إضافة، حذف، تعديل الكمية          |
 | `useOrderStore.js` | عمليات الشراء، تتبّع طلب واحد (`trackOrder`)، الطلبات المحفوظة (`fetchSavedOrders`، الحذف، حذف الكل)، الإلغاء (`cancelOrder`) |
 | `useAuthStore.js`  | حالة تسجيل دخول الأدمن (التوكن، الصلاحية، معرّف الأدمن)    |
-| `useAdminStore.js` | عمليات الأدمن: المنتجات، الطلبات (والتأكيد اليدوي)، الأدمنز، الإحصائيات (`getAnalyticsData`، `getProductStats`)، إعدادات المتجر (`getStoreSettings`، `saveStoreName`، `saveCurrency`، `saveStoreWhatsApp`، `saveShippingFee`) |
+| `useAdminStore.js` | عمليات الأدمن: المنتجات، الطلبات (والتأكيد اليدوي)، الأدمنز، الإحصائيات (`getAnalyticsData`، `getProductStats`)، إعدادات المتجر (`getStoreSettings`، `saveStoreName`، `saveCurrency`، `saveStoreWhatsApp`، `saveContactHours`، `saveShippingFee`) |
 | `usePublicSettingsStore.js` | إعدادات المتجر العامة (`GET /api/store-settings/public`)، تُحمّل مرة واحدة في الزيارة: اسم المتجر والعملة ورسوم الشحن ورقم واتساب وساعات التواصل |
 | `useConfirmStore.js` | `confirmDialog()`: نافذة التأكيد الخاصة بالموقع (بدل `window.confirm`) |
 | `useUploadStore.js` | `getSignature()`: يجلب توقيع رفع Cloudinary من الـ backend (بتوكن الأدمن) |
@@ -139,7 +140,7 @@ npm run dev
 | `npm run build`   | بناء نسخة الإنتاج (`dist/`)           |
 | `npm run preview` | معاينة نسخة الإنتاج                   |
 | `npm run lint`    | فحص الكود باستخدام ESLint             |
-| `npm test`        | تشغيل الاختبارات (التحقق، الأنواع، الشحن) |
+| `npm test`        | تشغيل الاختبارات (التحقق، الأنواع، الشحن، ساعات التواصل، حالات تحميل الصفحة الرئيسية) |
 
 > يجب تشغيل الـ Backend أيضاً. راجع [ملف الـ Backend](../backend/README.ar.md).
 >

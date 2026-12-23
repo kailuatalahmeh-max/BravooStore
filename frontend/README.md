@@ -9,6 +9,7 @@ The frontend for the online store, built with **React** and **Vite**. It talks t
 Main features:
 
 - Product list and product details pages. Products with variants show a picker (e.g. color, size) and "From ₪…" on the home page.
+- Home page loading: grey skeleton cards on the first load, a "taking longer than usual" line after 5 seconds, and an error box with a **Retry** button if the products can't load (never "no results").
 - Shopping cart without login (uses a `guestId` saved in the browser).
 - Direct purchase and cart purchase, with order confirmation on WhatsApp. The cart and checkout show the packages and the shipping fee.
 - "My orders" page: the orders saved on this device, always with fresh data (by confirmation code + phone, no login).
@@ -68,7 +69,7 @@ frontend/
 ├── src/
 │   ├── App.jsx               # All page routes
 │   ├── main.jsx              # Entry point
-│   ├── components/           # Reusable parts (cart, portal, item list, track order, back button, confirm dialog, language switcher, WhatsApp confirm, image upload button, image preview...)
+│   ├── components/           # Reusable parts (cart, portal, item list, track order, back button, confirm dialog, language switcher, WhatsApp confirm, image upload button, image preview, item skeletons...)
 │   ├── context/              # React context (ItemContext.jsx)
 │   ├── hooks/                # Custom hooks (useItemImages.js: the image fields in the add and edit forms; useShippingFee.js: the store's shipping fee; useStoreName.js: the store name; useRecordItemView.js: counts a product page view)
 │   ├── i18n/                 # Translations: index.js (setup), ar.json, en.json
@@ -76,7 +77,7 @@ frontend/
 │   ├── routes/
 │   │   └── ProtectedRoute.jsx  # Blocks pages if the role is not allowed
 │   ├── store/                # Zustand stores
-│   ├── utils/                # Helpers (axiosAdmin, constants, formatPrice, savedOrders, URL helpers, uploadImage, variants, variantForm, shipping, productStats, storeName)
+│   ├── utils/                # Helpers (axiosAdmin, constants, formatPrice, savedOrders, URL helpers, uploadImage, variants, variantForm, shipping, productStats, storeName, contactHours, itemsView)
 │   └── validation/           # itemValidation.js: product form checks (name, price, quantity, images, pieces per package)
 └── vercel.json               # Sends all paths to index.html (for React Router)
 ```
@@ -85,12 +86,12 @@ frontend/
 
 | File               | Content                                                      |
 | ------------------ | ------------------------------------------------------------ |
-| `context/ItemContext.jsx` | React context: gets the product list                  |
+| `context/ItemContext.jsx` | React context: gets the product list, with `itemsLoading`, `itemsError` and `loadItems()` (used by the Retry button) |
 | **`store/`** (Zustand) |                                                          |
 | `useCartStore.js`  | Cart: create `guestId`, add, remove, change quantity         |
 | `useOrderStore.js` | Purchases, tracking one order (`trackOrder`), the saved orders (`fetchSavedOrders`, remove, clear all), cancel (`cancelOrder`) |
 | `useAuthStore.js`  | Admin login state (token, role, admin ID)                    |
-| `useAdminStore.js` | Admin actions: products, orders (and manual confirm), admins, analytics (`getAnalyticsData`, `getProductStats`), store settings (`getStoreSettings`, `saveStoreName`, `saveCurrency`, `saveStoreWhatsApp`, `saveShippingFee`) |
+| `useAdminStore.js` | Admin actions: products, orders (and manual confirm), admins, analytics (`getAnalyticsData`, `getProductStats`), store settings (`getStoreSettings`, `saveStoreName`, `saveCurrency`, `saveStoreWhatsApp`, `saveContactHours`, `saveShippingFee`) |
 | `usePublicSettingsStore.js` | The public store settings (`GET /api/store-settings/public`), loaded once per visit: the store name, the currency, the shipping fee, the WhatsApp number and the contact hours |
 | `useConfirmStore.js` | `confirmDialog()`: the site's confirm popup (instead of `window.confirm`) |
 | `useUploadStore.js` | `getSignature()`: gets a Cloudinary upload signature from the backend (admin token) |
@@ -139,7 +140,7 @@ The app runs at `http://localhost:5173` (Vite default).
 | `npm run build`   | Build for production (`dist/`)       |
 | `npm run preview` | Preview the production build         |
 | `npm run lint`    | Check the code with ESLint           |
-| `npm test`        | Run the tests (validation, variants, shipping) |
+| `npm test`        | Run the tests (validation, variants, shipping, contact hours, home loading states) |
 
 > The backend must be running too. See the [backend README](../backend/README.md).
 >
