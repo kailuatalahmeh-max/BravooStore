@@ -69,13 +69,14 @@ describe("Store settings (WhatsApp number)", () => {
     expect(saved.whatsappNumber).toBe("+970599111222");
   });
 
-  it("GET /public gives everyone only the store name, the currency, the WhatsApp number and the shipping fee", async () => {
+  it("GET /public gives everyone only the store name, the currency, the WhatsApp number, the contact hours and the shipping fee", async () => {
     const empty = await request(app).get(`${URL}/public`);
     expect(empty.status).toBe(200);
     expect(empty.body.data).toEqual({
       storeName: "Bravoo Home",
       currency: "ILS",
       whatsappNumber: null,
+      contactHours: null,
       shippingFeePerPackage: 0,
     });
 
@@ -93,6 +94,7 @@ describe("Store settings (WhatsApp number)", () => {
       storeName: "Bravoo Home",
       currency: "ILS",
       whatsappNumber: "+970599111222",
+      contactHours: null,
       shippingFeePerPackage: 0,
     });
   });
@@ -200,6 +202,91 @@ describe("Store settings: the store name", () => {
     expect(decodeURIComponent(res.body.data.whatsappUrl)).toContain(
       "تأكيد طلب من بيت برافو",
     );
+  });
+});
+
+describe("Store settings: contact hours", () => {
+  const put = (token, body) =>
+    request(app).put(URL).set("Authorization", `Bearer ${token}`).send(body);
+
+  it("are null until they are saved", async () => {
+    const { token } = await createTestAdmin("super_admin");
+
+    const get = await request(app)
+      .get(URL)
+      .set("Authorization", `Bearer ${token}`);
+    expect(get.body.data.contactHours).toBeNull();
+
+    const pub = await request(app).get(`${URL}/public`);
+    expect(pub.body.data.contactHours).toBeNull();
+  });
+
+  it("super_admin saves both times; the other settings are kept; everyone sees them", async () => {
+    const { token } = await createTestAdmin("super_admin");
+    await StoreSettings.create({ key: "main", whatsappNumber: "+970599111222", currency: "JOD" });
+
+    const res = await put(token, { contactHours: { from: "09:00", to: "18:30" } });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({
+      contactHours: { from: "09:00", to: "18:30" },
+      whatsappNumber: "+970599111222",
+      currency: "JOD",
+    });
+
+    const pub = await request(app).get(`${URL}/public`);
+    expect(pub.body.data.contactHours).toEqual({ from: "09:00", to: "18:30" });
+  });
+
+  it("null removes them", async () => {
+    const { token } = await createTestAdmin("super_admin");
+    await StoreSettings.create({ key: "main", contactHours: { from: "08:00", to: "16:00" } });
+
+    const res = await put(token, { contactHours: null });
+    expect(res.status).toBe(200);
+    expect(res.body.data.contactHours).toBeNull();
+    expect((await StoreSettings.findOne({ key: "main" }).lean()).contactHours).toBeNull();
+  });
+
+  it("refuses one time alone, bad times, and from not before to; nothing changes", async () => {
+    const { token } = await createTestAdmin("super_admin");
+    await StoreSettings.create({ key: "main", contactHours: { from: "08:00", to: "16:00" } });
+
+    const bad = [
+      { from: "09:00" }, // only one time
+      { to: "18:00" },
+      { from: "09:00", to: "" },
+      { from: "", to: "" },
+      {},
+      { from: "9:00", to: "18:00" }, // not HH:MM
+      { from: "09:00", to: "24:00" },
+      { from: "09:60", to: "18:00" },
+      { from: "09:00 ", to: "18:00" },
+      { from: 9, to: 18 },
+      { from: "18:00", to: "09:00" }, // from after to
+      { from: "10:00", to: "10:00" },
+      { from: { $ne: "" }, to: "18:00" },
+      "09:00-18:00",
+      ["09:00", "18:00"],
+      0,
+    ];
+    for (const contactHours of bad) {
+      const res = await put(token, { contactHours, storeName: "Changed Name" });
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe("INVALID_CONTACT_HOURS");
+    }
+
+    const saved = await StoreSettings.findOne({ key: "main" }).lean();
+    expect(saved.contactHours).toEqual({ from: "08:00", to: "16:00" });
+    expect(saved.storeName).toBeUndefined();
+  });
+
+  it("admin and moderator can't change them", async () => {
+    for (const role of ["admin", "moderator"]) {
+      const { token } = await createTestAdmin(role);
+      const res = await put(token, { contactHours: { from: "09:00", to: "18:00" } });
+      expect(res.status).toBe(403);
+    }
+    expect(await StoreSettings.countDocuments()).toBe(0);
   });
 });
 

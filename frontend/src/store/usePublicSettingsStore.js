@@ -8,14 +8,17 @@ const apiUrl = import.meta.env.VITE_API_URL;
 /*
   The public store settings (GET /api/store-settings/public), loaded once
   for the whole visit: the store name (home page title, browser tab),
-  the currency (the sign next to prices) and the shipping fee per
-  package (cart and checkout total).
+  the currency (the sign next to prices), the shipping fee per
+  package (cart and checkout total), and the WhatsApp number and
+  contact hours ("Contact support" in "My orders").
   If the request fails, the next page that needs them tries again.
 */
 export const usePublicSettingsStore = create((set, get) => ({
   storeName: null, // null = not loaded or not saved → STORE_NAME.DEFAULT
   shippingFeePerPackage: null, // null = not loaded (the total waits for it)
   currency: DEFAULT_CURRENCY,
+  whatsappNumber: null, // null = not loaded or not saved
+  contactHours: null, // { from, to } or null (not set)
   status: "idle", // idle | loading | loaded
 
   load: () => {
@@ -31,6 +34,8 @@ export const usePublicSettingsStore = create((set, get) => ({
         set({
           storeName: data.storeName || null,
           currency,
+          whatsappNumber: data.whatsappNumber || null,
+          contactHours: data.contactHours || null,
           shippingFeePerPackage: Number.isFinite(fee) ? fee : 0,
           status: "loaded",
         });
@@ -40,6 +45,9 @@ export const usePublicSettingsStore = create((set, get) => ({
 
   // After the super_admin saves a new name: show it right away
   setStoreName: (storeName) => set({ storeName }),
+
+  // After the super_admin saves new contact hours (or removes them)
+  setContactHours: (contactHours) => set({ contactHours }),
 
   // After the super_admin saves a new currency: prices change right away
   setStoreCurrency: (currency) => {

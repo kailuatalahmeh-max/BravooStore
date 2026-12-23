@@ -7,13 +7,15 @@ import Loading from "../../components/loading/Loading";
 import StoreNameCard from "./StoreNameCard";
 import CurrencyCard from "./CurrencyCard";
 import WhatsAppCard from "./WhatsAppCard";
+import ContactHoursCard from "./ContactHoursCard";
 import ShippingFeeCard from "./ShippingFeeCard";
 
 /*
-  إعدادات المتجر (super_admin فقط)، في مجموعتين:
+  إعدادات المتجر (super_admin فقط)، في ثلاث مجموعات:
   - المتجر: اسم المتجر، والعملة
-  - الطلبات والشحن: رقم واتساب المتجر (بدونه الشراء متوقف)، ورسوم الشحن لكل طرد
-  كل مجموعة بطاقتان جنباً إلى جنب (وعمود واحد على الشاشات الصغيرة).
+  - التواصل مع الزبائن: رقم واتساب المتجر (بدونه الشراء متوقف)، وساعات التواصل
+  - الشحن: رسوم الشحن لكل طرد
+  البطاقات جنباً إلى جنب (وعمود واحد على الشاشات الصغيرة).
   الباك إند: GET / PUT /api/store-settings
 */
 export default function StoreSettings() {
@@ -59,12 +61,21 @@ export default function StoreSettings() {
         </div>
       </section>
 
-      <section className={styles.group} aria-labelledby="settingsOrders">
-        <h2 id="settingsOrders" className={styles.groupTitle}>
-          🛒 {t("storeSettings.groupOrders")}
+      <section className={styles.group} aria-labelledby="settingsContact">
+        <h2 id="settingsContact" className={styles.groupTitle}>
+          💬 {t("storeSettings.groupContact")}
         </h2>
         <div className={styles.cardsGrid}>
           <WhatsAppCard storeSettings={storeSettings} />
+          <ContactHoursCard storeSettings={storeSettings} />
+        </div>
+      </section>
+
+      <section className={styles.group} aria-labelledby="settingsShipping">
+        <h2 id="settingsShipping" className={styles.groupTitle}>
+          📦 {t("storeSettings.groupShipping")}
+        </h2>
+        <div className={styles.cardsGrid}>
           <ShippingFeeCard storeSettings={storeSettings} />
         </div>
       </section>

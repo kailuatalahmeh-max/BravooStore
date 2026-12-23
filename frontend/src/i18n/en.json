@@ -204,6 +204,7 @@
     "fetchFailed": "Failed to load orders",
     "supportTitle": "Need help? Contact support",
     "supportWhatsApp": "Message us on WhatsApp",
+    "supportHours": "Contact hours:",
     "confirm": {
       "pending": "⏳ Waiting for WhatsApp confirmation · code {{code}}",
       "confirmed": "✅ Confirmed on WhatsApp",
@@ -362,7 +363,8 @@
   "storeSettings": {
     "title": "Store settings",
     "groupStore": "Store",
-    "groupOrders": "Orders and shipping",
+    "groupContact": "Customer contact",
+    "groupShipping": "Shipping",
     "subtitle": "Only the super admin can see and change these settings",
     "whatsappTitle": "Store WhatsApp number",
     "whatsappText": "Customers send their order confirmation code to this number. Without a number, nobody can buy.",
@@ -406,7 +408,27 @@
     "saveCurrency": "Save currency",
     "currencySaved": "The store currency was saved",
     "confirmCurrencyTitle": "Change the store currency?",
-    "confirmCurrencyMessage": "All prices will show in {{currency}}. The numbers don't change: change the product prices and the shipping fee yourself."
+    "confirmCurrencyMessage": "All prices will show in {{currency}}. The numbers don't change: change the product prices and the shipping fee yourself.",
+    "hoursTitle": "Contact hours",
+    "hoursText": "When the store answers customers. Shown under \"Contact support\" on the \"My orders\" page. Choose two times: from / to.",
+    "currentHours": "Current hours",
+    "noHours": "Not set",
+    "hoursFrom": "From",
+    "hoursTo": "To",
+    "hoursHint": {
+      "missing": "Choose both times: from / to",
+      "badTime": "Invalid time",
+      "order": "The start time must be before the end time"
+    },
+    "sameHours": "These are already the current hours",
+    "saveHours": "Save hours",
+    "removeHours": "Remove hours",
+    "hoursSaved": "The contact hours were saved",
+    "hoursRemoved": "The contact hours were removed",
+    "confirmHoursTitle": "Save the contact hours?",
+    "confirmHoursMessage": "Customers will see that the store answers from {{from}} to {{to}}.",
+    "confirmRemoveHoursTitle": "Remove the contact hours?",
+    "confirmRemoveHoursMessage": "Customers will no longer see the contact hours."
   },
   "analytics": {
     "title": "General Analytics",

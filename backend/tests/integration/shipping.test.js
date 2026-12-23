@@ -183,6 +183,7 @@ describe("Shipping: the store's fee per package", () => {
       storeName: "Bravoo Home",
       currency: "ILS",
       whatsappNumber: STORE_WHATSAPP,
+      contactHours: null,
       shippingFeePerPackage: 12.5,
     });
   });

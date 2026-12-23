@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import styles from "./MyOrders.module.css";
@@ -9,10 +8,10 @@ import { getDateLocale } from "../../i18n";
 import { formatPrice, formatTotals, orderCurrency } from "../../utils/formatPrice";
 import OrderShipping from "../../components/orderShipping/OrderShipping";
 import { getSavedOrders } from "../../utils/savedOrders";
+import { usePublicSettingsStore } from "../../store/usePublicSettingsStore";
+import { formatContactHours } from "../../utils/contactHours";
 
 const STATUSES = ["Pending", "Accepted", "Delivered", "Cancelled"];
-
-const apiUrl = import.meta.env.VITE_API_URL;
 
 // "+970599111222" ← "+970 599 111 222" (أسهل للقراءة)
 function formatPhone(phone) {
@@ -46,19 +45,18 @@ export default function MyOrders() {
   const navigate = useNavigate();
 
   const [statusFilter, setStatusFilter] = useState("");
-  // رقم واتساب المتجر من إعدادات المتجر (GET /api/store-settings/public)
-  const [supportPhone, setSupportPhone] = useState(null);
+  // رقم واتساب المتجر وساعات التواصل من إعدادات المتجر العامة
+  // (GET /api/store-settings/public، مرة واحدة في الزيارة).
+  // بدون رقم: قسم الدعم لا يظهر (ليس خطأً مهماً للزبون)
+  const supportPhone = usePublicSettingsStore((state) => state.whatsappNumber);
+  const contactHours = formatContactHours(
+    usePublicSettingsStore((state) => state.contactHours),
+  );
+  const loadSettings = usePublicSettingsStore((state) => state.load);
 
   useEffect(() => {
-    const controller = new AbortController();
-    axios
-      .get(`${apiUrl}/api/store-settings/public`, { signal: controller.signal })
-      .then((res) => setSupportPhone(res.data?.data?.whatsappNumber || null))
-      .catch(() => {
-        // بدون رقم: قسم الدعم لا يظهر (ليس خطأً مهماً للزبون)
-      });
-    return () => controller.abort();
-  }, []);
+    loadSettings();
+  }, [loadSettings]);
 
   const myOrderData = useOrderStore((state) => state.myOrderData);
   const myOrdersLoading = useOrderStore((state) => state.myOrdersLoading);
@@ -318,6 +316,12 @@ export default function MyOrders() {
                 📞 {formatPhone(supportPhone)}
               </a>
             </div>
+            {contactHours && (
+              <p className={styles.contactHours}>
+                🕘 {t("myOrders.supportHours")}{" "}
+                <bdi dir="ltr">{contactHours}</bdi>
+              </p>
+            )}
           </div>
         </footer>
       )}

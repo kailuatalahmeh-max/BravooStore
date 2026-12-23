@@ -29,7 +29,7 @@ export const useAdminStore = create((set, get) => ({
   productStats: null,
   productStatsLoading: false,
   // إعدادات المتجر (super_admin فقط):
-  // { storeName, currency, whatsappNumber, shippingFeePerPackage, updatedAt, updatedBy }
+  // { storeName, currency, whatsappNumber, contactHours, shippingFeePerPackage, updatedAt, updatedBy }
   storeSettings: null,
   storeSettingsLoading: false,
 
@@ -124,6 +124,46 @@ export const useAdminStore = create((set, get) => ({
           usePublicSettingsStore.getState().setStoreCurrency(data?.currency || currency);
           set({ storeSettings: data });
           toast.success(i18n.t("storeSettings.currencySaved"));
+          saved = true;
+        } catch (err) {
+          toast.error(err.response?.data?.message || i18n.t("common.errorGeneric"));
+        }
+      },
+    });
+    return saved;
+  },
+
+  // PUT /api/store-settings { contactHours } after the confirm dialog.
+  // hours: { from, to }, or null to remove them. Returns true when saved
+  saveContactHours: async (contactHours) => {
+    let saved = false;
+    await confirmDialog({
+      title: contactHours
+        ? i18n.t("storeSettings.confirmHoursTitle")
+        : i18n.t("storeSettings.confirmRemoveHoursTitle"),
+      message: contactHours
+        ? i18n.t("storeSettings.confirmHoursMessage", {
+            from: contactHours.from,
+            to: contactHours.to,
+          })
+        : i18n.t("storeSettings.confirmRemoveHoursMessage"),
+      confirmText: contactHours
+        ? i18n.t("storeSettings.saveHours")
+        : i18n.t("storeSettings.removeHours"),
+      variant: contactHours ? "primary" : "danger",
+      onConfirm: async () => {
+        try {
+          const response = await axiosAdmin.put(`${apiUrl}/api/store-settings`, {
+            contactHours,
+          });
+          const data = response.data?.data || null;
+          set({ storeSettings: data });
+          usePublicSettingsStore.getState().setContactHours(data?.contactHours || null);
+          toast.success(
+            contactHours
+              ? i18n.t("storeSettings.hoursSaved")
+              : i18n.t("storeSettings.hoursRemoved"),
+          );
           saved = true;
         } catch (err) {
           toast.error(err.response?.data?.message || i18n.t("common.errorGeneric"));

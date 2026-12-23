@@ -5,6 +5,7 @@ const {
   STORE_NAME,
   CURRENCIES,
   DEFAULT_CURRENCY,
+  TIME_REGEX,
 } = require("../utils/constants");
 const { roundMoney } = require("../utils/shipping");
 
@@ -12,7 +13,7 @@ const { roundMoney } = require("../utils/shipping");
 exports.getStoreSettings = async (req, res, next) => {
   try {
     const settings = await StoreSettings.findOne({ key: "main" })
-      .select("storeName currency whatsappNumber shippingFeePerPackage updatedAt updatedBy")
+      .select("storeName currency whatsappNumber contactHours shippingFeePerPackage updatedAt updatedBy")
       .populate("updatedBy", "fullName")
       .lean();
 
@@ -22,6 +23,7 @@ exports.getStoreSettings = async (req, res, next) => {
         storeName: settings?.storeName || STORE_NAME.DEFAULT,
         currency: settings?.currency || DEFAULT_CURRENCY,
         whatsappNumber: settings?.whatsappNumber || null,
+        contactHours: hoursOf(settings),
         shippingFeePerPackage: settings?.shippingFeePerPackage ?? 0,
         updatedAt: settings?.updatedAt || null,
         updatedBy: settings?.updatedBy?.fullName || null,
@@ -34,7 +36,7 @@ exports.getStoreSettings = async (req, res, next) => {
 
 // GET /api/store-settings/public (everyone): the store's name (home page
 // title and browser tab), the currency (the sign next to prices),
-// the store's WhatsApp number,
+// the store's WhatsApp number and contact hours ("Contact support"),
 // for the "Contact support" part of the site, and the shipping fee per
 // package, for the cart total. None of them is secret: customers see the number
 // in the WhatsApp link after buying, and the fee in their order.
@@ -42,7 +44,7 @@ exports.getStoreSettings = async (req, res, next) => {
 exports.getPublicStoreSettings = async (req, res, next) => {
   try {
     const settings = await StoreSettings.findOne({ key: "main" })
-      .select("storeName currency whatsappNumber shippingFeePerPackage")
+      .select("storeName currency whatsappNumber contactHours shippingFeePerPackage")
       .lean();
 
     res.status(200).json({
@@ -51,6 +53,7 @@ exports.getPublicStoreSettings = async (req, res, next) => {
         storeName: settings?.storeName || STORE_NAME.DEFAULT,
         currency: settings?.currency || DEFAULT_CURRENCY,
         whatsappNumber: settings?.whatsappNumber || null,
+        contactHours: hoursOf(settings),
         shippingFeePerPackage: settings?.shippingFeePerPackage ?? 0,
       },
     });
@@ -65,6 +68,25 @@ const toNumber = (v) =>
     ? Number(v)
     : NaN;
 
+// The saved contact hours as { from, to }, or null when not set
+function hoursOf(settings) {
+  const hours = settings?.contactHours;
+  return hours?.from && hours?.to ? { from: hours.from, to: hours.to } : null;
+}
+
+// Contact hours from the body: null removes them; otherwise both times
+// "HH:MM" (24 hours), and "from" before "to". Returns
+// { ok: true, value } (value is { from, to } or null) or { ok: false }.
+function readContactHours(value) {
+  if (value === null) return { ok: true, value: null };
+  if (typeof value !== "object" || Array.isArray(value)) return { ok: false };
+  const { from, to } = value;
+  if (typeof from !== "string" || typeof to !== "string") return { ok: false };
+  if (!TIME_REGEX.test(from) || !TIME_REGEX.test(to)) return { ok: false };
+  if (from >= to) return { ok: false }; // "HH:MM" strings sort like times
+  return { ok: true, value: { from, to } };
+}
+
 // "  Bravoo   Home " → "Bravoo Home"; a bad name → null.
 // Only text, 2 to 50 characters, no line breaks, tabs or other control characters.
 function cleanStoreName(value) {
@@ -78,7 +100,7 @@ function cleanStoreName(value) {
 }
 
 // PUT /api/store-settings (super_admin): save the store's settings
-// Body: { "storeName": "Bravoo Home", "currency": "ILS", "whatsappNumber": "+970599123456", "shippingFeePerPackage": 20 }
+// Body: { "storeName": "Bravoo Home", "currency": "ILS", "contactHours": { "from": "09:00", "to": "18:00" }, "whatsappNumber": "+970599123456", "shippingFeePerPackage": 20 }
 // Each field is optional; a field not sent keeps its old value.
 // The number can be changed, but not removed: with no number, all purchases stop.
 exports.updateStoreSettings = async (req, res, next) => {
@@ -88,11 +110,12 @@ exports.updateStoreSettings = async (req, res, next) => {
     const hasFee = body.shippingFeePerPackage !== undefined;
     const hasName = body.storeName !== undefined;
     const hasCurrency = body.currency !== undefined;
+    const hasHours = body.contactHours !== undefined;
 
     const $set = { updatedBy: req.admin._id };
 
     // Nothing to save, or a bad number → the same answer as before
-    if (hasPhone || (!hasFee && !hasName && !hasCurrency)) {
+    if (hasPhone || (!hasFee && !hasName && !hasCurrency && !hasHours)) {
       const whatsappNumber = normalizePhone(body.whatsappNumber);
       if (!whatsappNumber) {
         return res.status(400).json({
@@ -140,6 +163,18 @@ exports.updateStoreSettings = async (req, res, next) => {
       $set.currency = found.value;
     }
 
+    if (hasHours) {
+      const hours = readContactHours(body.contactHours);
+      if (!hours.ok) {
+        return res.status(400).json({
+          success: false,
+          code: "INVALID_CONTACT_HOURS",
+          message: "ساعات التواصل تحتاج وقتين (من / إلى) بصيغة HH:MM، ووقت البداية قبل وقت النهاية",
+        });
+      }
+      $set.contactHours = hours.value;
+    }
+
     const settings = await StoreSettings.findOneAndUpdate(
       { key: "main" },
       { $set },
@@ -153,6 +188,7 @@ exports.updateStoreSettings = async (req, res, next) => {
         storeName: settings.storeName || STORE_NAME.DEFAULT,
         currency: settings.currency || DEFAULT_CURRENCY,
         whatsappNumber: settings.whatsappNumber || null,
+        contactHours: hoursOf(settings),
         shippingFeePerPackage: settings.shippingFeePerPackage ?? 0,
         updatedAt: settings.updatedAt,
         updatedBy: req.admin.fullName,

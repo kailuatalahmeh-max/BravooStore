@@ -242,8 +242,8 @@ Authorization: Bearer <token>
 | الطريقة | المسار                | الصلاحية      | الوصف                                            |
 | ------- | --------------------- | ------------- | ------------------------------------------------ |
 | `GET`   | `/api/store-settings` | `super_admin` | اسم المتجر والعملة ورقم واتساب ورسوم الشحن، ومتى ومن غيّرها |
-| `GET`   | `/api/store-settings/public` | عام    | **فقط** `{ "storeName", "currency", "whatsappNumber", "shippingFeePerPackage" }` (الاسم `"Bravoo Home"` والعملة `"ILS"` إذا غير محفوظين، والرقم `null`، والرسوم `0`). يستخدمه عنوان الصفحة الرئيسية، وتبويب المتصفح، ورمز الأسعار، وقسم "تواصل مع الدعم" في "طلباتي"، ومجموع السلة |
-| `PUT`   | `/api/store-settings` | `super_admin` | حفظ اسم المتجر و/أو العملة و/أو رقم واتساب و/أو رسوم الشحن (Body: `{ "storeName", "currency", "whatsappNumber", "shippingFeePerPackage" }`، كل واحد اختياري) |
+| `GET`   | `/api/store-settings/public` | عام    | **فقط** `{ "storeName", "currency", "whatsappNumber", "contactHours", "shippingFeePerPackage" }` (الاسم `"Bravoo Home"` والعملة `"ILS"` إذا غير محفوظين، والرقم والساعات `null`، والرسوم `0`). يستخدمه عنوان الصفحة الرئيسية، وتبويب المتصفح، ورمز الأسعار، وقسم "تواصل مع الدعم" في "طلباتي"، ومجموع السلة |
+| `PUT`   | `/api/store-settings` | `super_admin` | حفظ اسم المتجر و/أو العملة و/أو رقم واتساب و/أو ساعات التواصل و/أو رسوم الشحن (Body: `{ "storeName", "currency", "whatsappNumber", "contactHours", "shippingFeePerPackage" }`، كل واحد اختياري) |
 
 رد `GET` (`whatsappNumber` يكون `null` إذا لا يوجد رقم محفوظ):
 
@@ -254,6 +254,7 @@ Authorization: Bearer <token>
     "storeName": "Bravoo Home",
     "currency": "ILS",
     "whatsappNumber": "+970599123456",
+    "contactHours": { "from": "09:00", "to": "18:00" },
     "shippingFeePerPackage": 20,
     "updatedAt": "2026-11-26T12:00:00.000Z",
     "updatedBy": "Super Admin"
@@ -263,6 +264,7 @@ Authorization: Bearer <token>
 
 - `PUT` ينظّف الرقم بـ `normalizePhone` (`"+970 0599-123-456"` ← `"+970599123456"`). الرقم الخاطئ ← `400` `INVALID_PHONE`، والرقم القديم يبقى.
 - `shippingFeePerPackage`: رقم من `0` إلى **1,000,000** (يُحفظ بخانتين عشريتين). الرسوم الخاطئة ← `400` `INVALID_SHIPPING_FEE`، ولا يُحفظ شيء. الحقل غير المُرسل يبقى كما هو؛ والـ Body الفارغ ← `400` `INVALID_PHONE`.
+- `contactHours`: `null` افتراضياً (غير محددة). لتحديدها أرسل **الوقتين معاً**: `{ "from": "09:00", "to": "18:00" }` (24 ساعة، `HH:MM`)، ووقت `from` قبل `to`. وقت واحد فقط، أو وقت خاطئ، أو `from` ليس قبل `to`، أو أي شيء آخر ← `400` `INVALID_CONTACT_HOURS`، ولا يُحفظ شيء. `null` يزيلها. الزبائن يرونها تحت "تواصل مع الدعم" في "طلباتي".
 - `currency`: واحدة من `ILS` (₪، الافتراضية)، `JOD` (JD)، `USD` ($)، `EUR` (€) (`CURRENCIES` في `src/utils/constants.js`، مثل `REGIONS`). غير ذلك ← `400` `INVALID_CURRENCY`، ولا يُحفظ شيء. تغيّر فقط الرمز بجانب الأسعار: **لا يُحوَّل أي سعر**. كل طلب جديد يحفظ عملة المتجر في حقله `currency`، لذلك الطلبات السابقة تبقى برمزها.
 - `storeName`: نص من **2 إلى 50** حرفاً في سطر واحد؛ تُحذف المسافات الزائدة (`"  Bravoo   Home "` ← `"Bravoo Home"`). الأسطر الجديدة أو الـ tab أو الاسم القصير أو الطويل جداً أو غير النص ← `400` `INVALID_STORE_NAME`، ولا يُحفظ شيء. قبل حفظ اسم، يكون الاسم `"Bravoo Home"`. يظهر في عنوان الصفحة الرئيسية، وتبويب المتصفح، ورسالة تأكيد واتساب (`تأكيد طلب من {storeName}`). معاينة الرابط (`index.html`) تبقى بالاسم الثابت، لأن تطبيقات المعاينة لا تشغّل JavaScript.
 - يحفظ `updatedBy` (الأدمن الذي غيّره). يوجد دائماً مستند إعدادات **واحد** (`key: "main"`، upsert).

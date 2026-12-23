@@ -204,6 +204,7 @@
     "fetchFailed": "فشل احضار الطلبات",
     "supportTitle": "تحتاج مساعدة؟ تواصل مع الدعم",
     "supportWhatsApp": "راسلنا على واتساب",
+    "supportHours": "ساعات التواصل:",
     "confirm": {
       "pending": "⏳ بانتظار التأكيد عبر واتساب · الرمز {{code}}",
       "confirmed": "✅ تم التأكيد عبر واتساب",
@@ -362,7 +363,8 @@
   "storeSettings": {
     "title": "إعدادات المتجر",
     "groupStore": "المتجر",
-    "groupOrders": "الطلبات والشحن",
+    "groupContact": "التواصل مع الزبائن",
+    "groupShipping": "الشحن",
     "subtitle": "فقط المدير العام يستطيع رؤية وتغيير هذه الإعدادات",
     "whatsappTitle": "رقم واتساب المتجر",
     "whatsappText": "الزبائن يرسلون رمز تأكيد الطلب لهذا الرقم. بدون رقم، لا يستطيع أحد الشراء.",
@@ -406,7 +408,27 @@
     "saveCurrency": "حفظ العملة",
     "currencySaved": "تم حفظ عملة المتجر",
     "confirmCurrencyTitle": "تغيير عملة المتجر؟",
-    "confirmCurrencyMessage": "كل الأسعار ستظهر بـ {{currency}}. الأرقام لا تتغير: عدّل أسعار المنتجات ورسوم الشحن بنفسك."
+    "confirmCurrencyMessage": "كل الأسعار ستظهر بـ {{currency}}. الأرقام لا تتغير: عدّل أسعار المنتجات ورسوم الشحن بنفسك.",
+    "hoursTitle": "ساعات التواصل",
+    "hoursText": "الوقت الذي يرد فيه المتجر على الزبائن. يظهر تحت \"تواصل مع الدعم\" في صفحة \"طلباتي\". اختر وقتين: من / إلى.",
+    "currentHours": "الساعات الحالية",
+    "noHours": "غير محددة",
+    "hoursFrom": "من",
+    "hoursTo": "إلى",
+    "hoursHint": {
+      "missing": "اختر الوقتين معاً: من / إلى",
+      "badTime": "وقت غير صحيح",
+      "order": "وقت البداية يجب أن يكون قبل وقت النهاية"
+    },
+    "sameHours": "هذه هي الساعات الحالية",
+    "saveHours": "حفظ الساعات",
+    "removeHours": "إزالة الساعات",
+    "hoursSaved": "تم حفظ ساعات التواصل",
+    "hoursRemoved": "تمت إزالة ساعات التواصل",
+    "confirmHoursTitle": "حفظ ساعات التواصل؟",
+    "confirmHoursMessage": "الزبائن سيرون أن المتجر يرد من {{from}} إلى {{to}}.",
+    "confirmRemoveHoursTitle": "إزالة ساعات التواصل؟",
+    "confirmRemoveHoursMessage": "لن تظهر ساعات التواصل للزبائن."
   },
   "analytics": {
     "title": "لوحة الإحصائيات العامة",

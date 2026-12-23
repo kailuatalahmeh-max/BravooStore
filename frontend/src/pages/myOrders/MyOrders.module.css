@@ -446,6 +446,12 @@
   font-weight: 600;
 }
 
+.contactHours {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
 .contactGrid {
   display: flex;
   justify-content: center;

@@ -46,6 +46,9 @@ const CURRENCIES = [
 ];
 const DEFAULT_CURRENCY = "ILS";
 
+// Contact hours (Store settings): "HH:MM", 24 hours, e.g. "09:00", "18:30"
+const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
+
 const REGIONS = [
   { value: "hebron", label: "الخليل" },
   { value: "dura", label: "دورا" },
@@ -77,6 +80,7 @@ module.exports = {
   STORE_NAME,
   CURRENCIES,
   DEFAULT_CURRENCY,
+  TIME_REGEX,
   REGIONS,
   ALLOWED_TYPES,
   MAX_SIZE,

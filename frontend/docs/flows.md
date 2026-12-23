@@ -72,7 +72,7 @@ There is **no login and no token**. The browser keeps a small list of the custom
 6. 🗑️ on each order and **Clear all** remove orders **from this device only** (the order is **not** cancelled). Both ask first with the confirm dialog.
 7. No saved orders → a message explains how to add one (buy, or 🎁 My Orders + code).
 8. Orders made **before** this feature are not saved on the device. Enter the code + phone once in 🎁 My Orders to add them.
-9. **Contact support** at the bottom uses the store WhatsApp number from **⚙️ Store settings** (`GET /api/store-settings/public`): a 💬 WhatsApp chat link and a 📞 call link. With no saved number, this part is hidden (a fake number never shows).
+9. **Contact support** at the bottom uses the store WhatsApp number from **⚙️ Store settings** (`GET /api/store-settings/public`): a 💬 WhatsApp chat link and a 📞 call link. With no saved number, this part is hidden (a fake number never shows). If the contact hours are set, they show under the links (🕘 `09:00 – 18:00`).
 
 > A product with no images shows `public/placeholder-image.svg` (`PLACEHOLDER_IMAGE` in `utils/constants.js`). It is inside the project, so it does not depend on another website.
 
@@ -94,6 +94,10 @@ There is **no login and no token**. The browser keeps a small list of the custom
 ## ⚙️ Store Settings Page (`/admin/store-settings`)
 
 `pages/storeSettings/StoreSettings.jsx`, for **`super_admin` only**: the route is protected, the menu link **⚙️ Store settings** shows only for `super_admin`, and the API refuses other roles.
+
+The cards are in 3 groups, two cards side by side (one column under 900px): **Store** (name, currency), **Customer contact** (WhatsApp number, contact hours), **Shipping** (fee per package). Each card is its own file (`StoreNameCard`, `CurrencyCard`, `WhatsAppCard`, `ContactHoursCard`, `ShippingFeeCard`).
+
+**WhatsApp number** (`WhatsAppCard.jsx`):
 
 1. It shows the current store WhatsApp number, when and by whom it was changed. With no number, a yellow warning says all purchases are stopped.
 2. The form has a country code and a number. The number is cleaned like on the server (spaces, `-`, one leading `0`), and it must be 9 digits, or a hint shows and **Save number** stays disabled.
@@ -117,6 +121,13 @@ There is **no login and no token**. The browser keeps a small list of the custom
 2. A list like the regions list: ₪ shekel, JD Jordanian dinar, $ US dollar, € euro (`CURRENCIES` in `utils/constants.js`). **Save currency** stays disabled while the current one is chosen.
 3. A warning says prices are **not converted**: only the sign changes, so change the product prices and the shipping fee yourself. Orders already made keep their own currency: each order saves it, and the order pages show it (`formatPrice(price, orderCurrency(order))`). Totals of many orders ("My orders", the dashboard revenue) add each currency on its own, like `500.00 ₪ + 20.00 $` (`formatTotals`).
 4. **Save currency** asks first with the confirm dialog, then `saveCurrency()` sends `PUT /api/store-settings`. `formatPrice()` uses the new sign right away (`setCurrency()` in `utils/formatPrice.js`), and `App` renders the pages again.
+
+**Contact hours** (`ContactHoursCard.jsx`):
+
+1. It shows the current hours, or "Not set" (the default, `null`).
+2. Two time fields: **From** and **To**. Both are needed: with only one, or with From not before To, a hint shows and **Save hours** stays disabled (`utils/contactHours.js`, same rules as the server).
+3. **Save hours** asks first with the confirm dialog, then `saveContactHours()` sends `PUT /api/store-settings`. When hours are set, **Remove hours** sends `null` (with a confirm too).
+4. Customers see them under "Contact support" in "My orders".
 
 ---
 

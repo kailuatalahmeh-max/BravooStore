@@ -242,8 +242,8 @@ Only `super_admin` can see or change them (except `/public`). Used by the fronte
 | Method | Endpoint              | Role          | Description                                      |
 | ------ | --------------------- | ------------- | ------------------------------------------------ |
 | `GET`  | `/api/store-settings` | `super_admin` | The store name, the currency, the WhatsApp number, the shipping fee, when and by whom they were changed |
-| `GET`  | `/api/store-settings/public` | Public | **Only** `{ "storeName", "currency", "whatsappNumber", "shippingFeePerPackage" }` (the name is `"Bravoo Home"` and the currency `"ILS"` when not saved, the number `null`, the fee `0`). Used by the home page title, the browser tab, the price sign, "Contact support" in "My orders" and the cart total |
-| `PUT`  | `/api/store-settings` | `super_admin` | Save the store name, the currency, the WhatsApp number and/or the shipping fee (Body: `{ "storeName", "currency", "whatsappNumber", "shippingFeePerPackage" }`, each optional) |
+| `GET`  | `/api/store-settings/public` | Public | **Only** `{ "storeName", "currency", "whatsappNumber", "contactHours", "shippingFeePerPackage" }` (the name is `"Bravoo Home"` and the currency `"ILS"` when not saved, the number and the hours `null`, the fee `0`). Used by the home page title, the browser tab, the price sign, "Contact support" in "My orders" and the cart total |
+| `PUT`  | `/api/store-settings` | `super_admin` | Save the store name, the currency, the WhatsApp number, the contact hours and/or the shipping fee (Body: `{ "storeName", "currency", "whatsappNumber", "contactHours", "shippingFeePerPackage" }`, each optional) |
 
 `GET` answer (`whatsappNumber` is `null` when no number is saved):
 
@@ -254,6 +254,7 @@ Only `super_admin` can see or change them (except `/public`). Used by the fronte
     "storeName": "Bravoo Home",
     "currency": "ILS",
     "whatsappNumber": "+970599123456",
+    "contactHours": { "from": "09:00", "to": "18:00" },
     "shippingFeePerPackage": 20,
     "updatedAt": "2026-11-26T12:00:00.000Z",
     "updatedBy": "Super Admin"
@@ -263,6 +264,7 @@ Only `super_admin` can see or change them (except `/public`). Used by the fronte
 
 - `PUT` cleans the number with `normalizePhone` (`"+970 0599-123-456"` → `"+970599123456"`). A bad number → `400` `INVALID_PHONE`, and the old number stays.
 - `shippingFeePerPackage`: a number from `0` to **1,000,000** (kept with 2 decimals). A bad fee → `400` `INVALID_SHIPPING_FEE`, and nothing is saved. A field not sent keeps its old value; an empty body → `400` `INVALID_PHONE`.
+- `contactHours`: `null` by default (not set). To set them, send **both** times: `{ "from": "09:00", "to": "18:00" }` (24 hours, `HH:MM`), with `from` before `to`. One time alone, a bad time, `from` not before `to`, or anything else → `400` `INVALID_CONTACT_HOURS`, and nothing is saved. `null` removes them. Customers see them under "Contact support" in "My orders".
 - `currency`: one of `ILS` (₪, the default), `JOD` (JD), `USD` ($), `EUR` (€) (`CURRENCIES` in `src/utils/constants.js`, like `REGIONS`). Anything else → `400` `INVALID_CURRENCY`, and nothing is saved. It only changes the sign shown next to prices: **no price is converted**. Each new order saves the store currency in its own `currency` field, so orders already made keep their sign.
 - `storeName`: text of **2 to 50** characters on one line; extra spaces are removed (`"  Bravoo   Home "` → `"Bravoo Home"`). Line breaks, tabs, too short or too long, or not text → `400` `INVALID_STORE_NAME`, and nothing is saved. Until one is saved, the name is `"Bravoo Home"`. It shows on the home page title, the browser tab and the WhatsApp confirm message (`تأكيد طلب من {storeName}`). The link preview (`index.html`) keeps the fixed name, because preview apps don't run JavaScript.
 - It saves `updatedBy` (the admin who changed it). There is always **one** settings document (`key: "main"`, upsert).

@@ -5,7 +5,17 @@ const {
   STORE_NAME,
   CURRENCIES,
   DEFAULT_CURRENCY,
+  TIME_REGEX,
 } = require("../utils/constants");
+
+// ساعات التواصل: وقتان معاً دائماً (من / إلى)، مثل 09:00 و 18:00
+const ContactHoursSchema = new mongoose.Schema(
+  {
+    from: { type: String, required: true, match: TIME_REGEX },
+    to: { type: String, required: true, match: TIME_REGEX },
+  },
+  { _id: false },
+);
 
 const StoreSettingsSchema = new mongoose.Schema(
   {
@@ -43,6 +53,9 @@ const StoreSettingsSchema = new mongoose.Schema(
       enum: CURRENCIES.map((c) => c.value),
       default: DEFAULT_CURRENCY,
     },
+
+    // ساعات التواصل مع المتجر. null = غير محددة (لا تظهر للزبائن)
+    contactHours: { type: ContactHoursSchema, default: null },
 
     // رسوم الشحن لكل طرد (الطلب يدفع: عدد الطرود × هذا المبلغ). 0 = شحن مجاني
     shippingFeePerPackage: {

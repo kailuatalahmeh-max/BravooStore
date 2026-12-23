@@ -116,6 +116,7 @@ One document for the whole store (`key: "main"`).
 | Field            | Type       | Notes                                                                     |
 | ---------------- | ---------- | ------------------------------------------------------------------------- |
 | `key`            | `String`   | Always `"main"`. Unique and cannot change                                 |
+| `contactHours`   | `Object`   | `{ from, to }`, both `"HH:MM"` (24 hours), or `null` (default: not set) |
 | `currency`       | `String`   | `ILS` (default), `JOD`, `USD` or `EUR`. Only the sign next to prices |
 | `storeName`      | `String`   | 2 to 50 characters, one line. Not saved → `"Bravoo Home"` |
 | `whatsappNumber` | `String`   | The store's WhatsApp number. Cleaned with `normalizePhone`, e.g. `+970599123456` |
