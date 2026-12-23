@@ -1,4 +1,4 @@
-// components/Portal.jsx
+// components/portal/Portal.jsx
 import { createPortal } from "react-dom";
 import { useEffect } from "react";
 

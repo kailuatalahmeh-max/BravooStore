@@ -160,18 +160,16 @@ Bravoo-Store
 │   │   │   ├── react.svg
 │   │   │   └── vite.svg
 │   │   ├── components
-│   │   │   ├── Cart
-│   │   │   │   ├── Cart.jsx
-│   │   │   │   ├── Cart.module.css
-│   │   │   │   └── CartItem.jsx
-│   │   │   ├── Portal
-│   │   │   │   └── Portal.jsx
 │   │   │   ├── adminItemCard
 │   │   │   │   ├── AdminItemCard.jsx
 │   │   │   │   └── AdminItemCard.module.css
 │   │   │   ├── backButton
 │   │   │   │   ├── BackButton.jsx
 │   │   │   │   └── BackButton.module.css
+│   │   │   ├── cart
+│   │   │   │   ├── Cart.jsx
+│   │   │   │   ├── Cart.module.css
+│   │   │   │   └── CartItem.jsx
 │   │   │   ├── completeOrder
 │   │   │   │   ├── CompleteOrder.jsx
 │   │   │   │   └── CompleteOrder.module.css
@@ -201,6 +199,8 @@ Bravoo-Store
 │   │   │   │   └── Loading.module.css
 │   │   │   ├── orderShipping
 │   │   │   │   └── OrderShipping.jsx
+│   │   │   ├── portal
+│   │   │   │   └── Portal.jsx
 │   │   │   ├── trackOrder
 │   │   │   │   ├── TrackOrder.jsx
 │   │   │   │   └── TrackOrder.module.css
@@ -221,7 +221,8 @@ Bravoo-Store
 │   │   ├── hooks
 │   │   │   ├── useItemImages.js
 │   │   │   ├── useRecordItemView.js
-│   │   │   └── useShippingFee.js
+│   │   │   ├── useShippingFee.js
+│   │   │   └── useStoreName.js
 │   │   ├── i18n
 │   │   │   ├── ar.json
 │   │   │   ├── en.json
@@ -237,9 +238,9 @@ Bravoo-Store
 │   │   │   │   ├── AdminAnalytics.module.css
 │   │   │   │   ├── ProductStatsPanel.jsx
 │   │   │   │   └── ProductStatsPanel.module.css
-│   │   │   ├── adminController
-│   │   │   │   ├── AdminController.jsx
-│   │   │   │   └── AdminController.module.css
+│   │   │   ├── adminDashboard
+│   │   │   │   ├── AdminDashboard.jsx
+│   │   │   │   └── AdminDashboard.module.css
 │   │   │   ├── adminManagement
 │   │   │   │   ├── AdminManagement.jsx
 │   │   │   │   └── AdminManagement.module.css
@@ -262,7 +263,9 @@ Bravoo-Store
 │   │   │   │   ├── NotFound.jsx
 │   │   │   │   └── NotFound.module.css
 │   │   │   ├── storeSettings
+│   │   │   │   ├── CurrencyCard.jsx
 │   │   │   │   ├── ShippingFeeCard.jsx
+│   │   │   │   ├── StoreNameCard.jsx
 │   │   │   │   ├── StoreSettings.jsx
 │   │   │   │   └── StoreSettings.module.css
 │   │   │   └── superAdminManagement
@@ -276,17 +279,21 @@ Bravoo-Store
 │   │   │   ├── useCartStore.js
 │   │   │   ├── useConfirmStore.js
 │   │   │   ├── useOrderStore.js
+│   │   │   ├── usePublicSettingsStore.js
 │   │   │   └── useUploadStore.js
 │   │   ├── utils
 │   │   │   ├── axiosAdmin.js
 │   │   │   ├── constants.js
 │   │   │   ├── formatPrice.js
+│   │   │   ├── formatPrice.test.js
 │   │   │   ├── getFirstImageUrl.js
 │   │   │   ├── productStats.js
 │   │   │   ├── productStats.test.js
 │   │   │   ├── savedOrders.js
 │   │   │   ├── shipping.js
 │   │   │   ├── shipping.test.js
+│   │   │   ├── storeName.js
+│   │   │   ├── storeName.test.js
 │   │   │   ├── uploadImage.js
 │   │   │   ├── urlHelpers.js
 │   │   │   ├── variantForm.js

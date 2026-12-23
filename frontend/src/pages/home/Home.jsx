@@ -6,7 +6,7 @@ import { ItemContext } from "../../context/ItemContext";
 import { useCartStore } from "../../store/useCartStore";
 import { useAuthStore } from "../../store/useAuthStore";
 import ItemList from "../../components/itemList/ItemList";
-import Cart from "../../components/Cart/Cart";
+import Cart from "../../components/cart/Cart";
 import TrackOrder from "../../components/trackOrder/TrackOrder";
 import { useStoreName } from "../../hooks/useStoreName";
 export default function Home() {

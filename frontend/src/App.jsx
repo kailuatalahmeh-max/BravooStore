@@ -8,7 +8,7 @@ import { usePublicSettingsStore } from "./store/usePublicSettingsStore";
 import Home from "./pages/home/Home";
 import AddItemData from "./pages/addItemData/AddItemData";
 import ItemDetails from "./pages/itemDetails/ItemDetails";
-import AdminController from "./pages/adminController/AdminController";
+import AdminDashboard from "./pages/adminDashboard/AdminDashboard";
 import NotFound from "./pages/notFound/NotFound";
 import AdminManagement from "./pages/adminManagement/AdminManagement";
 import NewAdminLogIn from "./pages/newAdminLogIn/NewAdminLogIn";
@@ -70,7 +70,7 @@ function App() {
             <ProtectedRoute
               allowedRoles={["admin", "moderator", "super_admin"]}
             >
-              <AdminController />
+              <AdminDashboard />
             </ProtectedRoute>
           }
         />

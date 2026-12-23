@@ -9,7 +9,7 @@ import { orderTotals } from "../../utils/shipping";
 import { useShippingFee } from "../../hooks/useShippingFee";
 
 import CompleteOrder from "../completeOrder/CompleteOrder";
-import Portal from "../Portal/Portal";
+import Portal from "../portal/Portal";
 import CartItem from "./CartItem";
 
 export default function Cart({ onClose }) {
