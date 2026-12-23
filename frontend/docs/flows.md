@@ -102,6 +102,15 @@ There is **no login and no token**. The browser keeps a small list of the custom
 
 > Customers send their confirmation codes to this number, so make sure WhatsApp works on it.
 
+**Store name** (the first card, `StoreNameCard.jsx`):
+
+1. It shows the current name ("Bravoo Home" until one is saved).
+2. The new name is cleaned like on the server (extra spaces removed) and must be 2 to 50 characters on one line (`utils/storeName.js`), or a hint shows and **Save name** stays disabled. The same name as now can't be saved again.
+3. **Save name** asks first with the confirm dialog, then `saveStoreName()` sends `PUT /api/store-settings`.
+4. The home page title ("Welcome to {name}") and the browser tab change right away (`usePublicSettingsStore`). Customers see the name on their next visit, and in the WhatsApp confirm message.
+
+> The link preview (WhatsApp, Facebook…) keeps the fixed name in `index.html`, because preview apps don't run JavaScript.
+
 ---
 
 ## 🖼️ Product Images (add / edit product)

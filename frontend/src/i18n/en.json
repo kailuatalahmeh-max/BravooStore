@@ -52,7 +52,7 @@
     "deir-sammit": "Deir Samit"
   },
   "home": {
-    "title": "Welcome to Bravoo Home",
+    "title": "Welcome to {{name}}",
     "search": "🔍 Search for furniture or decor...",
     "logout": "Logout",
     "storeIconAlt": "Store icon",
@@ -379,7 +379,17 @@
     "saveFee": "Save fee",
     "feeSaved": "The shipping fee was saved",
     "confirmFeeTitle": "Save the shipping fee?",
-    "confirmFeeMessage": "New orders will pay {{price}} for each package. Orders already made do not change."
+    "confirmFeeMessage": "New orders will pay {{price}} for each package. Orders already made do not change.",
+    "nameTitle": "Store name",
+    "nameText": "Shown in the home page title, the browser tab and the WhatsApp order confirm message.",
+    "currentName": "Current name",
+    "newName": "New name",
+    "nameHint": "{{min}} to {{max}} characters, on one line",
+    "sameName": "This is already the current name",
+    "saveName": "Save name",
+    "nameSaved": "The store name was saved",
+    "confirmNameTitle": "Save the store name?",
+    "confirmNameMessage": "From now on, customers will see the store name \"{{name}}\"."
   },
   "analytics": {
     "title": "General Analytics",

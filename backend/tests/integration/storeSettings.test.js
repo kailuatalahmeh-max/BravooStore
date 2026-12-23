@@ -4,6 +4,8 @@ const request = require("supertest");
 const { connectTestDB, disconnectTestDB } = require("../setup/db");
 const StoreSettings = require("../../src/models/StoreSettings");
 const { createTestAdmin } = require("../helpers/createTestAdmin");
+const { addTestItem } = require("../helpers/addTestItem");
+const { createTestOrder } = require("../fixtures/orderData");
 
 const URL = "/api/store-settings";
 
@@ -65,10 +67,11 @@ describe("Store settings (WhatsApp number)", () => {
     expect(saved.whatsappNumber).toBe("+970599111222");
   });
 
-  it("GET /public gives everyone only the WhatsApp number and the shipping fee", async () => {
+  it("GET /public gives everyone only the store name, the WhatsApp number and the shipping fee", async () => {
     const empty = await request(app).get(`${URL}/public`);
     expect(empty.status).toBe(200);
     expect(empty.body.data).toEqual({
+      storeName: "Bravoo Home",
       whatsappNumber: null,
       shippingFeePerPackage: 0,
     });
@@ -84,6 +87,7 @@ describe("Store settings (WhatsApp number)", () => {
     expect(res.status).toBe(200);
     // nothing else (no updatedBy, no dates)
     expect(res.body.data).toEqual({
+      storeName: "Bravoo Home",
       whatsappNumber: "+970599111222",
       shippingFeePerPackage: 0,
     });
@@ -111,5 +115,86 @@ describe("Store settings (WhatsApp number)", () => {
     expect(noToken.status).toBe(401);
 
     expect(await StoreSettings.countDocuments()).toBe(0);
+  });
+});
+
+describe("Store settings: the store name", () => {
+  const put = (token, body) =>
+    request(app).put(URL).set("Authorization", `Bearer ${token}`).send(body);
+
+  it("is Bravoo Home until one is saved", async () => {
+    const { token } = await createTestAdmin("super_admin");
+
+    const get = await request(app)
+      .get(URL)
+      .set("Authorization", `Bearer ${token}`);
+    expect(get.body.data.storeName).toBe("Bravoo Home");
+  });
+
+  it("super_admin saves the name alone (cleaned), and the number and fee are kept", async () => {
+    const { token } = await createTestAdmin("super_admin");
+    await StoreSettings.create({
+      key: "main",
+      whatsappNumber: "+970599111222",
+      shippingFeePerPackage: 20,
+    });
+
+    const res = await put(token, { storeName: "  بيت   برافو  " });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({
+      storeName: "بيت برافو",
+      whatsappNumber: "+970599111222",
+      shippingFeePerPackage: 20,
+    });
+
+    const pub = await request(app).get(`${URL}/public`);
+    expect(pub.body.data.storeName).toBe("بيت برافو");
+  });
+
+  it("refuses a bad name and changes nothing (not even a good fee sent with it)", async () => {
+    const { token } = await createTestAdmin("super_admin");
+    await StoreSettings.create({ key: "main", storeName: "Old Name" });
+
+    const bad = ["", "  ", "x", "a".repeat(51), "Line 1\nLine 2", "Tab\there", 123, null, { $ne: "" }, ["Name"]];
+    for (const storeName of bad) {
+      const res = await put(token, { storeName, shippingFeePerPackage: 5 });
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe("INVALID_STORE_NAME");
+    }
+
+    const saved = await StoreSettings.findOne({ key: "main" }).lean();
+    expect(saved.storeName).toBe("Old Name");
+    expect(saved.shippingFeePerPackage).toBe(0);
+  });
+
+  it("50 characters is allowed", async () => {
+    const { token } = await createTestAdmin("super_admin");
+    const res = await put(token, { storeName: "a".repeat(50) });
+    expect(res.status).toBe(200);
+    expect(res.body.data.storeName).toHaveLength(50);
+  });
+
+  it("admin and moderator can't change it", async () => {
+    for (const role of ["admin", "moderator"]) {
+      const { token } = await createTestAdmin(role);
+      const res = await put(token, { storeName: "New Name" });
+      expect(res.status).toBe(403);
+    }
+    expect(await StoreSettings.countDocuments()).toBe(0);
+  });
+
+  it("the WhatsApp confirm message has the saved name", async () => {
+    const { token } = await createTestAdmin("super_admin");
+    await put(token, { whatsappNumber: "+970599000000", storeName: "بيت برافو" });
+    const { testItem } = await addTestItem();
+
+    const res = await request(app)
+      .post("/api/orders")
+      .send(createTestOrder(testItem._id));
+
+    expect(res.status).toBe(201);
+    expect(decodeURIComponent(res.body.data.whatsappUrl)).toContain(
+      "تأكيد طلب من بيت برافو",
+    );
   });
 });

@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import i18n from "../i18n";
 import { confirmDialog } from "./useConfirmStore";
 import { formatPrice } from "../utils/formatPrice";
+import { usePublicSettingsStore } from "./usePublicSettingsStore";
 const apiUrl = import.meta.env.VITE_API_URL;
 
 // With variants the server works out the price and stock from them,
@@ -27,7 +28,7 @@ export const useAdminStore = create((set, get) => ({
   productStats: null,
   productStatsLoading: false,
   // إعدادات المتجر (super_admin فقط):
-  // { whatsappNumber, shippingFeePerPackage, updatedAt, updatedBy }
+  // { storeName, whatsappNumber, shippingFeePerPackage, updatedAt, updatedBy }
   storeSettings: null,
   storeSettingsLoading: false,
 
@@ -63,6 +64,34 @@ export const useAdminStore = create((set, get) => ({
           });
           set({ storeSettings: response.data?.data || null });
           toast.success(response.data?.message || i18n.t("storeSettings.saved"));
+          saved = true;
+        } catch (err) {
+          toast.error(err.response?.data?.message || i18n.t("common.errorGeneric"));
+        }
+      },
+    });
+    return saved;
+  },
+
+  // PUT /api/store-settings { storeName } after the confirm dialog.
+  // Returns true when it was saved
+  saveStoreName: async (storeName) => {
+    let saved = false;
+    await confirmDialog({
+      title: i18n.t("storeSettings.confirmNameTitle"),
+      message: i18n.t("storeSettings.confirmNameMessage", { name: storeName }),
+      confirmText: i18n.t("storeSettings.saveName"),
+      variant: "primary",
+      onConfirm: async () => {
+        try {
+          const response = await axiosAdmin.put(`${apiUrl}/api/store-settings`, {
+            storeName,
+          });
+          const data = response.data?.data || null;
+          set({ storeSettings: data });
+          // The home page and the browser tab change right away
+          usePublicSettingsStore.getState().setStoreName(data?.storeName || null);
+          toast.success(i18n.t("storeSettings.nameSaved"));
           saved = true;
         } catch (err) {
           toast.error(err.response?.data?.message || i18n.t("common.errorGeneric"));

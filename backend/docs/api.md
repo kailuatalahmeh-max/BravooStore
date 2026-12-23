@@ -11,7 +11,7 @@ All routes are under `/api`, and all responses from `/api` have `Cache-Control: 
 | `authRoutes.js`       | `/api/auth`      | Admin login                              |
 | `adminRoutes.js`      | `/api/admins`    | Admin account management                 |
 | `dashboardRoutes.js`  | `/api/dashboard` | Analytics                                |
-| `storeSettingsRoutes.js` | `/api/store-settings` | Store WhatsApp number (`super_admin`) |
+| `storeSettingsRoutes.js` | `/api/store-settings` | Store name, WhatsApp number and shipping fee (`super_admin`) |
 | `uploadRoutes.js`     | `/api/upload`    | Cloudinary upload signature (admins)     |
 | `itemRoutes.js`       | `/api/items`     | Products                                 |
 | `cartRoutes.js`       | `/api/carts`     | Cart                                     |
@@ -241,9 +241,9 @@ Only `super_admin` can see or change them (except `/public`). Used by the fronte
 
 | Method | Endpoint              | Role          | Description                                      |
 | ------ | --------------------- | ------------- | ------------------------------------------------ |
-| `GET`  | `/api/store-settings` | `super_admin` | The store WhatsApp number, the shipping fee, when and by whom they were changed |
-| `GET`  | `/api/store-settings/public` | Public | **Only** `{ "whatsappNumber", "shippingFeePerPackage" }` (the number is `null` when not saved, the fee `0`). Used by "Contact support" in "My orders" and by the cart total |
-| `PUT`  | `/api/store-settings` | `super_admin` | Save the WhatsApp number and/or the shipping fee (Body: `{ "whatsappNumber", "shippingFeePerPackage" }`, each optional) |
+| `GET`  | `/api/store-settings` | `super_admin` | The store name, the WhatsApp number, the shipping fee, when and by whom they were changed |
+| `GET`  | `/api/store-settings/public` | Public | **Only** `{ "storeName", "whatsappNumber", "shippingFeePerPackage" }` (the name is `"Bravoo Home"` when not saved, the number `null`, the fee `0`). Used by the home page title, the browser tab, "Contact support" in "My orders" and the cart total |
+| `PUT`  | `/api/store-settings` | `super_admin` | Save the store name, the WhatsApp number and/or the shipping fee (Body: `{ "storeName", "whatsappNumber", "shippingFeePerPackage" }`, each optional) |
 
 `GET` answer (`whatsappNumber` is `null` when no number is saved):
 
@@ -251,6 +251,7 @@ Only `super_admin` can see or change them (except `/public`). Used by the fronte
 {
   "success": true,
   "data": {
+    "storeName": "Bravoo Home",
     "whatsappNumber": "+970599123456",
     "shippingFeePerPackage": 20,
     "updatedAt": "2026-11-26T12:00:00.000Z",
@@ -261,6 +262,7 @@ Only `super_admin` can see or change them (except `/public`). Used by the fronte
 
 - `PUT` cleans the number with `normalizePhone` (`"+970 0599-123-456"` → `"+970599123456"`). A bad number → `400` `INVALID_PHONE`, and the old number stays.
 - `shippingFeePerPackage`: a number from `0` to **1,000,000** (kept with 2 decimals). A bad fee → `400` `INVALID_SHIPPING_FEE`, and nothing is saved. A field not sent keeps its old value; an empty body → `400` `INVALID_PHONE`.
+- `storeName`: text of **2 to 50** characters on one line; extra spaces are removed (`"  Bravoo   Home "` → `"Bravoo Home"`). Line breaks, tabs, too short or too long, or not text → `400` `INVALID_STORE_NAME`, and nothing is saved. Until one is saved, the name is `"Bravoo Home"`. It shows on the home page title, the browser tab and the WhatsApp confirm message (`تأكيد طلب من {storeName}`). The link preview (`index.html`) keeps the fixed name, because preview apps don't run JavaScript.
 - It saves `updatedBy` (the admin who changed it). There is always **one** settings document (`key: "main"`, upsert).
 - The number can be **changed but not removed**: with no number, all purchases stop (`503`).
 - `/public` shows nothing else (no dates, no admin name). The number is not secret: customers already see it in the WhatsApp link after buying.

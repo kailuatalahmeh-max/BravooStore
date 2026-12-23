@@ -136,7 +136,11 @@ exports.directPurchase = async (req, res, next) => {
         updatedItem: updatedItem,
         confirmCode: confirmation.code,
         expiresAt: confirmation.expiresAt,
-        whatsappUrl: buildWhatsAppUrl(req.storeWhatsApp, confirmation.code),
+        whatsappUrl: buildWhatsAppUrl(
+          req.storeWhatsApp,
+          confirmation.code,
+          req.storeName,
+        ),
       },
     });
   } catch (error) {
@@ -285,6 +289,7 @@ exports.cartPurchase = async (req, res, next) => {
         whatsappUrl: buildWhatsAppUrl(
           req.storeWhatsApp,
           order.confirmation.code,
+          req.storeName,
         ),
       },
     });

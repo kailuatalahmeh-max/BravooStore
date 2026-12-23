@@ -26,10 +26,11 @@ function createConfirmation() {
   };
 }
 
-/** رابط واتساب برسالة جاهزة */
-function buildWhatsAppUrl(storeWhatsApp, code) {
+/** رابط واتساب برسالة جاهزة (فيها اسم المتجر إذا أُعطي) */
+function buildWhatsAppUrl(storeWhatsApp, code, storeName) {
   const phone = String(storeWhatsApp || "").replace(/\D/g, "");
-  const message = `تأكيد طلب\nرمز التأكيد: ${code}`;
+  const title = storeName ? `تأكيد طلب من ${storeName}` : "تأكيد طلب";
+  const message = `${title}\nرمز التأكيد: ${code}`;
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 

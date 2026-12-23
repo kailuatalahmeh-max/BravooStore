@@ -12,7 +12,7 @@
 - سلة مشتريات بدون تسجيل دخول (باستخدام `guestId` محفوظ في المتصفح).
 - شراء مباشر وشراء من السلة، مع تأكيد الطلب عبر واتساب. السلة وصفحة إتمام الطلب تعرضان عدد الطرود ورسوم الشحن.
 - صفحة "طلباتي": الطلبات المحفوظة على هذا الجهاز، دائماً ببيانات جديدة (برمز التأكيد + رقم الهاتف، بدون تسجيل دخول).
-- لوحة تحكم للأدمن: المنتجات (مع الخيارات والأنواع وصور الأنواع وعدد القطع في الطرد)، الطلبات، حسابات الأدمن، الإحصائيات (مع المشاهدات والطلبات والقطع المباعة ونسبة الشراء لكل منتج)، وإعدادات المتجر (رقم واتساب، رسوم الشحن).
+- لوحة تحكم للأدمن: المنتجات (مع الخيارات والأنواع وصور الأنواع وعدد القطع في الطرد)، الطلبات، حسابات الأدمن، الإحصائيات (مع المشاهدات والطلبات والقطع المباعة ونسبة الشراء لكل منتج)، وإعدادات المتجر (اسم المتجر، رقم واتساب، رسوم الشحن). اسم المتجر المحفوظ يظهر في عنوان الصفحة الرئيسية وتبويب المتصفح.
 - صور المنتجات: رفع من الجهاز إلى **Cloudinary** (📤)، أو لصق رابط. كل صورة تظهر تحت رابطها.
 - صفحات محمية حسب الصلاحية (`admin`، `moderator`، `super_admin`).
 - لغتان: **العربية** (الافتراضية، من اليمين لليسار) و **الإنجليزية** (من اليسار لليمين)، مع زر للتبديل في كل الصفحات.
@@ -70,13 +70,13 @@ frontend/
 │   ├── main.jsx              # نقطة التشغيل
 │   ├── components/           # مكوّنات قابلة لإعادة الاستخدام (السلة، قائمة المنتجات، تتبّع الطلب، زر الرجوع، نافذة التأكيد، زر اللغة، تأكيد واتساب، زر رفع الصورة، عرض الصورة...)
 │   ├── context/              # React context (ItemContext.jsx)
-│   ├── hooks/                # Hooks خاصة (useItemImages.js: حقول الصور في فورم الإضافة والتعديل؛ useShippingFee.js: رسوم الشحن للمتجر؛ useRecordItemView.js: يحسب مشاهدة صفحة المنتج)
+│   ├── hooks/                # Hooks خاصة (useItemImages.js: حقول الصور في فورم الإضافة والتعديل؛ useShippingFee.js: رسوم الشحن للمتجر؛ useStoreName.js: اسم المتجر؛ useRecordItemView.js: يحسب مشاهدة صفحة المنتج)
 │   ├── i18n/                 # الترجمة: index.js (الإعداد)، ar.json، en.json
 │   ├── pages/                # مجلد لكل صفحة
 │   ├── routes/
 │   │   └── ProtectedRoute.jsx  # يمنع فتح الصفحة إذا الصلاحية غير مسموحة
 │   ├── store/                # Zustand stores
-│   ├── utils/                # دوال مساعدة (axiosAdmin، الثوابت، formatPrice، savedOrders، روابط، uploadImage، variants، variantForm، shipping، productStats)
+│   ├── utils/                # دوال مساعدة (axiosAdmin، الثوابت، formatPrice، savedOrders، روابط، uploadImage، variants، variantForm، shipping، productStats، storeName)
 │   └── validation/           # itemValidation.js: فحص فورم المنتج (الاسم، السعر، الكمية، الصور، عدد القطع في الطرد)
 └── vercel.json               # توجيه جميع المسارات إلى index.html (من أجل React Router)
 ```
@@ -90,7 +90,8 @@ frontend/
 | `useCartStore.js`  | السلة: إنشاء `guestId`، إضافة، حذف، تعديل الكمية          |
 | `useOrderStore.js` | عمليات الشراء، تتبّع طلب واحد (`trackOrder`)، الطلبات المحفوظة (`fetchSavedOrders`، الحذف، حذف الكل)، الإلغاء (`cancelOrder`) |
 | `useAuthStore.js`  | حالة تسجيل دخول الأدمن (التوكن، الصلاحية، معرّف الأدمن)    |
-| `useAdminStore.js` | عمليات الأدمن: المنتجات، الطلبات (والتأكيد اليدوي)، الأدمنز، الإحصائيات (`getAnalyticsData`، `getProductStats`)، إعدادات المتجر (`getStoreSettings`، `saveStoreWhatsApp`، `saveShippingFee`) |
+| `useAdminStore.js` | عمليات الأدمن: المنتجات، الطلبات (والتأكيد اليدوي)، الأدمنز، الإحصائيات (`getAnalyticsData`، `getProductStats`)، إعدادات المتجر (`getStoreSettings`، `saveStoreName`، `saveStoreWhatsApp`، `saveShippingFee`) |
+| `usePublicSettingsStore.js` | إعدادات المتجر العامة (`GET /api/store-settings/public`)، تُحمّل مرة واحدة في الزيارة: اسم المتجر ورسوم الشحن |
 | `useConfirmStore.js` | `confirmDialog()`: نافذة التأكيد الخاصة بالموقع (بدل `window.confirm`) |
 | `useUploadStore.js` | `getSignature()`: يجلب توقيع رفع Cloudinary من الـ backend (بتوكن الأدمن) |
 
@@ -171,7 +172,7 @@ npm run dev
 | `/admin/management`          | إدارة الأدمن             | `super_admin`                       |
 | `/admin/admins-management`   | حسابات الأدمن            | `super_admin`                       |
 | `/admin/analytics`           | الإحصائيات (وإحصائيات المنتجات) | `super_admin`                |
-| `/admin/store-settings`      | إعدادات المتجر (رقم واتساب، رسوم الشحن) | `super_admin`        |
+| `/admin/store-settings`      | إعدادات المتجر (اسم المتجر، رقم واتساب، رسوم الشحن) | `super_admin`        |
 | `*`                          | صفحة غير موجودة (404)    | الجميع                              |
 
 ---

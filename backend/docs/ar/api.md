@@ -11,7 +11,7 @@
 | `authRoutes.js`      | `/api/auth`      | تسجيل دخول الأدمن           |
 | `adminRoutes.js`     | `/api/admins`    | إدارة حسابات الأدمن         |
 | `dashboardRoutes.js` | `/api/dashboard` | الإحصائيات                  |
-| `storeSettingsRoutes.js` | `/api/store-settings` | رقم واتساب المتجر (`super_admin`) |
+| `storeSettingsRoutes.js` | `/api/store-settings` | اسم المتجر ورقم واتساب ورسوم الشحن (`super_admin`) |
 | `uploadRoutes.js`    | `/api/upload`    | توقيع رفع Cloudinary (الأدمن) |
 | `itemRoutes.js`      | `/api/items`     | المنتجات                    |
 | `cartRoutes.js`      | `/api/carts`     | السلة                       |
@@ -241,9 +241,9 @@ Authorization: Bearer <token>
 
 | الطريقة | المسار                | الصلاحية      | الوصف                                            |
 | ------- | --------------------- | ------------- | ------------------------------------------------ |
-| `GET`   | `/api/store-settings` | `super_admin` | رقم واتساب المتجر ورسوم الشحن، ومتى ومن غيّرهما |
-| `GET`   | `/api/store-settings/public` | عام    | **فقط** `{ "whatsappNumber", "shippingFeePerPackage" }` (الرقم `null` إذا غير محفوظ، والرسوم `0`). يستخدمه قسم "تواصل مع الدعم" في "طلباتي" ومجموع السلة |
-| `PUT`   | `/api/store-settings` | `super_admin` | حفظ رقم واتساب و/أو رسوم الشحن (Body: `{ "whatsappNumber", "shippingFeePerPackage" }`، كل واحد اختياري) |
+| `GET`   | `/api/store-settings` | `super_admin` | اسم المتجر ورقم واتساب ورسوم الشحن، ومتى ومن غيّرها |
+| `GET`   | `/api/store-settings/public` | عام    | **فقط** `{ "storeName", "whatsappNumber", "shippingFeePerPackage" }` (الاسم `"Bravoo Home"` إذا غير محفوظ، والرقم `null`، والرسوم `0`). يستخدمه عنوان الصفحة الرئيسية، وتبويب المتصفح، وقسم "تواصل مع الدعم" في "طلباتي"، ومجموع السلة |
+| `PUT`   | `/api/store-settings` | `super_admin` | حفظ اسم المتجر و/أو رقم واتساب و/أو رسوم الشحن (Body: `{ "storeName", "whatsappNumber", "shippingFeePerPackage" }`، كل واحد اختياري) |
 
 رد `GET` (`whatsappNumber` يكون `null` إذا لا يوجد رقم محفوظ):
 
@@ -251,6 +251,7 @@ Authorization: Bearer <token>
 {
   "success": true,
   "data": {
+    "storeName": "Bravoo Home",
     "whatsappNumber": "+970599123456",
     "shippingFeePerPackage": 20,
     "updatedAt": "2026-11-26T12:00:00.000Z",
@@ -261,6 +262,7 @@ Authorization: Bearer <token>
 
 - `PUT` ينظّف الرقم بـ `normalizePhone` (`"+970 0599-123-456"` ← `"+970599123456"`). الرقم الخاطئ ← `400` `INVALID_PHONE`، والرقم القديم يبقى.
 - `shippingFeePerPackage`: رقم من `0` إلى **1,000,000** (يُحفظ بخانتين عشريتين). الرسوم الخاطئة ← `400` `INVALID_SHIPPING_FEE`، ولا يُحفظ شيء. الحقل غير المُرسل يبقى كما هو؛ والـ Body الفارغ ← `400` `INVALID_PHONE`.
+- `storeName`: نص من **2 إلى 50** حرفاً في سطر واحد؛ تُحذف المسافات الزائدة (`"  Bravoo   Home "` ← `"Bravoo Home"`). الأسطر الجديدة أو الـ tab أو الاسم القصير أو الطويل جداً أو غير النص ← `400` `INVALID_STORE_NAME`، ولا يُحفظ شيء. قبل حفظ اسم، يكون الاسم `"Bravoo Home"`. يظهر في عنوان الصفحة الرئيسية، وتبويب المتصفح، ورسالة تأكيد واتساب (`تأكيد طلب من {storeName}`). معاينة الرابط (`index.html`) تبقى بالاسم الثابت، لأن تطبيقات المعاينة لا تشغّل JavaScript.
 - يحفظ `updatedBy` (الأدمن الذي غيّره). يوجد دائماً مستند إعدادات **واحد** (`key: "main"`، upsert).
 - يمكن **تغيير** الرقم لكن **لا يمكن حذفه**: بدون رقم، كل عمليات الشراء تتوقف (`503`).
 - `/public` لا يعرض أي شيء آخر (لا تواريخ ولا اسم الأدمن). الرقم ليس سرياً: الزبائن يرونه أصلاً في رابط واتساب بعد الشراء.

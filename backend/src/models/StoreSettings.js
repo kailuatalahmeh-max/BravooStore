@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 const { normalizePhone } = require("../utils/phone");
-const { ITEM_LIMITS } = require("../utils/constants");
+const { ITEM_LIMITS, STORE_NAME } = require("../utils/constants");
 
 const StoreSettingsSchema = new mongoose.Schema(
   {
@@ -21,6 +21,15 @@ const StoreSettingsSchema = new mongoose.Schema(
         validator: (value) => normalizePhone(value) === value,
         message: "رقم واتساب المتجر غير صحيح",
       },
+    },
+
+    // اسم المتجر (الصفحة الرئيسية، عنوان المتصفح، رسالة واتساب).
+    // إذا لم يُحفظ: STORE_NAME.DEFAULT
+    storeName: {
+      type: String,
+      trim: true,
+      minlength: STORE_NAME.MIN_LENGTH,
+      maxlength: STORE_NAME.MAX_LENGTH,
     },
 
     // رسوم الشحن لكل طرد (الطلب يدفع: عدد الطرود × هذا المبلغ). 0 = شحن مجاني

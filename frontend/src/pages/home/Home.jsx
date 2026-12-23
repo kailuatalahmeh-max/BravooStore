@@ -8,8 +8,10 @@ import { useAuthStore } from "../../store/useAuthStore";
 import ItemList from "../../components/itemList/ItemList";
 import Cart from "../../components/Cart/Cart";
 import TrackOrder from "../../components/trackOrder/TrackOrder";
+import { useStoreName } from "../../hooks/useStoreName";
 export default function Home() {
   const { t } = useTranslation();
+  const storeName = useStoreName();
   const { itemsData } = useContext(ItemContext);
   const { role } = useAuthStore();
   const cartData = useCartStore((state) => state.cartData);
@@ -50,7 +52,7 @@ export default function Home() {
         </button>
       )}
 
-      <h1 className={styles.titlePage}>{t("home.title")}</h1>
+      <h1 className={styles.titlePage}><bdi>{t("home.title", { name: storeName })}</bdi></h1>
       <hr className={styles.hrAnderTitle} />
       <input
         type="text"

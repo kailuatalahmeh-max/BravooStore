@@ -27,6 +27,14 @@ const ITEM_LIMITS = {
   MAX_UNITS_PER_PACKAGE: 100,
 };
 
+// The store's name (Store settings). Shown on the home page, the browser
+// tab and the WhatsApp confirm message. Default until the admin saves one.
+const STORE_NAME = {
+  DEFAULT: "Bravoo Home",
+  MIN_LENGTH: 2,
+  MAX_LENGTH: 50,
+};
+
 const REGIONS = [
   { value: "hebron", label: "الخليل" },
   { value: "dura", label: "دورا" },
@@ -55,6 +63,7 @@ module.exports = {
   UUID_V4_REGEX,
   COUNTRY_CODES,
   ITEM_LIMITS,
+  STORE_NAME,
   REGIONS,
   ALLOWED_TYPES,
   MAX_SIZE,

@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { useCartStore } from "./store/useCartStore";
+import { useStoreName } from "./hooks/useStoreName";
 import Home from "./pages/home/Home";
 import AddItemData from "./pages/addItemData/AddItemData";
 import ItemDetails from "./pages/itemDetails/ItemDetails";
@@ -23,6 +24,13 @@ import LanguageSwitcher from "./components/languageSwitcher/LanguageSwitcher";
 function App() {
   const initGuestId = useCartStore((state) => state.initGuestId);
   const getData = useCartStore((state) => state.getCartData);
+  const storeName = useStoreName();
+
+  // The browser tab shows the store name from Store settings
+  // (index.html has the default, for link previews)
+  useEffect(() => {
+    document.title = storeName;
+  }, [storeName]);
 
   useEffect(() => {
     initGuestId();

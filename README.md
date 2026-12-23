@@ -26,7 +26,7 @@ Each folder has its own README with the full details.
 - **Cart without login:** the cart is linked to a guest ID saved in the browser.
 - **Orders:** buy one product or the whole cart, then confirm on WhatsApp with a code. Customers can track or cancel their orders with the code and their phone number.
 - **Safe stock:** stock never goes below zero, even when several people buy at the same time, and the same cart can't be ordered twice.
-- **Admin dashboard:** products (images uploaded to Cloudinary or added by link), orders, admin accounts with roles (`admin`, `moderator`, `super_admin`), analytics, and store settings (WhatsApp number, shipping fee).
+- **Admin dashboard:** products (images uploaded to Cloudinary or added by link), orders, admin accounts with roles (`admin`, `moderator`, `super_admin`), analytics, and store settings (store name, WhatsApp number, shipping fee).
 - **Product stats (private):** views (once per visitor per day), orders, units sold and the conversion rate (orders ÷ views) for each product. Only the super admin sees them.
 - **Security:** rate limits, input validation, security headers, and role checks on every admin route.
 

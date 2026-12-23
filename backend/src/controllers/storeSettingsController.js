@@ -1,19 +1,20 @@
 const StoreSettings = require("../models/StoreSettings");
 const { normalizePhone } = require("../utils/phone");
-const { ITEM_LIMITS } = require("../utils/constants");
+const { ITEM_LIMITS, STORE_NAME } = require("../utils/constants");
 const { roundMoney } = require("../utils/shipping");
 
 // GET /api/store-settings (super_admin): the store's settings
 exports.getStoreSettings = async (req, res, next) => {
   try {
     const settings = await StoreSettings.findOne({ key: "main" })
-      .select("whatsappNumber shippingFeePerPackage updatedAt updatedBy")
+      .select("storeName whatsappNumber shippingFeePerPackage updatedAt updatedBy")
       .populate("updatedBy", "fullName")
       .lean();
 
     res.status(200).json({
       success: true,
       data: {
+        storeName: settings?.storeName || STORE_NAME.DEFAULT,
         whatsappNumber: settings?.whatsappNumber || null,
         shippingFeePerPackage: settings?.shippingFeePerPackage ?? 0,
         updatedAt: settings?.updatedAt || null,
@@ -25,20 +26,22 @@ exports.getStoreSettings = async (req, res, next) => {
   }
 };
 
-// GET /api/store-settings/public (everyone): the store's WhatsApp number,
+// GET /api/store-settings/public (everyone): the store's name (home page
+// title and browser tab), the store's WhatsApp number,
 // for the "Contact support" part of the site, and the shipping fee per
-// package, for the cart total. Neither is secret: customers see the number
+// package, for the cart total. None of them is secret: customers see the number
 // in the WhatsApp link after buying, and the fee in their order.
 // Nothing else is shown.
 exports.getPublicStoreSettings = async (req, res, next) => {
   try {
     const settings = await StoreSettings.findOne({ key: "main" })
-      .select("whatsappNumber shippingFeePerPackage")
+      .select("storeName whatsappNumber shippingFeePerPackage")
       .lean();
 
     res.status(200).json({
       success: true,
       data: {
+        storeName: settings?.storeName || STORE_NAME.DEFAULT,
         whatsappNumber: settings?.whatsappNumber || null,
         shippingFeePerPackage: settings?.shippingFeePerPackage ?? 0,
       },
@@ -54,8 +57,20 @@ const toNumber = (v) =>
     ? Number(v)
     : NaN;
 
+// "  Bravoo   Home " → "Bravoo Home"; a bad name → null.
+// Only text, 2 to 50 characters, no line breaks, tabs or other control characters.
+function cleanStoreName(value) {
+  if (typeof value !== "string") return null;
+  if (/[\u0000-\u001f\u007f]/.test(value)) return null;
+  const name = value.replace(/\s+/g, " ").trim();
+  if (name.length < STORE_NAME.MIN_LENGTH || name.length > STORE_NAME.MAX_LENGTH) {
+    return null;
+  }
+  return name;
+}
+
 // PUT /api/store-settings (super_admin): save the store's settings
-// Body: { "whatsappNumber": "+970599123456", "shippingFeePerPackage": 20 }
+// Body: { "storeName": "Bravoo Home", "whatsappNumber": "+970599123456", "shippingFeePerPackage": 20 }
 // Each field is optional; a field not sent keeps its old value.
 // The number can be changed, but not removed: with no number, all purchases stop.
 exports.updateStoreSettings = async (req, res, next) => {
@@ -63,11 +78,12 @@ exports.updateStoreSettings = async (req, res, next) => {
     const body = req.body || {};
     const hasPhone = body.whatsappNumber !== undefined;
     const hasFee = body.shippingFeePerPackage !== undefined;
+    const hasName = body.storeName !== undefined;
 
     const $set = { updatedBy: req.admin._id };
 
     // Nothing to save, or a bad number → the same answer as before
-    if (hasPhone || !hasFee) {
+    if (hasPhone || (!hasFee && !hasName)) {
       const whatsappNumber = normalizePhone(body.whatsappNumber);
       if (!whatsappNumber) {
         return res.status(400).json({
@@ -91,6 +107,18 @@ exports.updateStoreSettings = async (req, res, next) => {
       $set.shippingFeePerPackage = roundMoney(fee);
     }
 
+    if (hasName) {
+      const storeName = cleanStoreName(body.storeName);
+      if (!storeName) {
+        return res.status(400).json({
+          success: false,
+          code: "INVALID_STORE_NAME",
+          message: `اسم المتجر يجب أن يكون من ${STORE_NAME.MIN_LENGTH} إلى ${STORE_NAME.MAX_LENGTH} حرفاً، في سطر واحد`,
+        });
+      }
+      $set.storeName = storeName;
+    }
+
     const settings = await StoreSettings.findOneAndUpdate(
       { key: "main" },
       { $set },
@@ -101,6 +129,7 @@ exports.updateStoreSettings = async (req, res, next) => {
       success: true,
       message: "تم حفظ إعدادات المتجر",
       data: {
+        storeName: settings.storeName || STORE_NAME.DEFAULT,
         whatsappNumber: settings.whatsappNumber || null,
         shippingFeePerPackage: settings.shippingFeePerPackage ?? 0,
         updatedAt: settings.updatedAt,

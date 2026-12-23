@@ -162,6 +162,8 @@ describe("WhatsApp order confirmation", () => {
     expect(new Date(expiresAt).getTime()).toBeGreaterThan(Date.now());
     expect(whatsappUrl).toContain("https://wa.me/970599000000?text=");
     expect(decodeURIComponent(whatsappUrl)).toContain(confirmCode);
+    // no name saved yet → the default store name
+    expect(decodeURIComponent(whatsappUrl)).toContain("تأكيد طلب من Bravoo Home");
 
     const saved = await Order.findById(orderId).lean();
     expect(saved.confirmation.code).toBe(confirmCode);
