@@ -28,6 +28,12 @@
     "palestine": "فلسطين",
     "israel": "إسرائيل"
   },
+  "currencies": {
+    "ILS": "شيكل",
+    "JOD": "دينار أردني",
+    "USD": "دولار أمريكي",
+    "EUR": "يورو"
+  },
   "regions": {
     "hebron": "الخليل",
     "dura": "دورا",
@@ -389,7 +395,16 @@
     "saveName": "حفظ الاسم",
     "nameSaved": "تم حفظ اسم المتجر",
     "confirmNameTitle": "حفظ اسم المتجر؟",
-    "confirmNameMessage": "سيظهر اسم المتجر \"{{name}}\" للزبائن من الآن."
+    "confirmNameMessage": "سيظهر اسم المتجر \"{{name}}\" للزبائن من الآن.",
+    "currencyTitle": "عملة المتجر",
+    "currencyText": "الرمز الذي يظهر بجانب كل الأسعار في الموقع.",
+    "currentCurrency": "العملة الحالية",
+    "newCurrency": "اختر العملة",
+    "currencyWarning": "الأسعار لا تُحوَّل: يتغير الرمز فقط. عدّل أسعار المنتجات ورسوم الشحن بنفسك. الطلبات القديمة ستظهر بالرمز الجديد أيضاً.",
+    "saveCurrency": "حفظ العملة",
+    "currencySaved": "تم حفظ عملة المتجر",
+    "confirmCurrencyTitle": "تغيير عملة المتجر؟",
+    "confirmCurrencyMessage": "كل الأسعار ستظهر بـ {{currency}}. الأرقام لا تتغير: عدّل أسعار المنتجات ورسوم الشحن بنفسك."
   },
   "analytics": {
     "title": "لوحة الإحصائيات العامة",

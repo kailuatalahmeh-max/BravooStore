@@ -1,13 +1,18 @@
 const StoreSettings = require("../models/StoreSettings");
 const { normalizePhone } = require("../utils/phone");
-const { ITEM_LIMITS, STORE_NAME } = require("../utils/constants");
+const {
+  ITEM_LIMITS,
+  STORE_NAME,
+  CURRENCIES,
+  DEFAULT_CURRENCY,
+} = require("../utils/constants");
 const { roundMoney } = require("../utils/shipping");
 
 // GET /api/store-settings (super_admin): the store's settings
 exports.getStoreSettings = async (req, res, next) => {
   try {
     const settings = await StoreSettings.findOne({ key: "main" })
-      .select("storeName whatsappNumber shippingFeePerPackage updatedAt updatedBy")
+      .select("storeName currency whatsappNumber shippingFeePerPackage updatedAt updatedBy")
       .populate("updatedBy", "fullName")
       .lean();
 
@@ -15,6 +20,7 @@ exports.getStoreSettings = async (req, res, next) => {
       success: true,
       data: {
         storeName: settings?.storeName || STORE_NAME.DEFAULT,
+        currency: settings?.currency || DEFAULT_CURRENCY,
         whatsappNumber: settings?.whatsappNumber || null,
         shippingFeePerPackage: settings?.shippingFeePerPackage ?? 0,
         updatedAt: settings?.updatedAt || null,
@@ -27,7 +33,8 @@ exports.getStoreSettings = async (req, res, next) => {
 };
 
 // GET /api/store-settings/public (everyone): the store's name (home page
-// title and browser tab), the store's WhatsApp number,
+// title and browser tab), the currency (the sign next to prices),
+// the store's WhatsApp number,
 // for the "Contact support" part of the site, and the shipping fee per
 // package, for the cart total. None of them is secret: customers see the number
 // in the WhatsApp link after buying, and the fee in their order.
@@ -35,13 +42,14 @@ exports.getStoreSettings = async (req, res, next) => {
 exports.getPublicStoreSettings = async (req, res, next) => {
   try {
     const settings = await StoreSettings.findOne({ key: "main" })
-      .select("storeName whatsappNumber shippingFeePerPackage")
+      .select("storeName currency whatsappNumber shippingFeePerPackage")
       .lean();
 
     res.status(200).json({
       success: true,
       data: {
         storeName: settings?.storeName || STORE_NAME.DEFAULT,
+        currency: settings?.currency || DEFAULT_CURRENCY,
         whatsappNumber: settings?.whatsappNumber || null,
         shippingFeePerPackage: settings?.shippingFeePerPackage ?? 0,
       },
@@ -70,7 +78,7 @@ function cleanStoreName(value) {
 }
 
 // PUT /api/store-settings (super_admin): save the store's settings
-// Body: { "storeName": "Bravoo Home", "whatsappNumber": "+970599123456", "shippingFeePerPackage": 20 }
+// Body: { "storeName": "Bravoo Home", "currency": "ILS", "whatsappNumber": "+970599123456", "shippingFeePerPackage": 20 }
 // Each field is optional; a field not sent keeps its old value.
 // The number can be changed, but not removed: with no number, all purchases stop.
 exports.updateStoreSettings = async (req, res, next) => {
@@ -79,11 +87,12 @@ exports.updateStoreSettings = async (req, res, next) => {
     const hasPhone = body.whatsappNumber !== undefined;
     const hasFee = body.shippingFeePerPackage !== undefined;
     const hasName = body.storeName !== undefined;
+    const hasCurrency = body.currency !== undefined;
 
     const $set = { updatedBy: req.admin._id };
 
     // Nothing to save, or a bad number → the same answer as before
-    if (hasPhone || (!hasFee && !hasName)) {
+    if (hasPhone || (!hasFee && !hasName && !hasCurrency)) {
       const whatsappNumber = normalizePhone(body.whatsappNumber);
       if (!whatsappNumber) {
         return res.status(400).json({
@@ -119,6 +128,18 @@ exports.updateStoreSettings = async (req, res, next) => {
       $set.storeName = storeName;
     }
 
+    if (hasCurrency) {
+      const found = CURRENCIES.find((c) => c.value === body.currency);
+      if (!found) {
+        return res.status(400).json({
+          success: false,
+          code: "INVALID_CURRENCY",
+          message: `العملة غير مدعومة (المسموح: ${CURRENCIES.map((c) => c.value).join("، ")})`,
+        });
+      }
+      $set.currency = found.value;
+    }
+
     const settings = await StoreSettings.findOneAndUpdate(
       { key: "main" },
       { $set },
@@ -130,6 +151,7 @@ exports.updateStoreSettings = async (req, res, next) => {
       message: "تم حفظ إعدادات المتجر",
       data: {
         storeName: settings.storeName || STORE_NAME.DEFAULT,
+        currency: settings.currency || DEFAULT_CURRENCY,
         whatsappNumber: settings.whatsappNumber || null,
         shippingFeePerPackage: settings.shippingFeePerPackage ?? 0,
         updatedAt: settings.updatedAt,

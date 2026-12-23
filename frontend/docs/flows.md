@@ -111,6 +111,13 @@ There is **no login and no token**. The browser keeps a small list of the custom
 
 > The link preview (WhatsApp, Facebook…) keeps the fixed name in `index.html`, because preview apps don't run JavaScript.
 
+**Currency** (the second card, `CurrencyCard.jsx`):
+
+1. It shows the current currency (₪ shekel until one is saved).
+2. A list like the regions list: ₪ shekel, JD Jordanian dinar, $ US dollar, € euro (`CURRENCIES` in `utils/constants.js`). **Save currency** stays disabled while the current one is chosen.
+3. A warning says prices are **not converted**: only the sign changes, so change the product prices and the shipping fee yourself. Old orders show the new sign too.
+4. **Save currency** asks first with the confirm dialog, then `saveCurrency()` sends `PUT /api/store-settings`. `formatPrice()` uses the new sign right away (`setCurrency()` in `utils/formatPrice.js`), and `App` renders the pages again.
+
 ---
 
 ## 🖼️ Product Images (add / edit product)

@@ -67,11 +67,12 @@ describe("Store settings (WhatsApp number)", () => {
     expect(saved.whatsappNumber).toBe("+970599111222");
   });
 
-  it("GET /public gives everyone only the store name, the WhatsApp number and the shipping fee", async () => {
+  it("GET /public gives everyone only the store name, the currency, the WhatsApp number and the shipping fee", async () => {
     const empty = await request(app).get(`${URL}/public`);
     expect(empty.status).toBe(200);
     expect(empty.body.data).toEqual({
       storeName: "Bravoo Home",
+      currency: "ILS",
       whatsappNumber: null,
       shippingFeePerPackage: 0,
     });
@@ -88,6 +89,7 @@ describe("Store settings (WhatsApp number)", () => {
     // nothing else (no updatedBy, no dates)
     expect(res.body.data).toEqual({
       storeName: "Bravoo Home",
+      currency: "ILS",
       whatsappNumber: "+970599111222",
       shippingFeePerPackage: 0,
     });
@@ -196,5 +198,72 @@ describe("Store settings: the store name", () => {
     expect(decodeURIComponent(res.body.data.whatsappUrl)).toContain(
       "تأكيد طلب من بيت برافو",
     );
+  });
+});
+
+describe("Store settings: the currency", () => {
+  const put = (token, body) =>
+    request(app).put(URL).set("Authorization", `Bearer ${token}`).send(body);
+
+  it("is the shekel (ILS) until one is saved", async () => {
+    const { token } = await createTestAdmin("super_admin");
+
+    const get = await request(app)
+      .get(URL)
+      .set("Authorization", `Bearer ${token}`);
+    expect(get.body.data.currency).toBe("ILS");
+
+    const pub = await request(app).get(`${URL}/public`);
+    expect(pub.body.data.currency).toBe("ILS");
+  });
+
+  it("super_admin saves a currency from the list; the other settings are kept", async () => {
+    const { token } = await createTestAdmin("super_admin");
+    await StoreSettings.create({
+      key: "main",
+      storeName: "My Store",
+      whatsappNumber: "+970599111222",
+      shippingFeePerPackage: 20,
+    });
+
+    for (const currency of ["JOD", "USD", "EUR", "ILS"]) {
+      const res = await put(token, { currency });
+      expect(res.status).toBe(200);
+      expect(res.body.data).toMatchObject({
+        currency,
+        storeName: "My Store",
+        whatsappNumber: "+970599111222",
+        shippingFeePerPackage: 20,
+      });
+    }
+
+    await put(token, { currency: "USD" });
+    const pub = await request(app).get(`${URL}/public`);
+    expect(pub.body.data.currency).toBe("USD");
+  });
+
+  it("refuses a currency not in the list, and changes nothing", async () => {
+    const { token } = await createTestAdmin("super_admin");
+    await StoreSettings.create({ key: "main", currency: "JOD" });
+
+    const bad = ["", "usd", "GBP", "₪", 1, null, { $ne: "" }, ["USD"]];
+    for (const currency of bad) {
+      const res = await put(token, { currency, storeName: "New Name" });
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe("INVALID_CURRENCY");
+    }
+
+    const saved = await StoreSettings.findOne({ key: "main" }).lean();
+    expect(saved.currency).toBe("JOD");
+    expect(saved.storeName).toBeUndefined();
+  });
+
+  it("admin and moderator can't change it", async () => {
+    for (const role of ["admin", "moderator"]) {
+      const { token } = await createTestAdmin(role);
+      const res = await put(token, { currency: "USD" });
+      expect(res.status).toBe(403);
+    }
+    expect(await StoreSettings.countDocuments()).toBe(0);
   });
 });

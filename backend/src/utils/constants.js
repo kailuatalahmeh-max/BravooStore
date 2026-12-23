@@ -35,6 +35,17 @@ const STORE_NAME = {
   MAX_LENGTH: 50,
 };
 
+// The store's currency (Store settings): only the sign shown next to prices.
+// Changing it does not convert any price. Same list in the frontend
+// (CURRENCIES in src/utils/constants.js, names in src/i18n currencies.*)
+const CURRENCIES = [
+  { value: "ILS", symbol: "₪" },
+  { value: "JOD", symbol: "JD" },
+  { value: "USD", symbol: "$" },
+  { value: "EUR", symbol: "€" },
+];
+const DEFAULT_CURRENCY = "ILS";
+
 const REGIONS = [
   { value: "hebron", label: "الخليل" },
   { value: "dura", label: "دورا" },
@@ -64,6 +75,8 @@ module.exports = {
   COUNTRY_CODES,
   ITEM_LIMITS,
   STORE_NAME,
+  CURRENCIES,
+  DEFAULT_CURRENCY,
   REGIONS,
   ALLOWED_TYPES,
   MAX_SIZE,

@@ -12,7 +12,7 @@ Main features:
 - Shopping cart without login (uses a `guestId` saved in the browser).
 - Direct purchase and cart purchase, with order confirmation on WhatsApp. The cart and checkout show the packages and the shipping fee.
 - "My orders" page: the orders saved on this device, always with fresh data (by confirmation code + phone, no login).
-- Admin dashboard: products (with options, variants, variant photos and pieces per package), orders, admin accounts, analytics (with views, orders, units sold and conversion rate per product), and store settings (store name, WhatsApp number, shipping fee). The saved store name shows in the home page title and the browser tab.
+- Admin dashboard: products (with options, variants, variant photos and pieces per package), orders, admin accounts, analytics (with views, orders, units sold and conversion rate per product), and store settings (store name, currency, WhatsApp number, shipping fee). The saved store name shows in the home page title and the browser tab, and the currency sign next to every price (`formatPrice`).
 - Product images: upload from the device to **Cloudinary** (📤), or paste a link. Each image shows under its link.
 - Pages protected by role (`admin`, `moderator`, `super_admin`).
 - Two languages: **Arabic** (default, right-to-left) and **English** (left-to-right), with a switch button on every page.
@@ -90,8 +90,8 @@ frontend/
 | `useCartStore.js`  | Cart: create `guestId`, add, remove, change quantity         |
 | `useOrderStore.js` | Purchases, tracking one order (`trackOrder`), the saved orders (`fetchSavedOrders`, remove, clear all), cancel (`cancelOrder`) |
 | `useAuthStore.js`  | Admin login state (token, role, admin ID)                    |
-| `useAdminStore.js` | Admin actions: products, orders (and manual confirm), admins, analytics (`getAnalyticsData`, `getProductStats`), store settings (`getStoreSettings`, `saveStoreName`, `saveStoreWhatsApp`, `saveShippingFee`) |
-| `usePublicSettingsStore.js` | The public store settings (`GET /api/store-settings/public`), loaded once per visit: the store name and the shipping fee |
+| `useAdminStore.js` | Admin actions: products, orders (and manual confirm), admins, analytics (`getAnalyticsData`, `getProductStats`), store settings (`getStoreSettings`, `saveStoreName`, `saveCurrency`, `saveStoreWhatsApp`, `saveShippingFee`) |
+| `usePublicSettingsStore.js` | The public store settings (`GET /api/store-settings/public`), loaded once per visit: the store name, the currency and the shipping fee |
 | `useConfirmStore.js` | `confirmDialog()`: the site's confirm popup (instead of `window.confirm`) |
 | `useUploadStore.js` | `getSignature()`: gets a Cloudinary upload signature from the backend (admin token) |
 
@@ -172,7 +172,7 @@ The app runs at `http://localhost:5173` (Vite default).
 | `/admin/management`          | Admin management         | `super_admin`                      |
 | `/admin/admins-management`   | Admin accounts           | `super_admin`                      |
 | `/admin/analytics`           | Analytics (and product stats) | `super_admin`                 |
-| `/admin/store-settings`      | Store settings (store name, WhatsApp number, shipping fee) | `super_admin` |
+| `/admin/store-settings`      | Store settings (store name, currency, WhatsApp number, shipping fee) | `super_admin` |
 | `*`                          | Not found (404)          | Everyone                           |
 
 ---

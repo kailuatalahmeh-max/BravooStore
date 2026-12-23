@@ -34,6 +34,16 @@ export const ITEM_LIMITS = {
   MAX_UNITS_PER_PACKAGE: 100, // نفس الحد في الـ backend
 };
 
+// عملة المتجر: نفس CURRENCIES في الـ backend؛ الأسماء في src/i18n (currencies.*)
+// فقط الرمز بجانب الأسعار يتغير، الأسعار لا تُحوَّل
+export const CURRENCIES = [
+  { value: "ILS", symbol: "₪", labelKey: "currencies.ILS" },
+  { value: "JOD", symbol: "JD", labelKey: "currencies.JOD" },
+  { value: "USD", symbol: "$", labelKey: "currencies.USD" },
+  { value: "EUR", symbol: "€", labelKey: "currencies.EUR" },
+];
+export const DEFAULT_CURRENCY = "ILS";
+
 // نفس قيم REGIONS في الـ backend؛ الأسماء في src/i18n (regions.*)
 export const REGIONS = [
   "hebron",

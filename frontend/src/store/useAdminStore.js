@@ -5,6 +5,7 @@ import i18n from "../i18n";
 import { confirmDialog } from "./useConfirmStore";
 import { formatPrice } from "../utils/formatPrice";
 import { usePublicSettingsStore } from "./usePublicSettingsStore";
+import { CURRENCIES } from "../utils/constants";
 const apiUrl = import.meta.env.VITE_API_URL;
 
 // With variants the server works out the price and stock from them,
@@ -28,7 +29,7 @@ export const useAdminStore = create((set, get) => ({
   productStats: null,
   productStatsLoading: false,
   // إعدادات المتجر (super_admin فقط):
-  // { storeName, whatsappNumber, shippingFeePerPackage, updatedAt, updatedBy }
+  // { storeName, currency, whatsappNumber, shippingFeePerPackage, updatedAt, updatedBy }
   storeSettings: null,
   storeSettingsLoading: false,
 
@@ -92,6 +93,37 @@ export const useAdminStore = create((set, get) => ({
           // The home page and the browser tab change right away
           usePublicSettingsStore.getState().setStoreName(data?.storeName || null);
           toast.success(i18n.t("storeSettings.nameSaved"));
+          saved = true;
+        } catch (err) {
+          toast.error(err.response?.data?.message || i18n.t("common.errorGeneric"));
+        }
+      },
+    });
+    return saved;
+  },
+
+  // PUT /api/store-settings { currency } after the confirm dialog.
+  // Returns true when it was saved
+  saveCurrency: async (currency) => {
+    let saved = false;
+    const found = CURRENCIES.find((c) => c.value === currency);
+    await confirmDialog({
+      title: i18n.t("storeSettings.confirmCurrencyTitle"),
+      message: i18n.t("storeSettings.confirmCurrencyMessage", {
+        currency: found ? `${found.symbol} ${i18n.t(found.labelKey)}` : currency,
+      }),
+      confirmText: i18n.t("storeSettings.saveCurrency"),
+      variant: "primary",
+      onConfirm: async () => {
+        try {
+          const response = await axiosAdmin.put(`${apiUrl}/api/store-settings`, {
+            currency,
+          });
+          const data = response.data?.data || null;
+          // Change the sign first, so the page shows the new one at once
+          usePublicSettingsStore.getState().setStoreCurrency(data?.currency || currency);
+          set({ storeSettings: data });
+          toast.success(i18n.t("storeSettings.currencySaved"));
           saved = true;
         } catch (err) {
           toast.error(err.response?.data?.message || i18n.t("common.errorGeneric"));

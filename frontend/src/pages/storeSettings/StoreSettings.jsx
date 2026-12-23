@@ -8,6 +8,7 @@ import { COUNTRY_CODES } from "../../utils/constants";
 import { getDateLocale } from "../../i18n";
 import ShippingFeeCard from "./ShippingFeeCard";
 import StoreNameCard from "./StoreNameCard";
+import CurrencyCard from "./CurrencyCard";
 
 // نفس تنظيف الباك إند: نحذف المسافات و - والأقواس والنقاط، وصفراً واحداً في البداية
 function cleanLocal(input) {
@@ -15,7 +16,7 @@ function cleanLocal(input) {
 }
 
 /*
-  إعدادات المتجر (super_admin فقط): اسم المتجر، رقم واتساب المتجر، ورسوم الشحن لكل طرد.
+  إعدادات المتجر (super_admin فقط): اسم المتجر، العملة، رقم واتساب المتجر، ورسوم الشحن لكل طرد.
   الزبائن يرسلون رمز تأكيد الطلب لهذا الرقم، وبدونه الشراء متوقف.
   الباك إند: GET / PUT /api/store-settings
 */
@@ -74,6 +75,8 @@ export default function StoreSettings() {
       </header>
 
       <StoreNameCard storeSettings={storeSettings} />
+
+      <CurrencyCard storeSettings={storeSettings} />
 
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>💬 {t("storeSettings.whatsappTitle")}</h2>

@@ -1,6 +1,11 @@
 const mongoose = require("mongoose");
 const { normalizePhone } = require("../utils/phone");
-const { ITEM_LIMITS, STORE_NAME } = require("../utils/constants");
+const {
+  ITEM_LIMITS,
+  STORE_NAME,
+  CURRENCIES,
+  DEFAULT_CURRENCY,
+} = require("../utils/constants");
 
 const StoreSettingsSchema = new mongoose.Schema(
   {
@@ -30,6 +35,13 @@ const StoreSettingsSchema = new mongoose.Schema(
       trim: true,
       minlength: STORE_NAME.MIN_LENGTH,
       maxlength: STORE_NAME.MAX_LENGTH,
+    },
+
+    // عملة المتجر (فقط الرمز بجانب الأسعار، لا يحوّل الأسعار)
+    currency: {
+      type: String,
+      enum: CURRENCIES.map((c) => c.value),
+      default: DEFAULT_CURRENCY,
     },
 
     // رسوم الشحن لكل طرد (الطلب يدفع: عدد الطرود × هذا المبلغ). 0 = شحن مجاني

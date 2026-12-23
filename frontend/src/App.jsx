@@ -4,6 +4,7 @@ import { Route, Routes } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { useCartStore } from "./store/useCartStore";
 import { useStoreName } from "./hooks/useStoreName";
+import { usePublicSettingsStore } from "./store/usePublicSettingsStore";
 import Home from "./pages/home/Home";
 import AddItemData from "./pages/addItemData/AddItemData";
 import ItemDetails from "./pages/itemDetails/ItemDetails";
@@ -25,6 +26,9 @@ function App() {
   const initGuestId = useCartStore((state) => state.initGuestId);
   const getData = useCartStore((state) => state.getCartData);
   const storeName = useStoreName();
+  // formatPrice() reads the currency; when it loads or changes, App
+  // renders again, and so do all the pages (none of them is memo)
+  usePublicSettingsStore((state) => state.currency);
 
   // The browser tab shows the store name from Store settings
   // (index.html has the default, for link previews)

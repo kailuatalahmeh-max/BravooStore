@@ -181,6 +181,7 @@ describe("Shipping: the store's fee per package", () => {
     const pub = await request(app).get(`${URL}/public`);
     expect(pub.body.data).toEqual({
       storeName: "Bravoo Home",
+      currency: "ILS",
       whatsappNumber: STORE_WHATSAPP,
       shippingFeePerPackage: 12.5,
     });

@@ -28,6 +28,12 @@
     "palestine": "Palestine",
     "israel": "Israel"
   },
+  "currencies": {
+    "ILS": "Shekel",
+    "JOD": "Jordanian dinar",
+    "USD": "US dollar",
+    "EUR": "Euro"
+  },
   "regions": {
     "hebron": "Hebron",
     "dura": "Dura",
@@ -389,7 +395,16 @@
     "saveName": "Save name",
     "nameSaved": "The store name was saved",
     "confirmNameTitle": "Save the store name?",
-    "confirmNameMessage": "From now on, customers will see the store name \"{{name}}\"."
+    "confirmNameMessage": "From now on, customers will see the store name \"{{name}}\".",
+    "currencyTitle": "Store currency",
+    "currencyText": "The sign shown next to every price on the site.",
+    "currentCurrency": "Current currency",
+    "newCurrency": "Choose the currency",
+    "currencyWarning": "Prices are not converted: only the sign changes. Change the product prices and the shipping fee yourself. Old orders will show the new sign too.",
+    "saveCurrency": "Save currency",
+    "currencySaved": "The store currency was saved",
+    "confirmCurrencyTitle": "Change the store currency?",
+    "confirmCurrencyMessage": "All prices will show in {{currency}}. The numbers don't change: change the product prices and the shipping fee yourself."
   },
   "analytics": {
     "title": "General Analytics",
