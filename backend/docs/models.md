@@ -73,6 +73,7 @@ The cart is deleted automatically **7 days** after its last update (TTL index on
 | `packages`     | `Number` | Required, at least `1` (see [Shipping](api.md#shipping))         |
 | `shippingFee`  | `Number` | Required. `packages × the store's fee per package`               |
 | `totalPrice`   | `Number` | Required. `itemsTotal + shippingFee`                             |
+| `currency`     | `String` | The store currency when the order was made (`ILS`, `JOD`, `USD`, `EUR`). Orders made before have none: they were in `ILS` |
 | `status`       | `String` | `Pending` (default) / `Accepted` / `Delivered` / `Cancelled`     |
 | `confirmation` | `Object` | WhatsApp confirmation (see below). Old orders do not have it     |
 | `cancelledAt`  | `Date`   | When the order was cancelled (optional)                          |

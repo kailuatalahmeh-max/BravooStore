@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { ITEM_LIMITS } = require("../utils/constants");
+const { ITEM_LIMITS, CURRENCIES } = require("../utils/constants");
 
 const ConfirmationSchema = new mongoose.Schema(
   {
@@ -52,6 +52,10 @@ const OrderSchema = new mongoose.Schema(
     packages: { type: Number, required: true, min: 1 },
     shippingFee: { type: Number, required: true, min: 0 },
     totalPrice: { type: Number, required: true },
+    // The store currency when the order was made (Store settings), so the
+    // order keeps its sign if the store currency changes later.
+    // Orders made before this was added have none: they were in ILS.
+    currency: { type: String, enum: CURRENCIES.map((c) => c.value) },
 
     status: {
       type: String,

@@ -6,7 +6,7 @@ import styles from "./TrackOrder.module.css";
 import { useOrderStore } from "../../store/useOrderStore";
 import { COUNTRY_CODES } from "../../utils/constants";
 import { getDateLocale } from "../../i18n";
-import { formatPrice } from "../../utils/formatPrice";
+import { formatPrice, orderCurrency } from "../../utils/formatPrice";
 import OrderShipping from "../orderShipping/OrderShipping";
 import { getSavedOrders, saveOrder } from "../../utils/savedOrders";
 
@@ -151,7 +151,7 @@ export default function TrackOrder({ handleClose }) {
             <OrderShipping order={order} className={styles.shippingLine} />
             <div className={`${styles.resultRow} ${styles.totalRow}`}>
               <span>{t("myOrders.totalAmount")}</span>
-              <strong>{formatPrice(order.totalPrice)}</strong>
+              <strong>{formatPrice(order.totalPrice, orderCurrency(order))}</strong>
             </div>
           </div>
 

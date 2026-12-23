@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAdminStore } from "../../store/useAdminStore";
 import styles from "./AdminAnalytics.module.css";
 import Loading from "../../components/loading/Loading";
-import { formatPrice } from "../../utils/formatPrice";
+import { formatPrice, formatTotals } from "../../utils/formatPrice";
 import ProductStatsPanel from "./ProductStatsPanel";
 
 export default function AdminAnalytics() {
@@ -19,7 +19,10 @@ export default function AdminAnalytics() {
     getAnalyticsData();
   }, [getAnalyticsData]);
 
-  const totalRevenue = analyticsData?.totalRevenue || 0;
+  // One total per currency (orders keep the currency they were made in)
+  const revenue = analyticsData?.revenueByCurrency
+    ? formatTotals(analyticsData.revenueByCurrency)
+    : formatPrice(analyticsData?.totalRevenue || 0);
   const totalOrders = analyticsData?.totalOrders || 0;
   const totalItems = analyticsData?.totalItems || 0;
   const activeCarts = analyticsData?.activeCarts || 0;
@@ -59,7 +62,7 @@ export default function AdminAnalytics() {
       <section className={styles.kpiGrid}>
         <div className={`${styles.kpiCard} ${styles.revenueBorder}`}>
           <span className={styles.kpiLabel}>{t("analytics.revenue")}</span>
-          <span className={styles.kpiValue}>{formatPrice(totalRevenue)}</span>
+          <span className={styles.kpiValue}>{revenue}</span>
         </div>
 
         <div className={`${styles.kpiCard} ${styles.ordersBorder}`}>

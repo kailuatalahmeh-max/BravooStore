@@ -119,6 +119,7 @@ exports.directPurchase = async (req, res, next) => {
         region: region,
         items: orderItems,
         ...orderTotals(orderItems, req.shippingFeePerPackage),
+        currency: req.storeCurrency,
         salesCounted: true, // takeStockQuery added it to soldCount
         confirmation: confirmation,
       });
@@ -206,6 +207,7 @@ exports.cartPurchase = async (req, res, next) => {
       phoneNumber: `${countryCode}${phoneNumber}`,
       region: region,
       items: [],
+      currency: req.storeCurrency,
     };
 
     for (const item of cart.items) {

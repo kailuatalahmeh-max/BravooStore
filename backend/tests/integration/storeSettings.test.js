@@ -3,6 +3,8 @@ const request = require("supertest");
 
 const { connectTestDB, disconnectTestDB } = require("../setup/db");
 const StoreSettings = require("../../src/models/StoreSettings");
+const Order = require("../../src/models/Order");
+const Cart = require("../../src/models/Cart");
 const { createTestAdmin } = require("../helpers/createTestAdmin");
 const { addTestItem } = require("../helpers/addTestItem");
 const { createTestOrder } = require("../fixtures/orderData");
@@ -202,6 +204,9 @@ describe("Store settings: the store name", () => {
 });
 
 describe("Store settings: the currency", () => {
+  // orders from other tests would hit the 3 waiting orders per phone limit
+  beforeEach(() => Order.deleteMany({}));
+
   const put = (token, body) =>
     request(app).put(URL).set("Authorization", `Bearer ${token}`).send(body);
 
@@ -256,6 +261,74 @@ describe("Store settings: the currency", () => {
     const saved = await StoreSettings.findOne({ key: "main" }).lean();
     expect(saved.currency).toBe("JOD");
     expect(saved.storeName).toBeUndefined();
+  });
+
+  it("a new order saves the store currency; changing it later keeps the old orders", async () => {
+    const { token } = await createTestAdmin("super_admin");
+    await put(token, { whatsappNumber: "+970599000000" }); // no currency saved → ILS
+    const { testItem } = await addTestItem();
+    const buy = () =>
+      request(app).post("/api/orders").send(createTestOrder(testItem._id));
+
+    const first = await buy();
+    expect(first.status).toBe(201);
+
+    await put(token, { currency: "USD" });
+    const second = await buy();
+    expect(second.status).toBe(201);
+
+    // the cart checkout saves it too
+    const guestId = require("crypto").randomUUID();
+    await Cart.create({ guestId, items: [{ itemId: testItem._id, quantity: 1 }] });
+    const fromCart = await request(app)
+      .post(`/api/carts/${guestId}/checkout`)
+      .send({ purchaseDetails: createTestOrder().purchaseDetails });
+    expect(fromCart.status).toBe(201);
+
+    await put(token, { currency: "EUR" });
+
+    const saved = async (res) => (await Order.findById(res.body.data.orderId).lean()).currency;
+    expect(await saved(first)).toBe("ILS");
+    expect(await saved(second)).toBe("USD");
+    expect(await saved(fromCart)).toBe("USD");
+
+    // the customer sees the order's own currency when tracking it
+    const order = await Order.findById(second.body.data.orderId).lean();
+    const track = await request(app)
+      .post("/api/orders/track")
+      .send({ code: order.confirmation.code, phoneNumber: order.phoneNumber });
+    expect(track.status).toBe(200);
+    expect(track.body.data.currency).toBe("USD");
+  });
+
+  it("the dashboard revenue has one total per currency (old orders count as ILS)", async () => {
+    const { token } = await createTestAdmin("super_admin");
+    await put(token, { whatsappNumber: "+970599000000", currency: "USD" });
+    const { testItem } = await addTestItem(); // price 50
+    expect((await request(app).post("/api/orders").send(createTestOrder(testItem._id))).status).toBe(201);
+    // an order saved before orders had a currency
+    await Order.collection.insertOne({
+      customerName: "قديم",
+      phoneNumber: "+970599123456",
+      region: "hebron",
+      items: [{ itemName: "x", itemPrice: 50, quantity: 1, itemId: testItem._id }],
+      itemsTotal: 50,
+      totalPrice: 50,
+      status: "Delivered",
+      createdAt: new Date(),
+    });
+
+    const res = await request(app)
+      .get("/api/dashboard/analytics")
+      .set("Authorization", `Bearer ${token}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.revenueByCurrency).toEqual(
+      expect.arrayContaining([
+        { currency: "USD", total: expect.any(Number) },
+        { currency: "ILS", total: 50 },
+      ]),
+    );
+    expect(res.body.data.revenueByCurrency).toHaveLength(2);
   });
 
   it("admin and moderator can't change it", async () => {

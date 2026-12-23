@@ -115,7 +115,7 @@ There is **no login and no token**. The browser keeps a small list of the custom
 
 1. It shows the current currency (₪ shekel until one is saved).
 2. A list like the regions list: ₪ shekel, JD Jordanian dinar, $ US dollar, € euro (`CURRENCIES` in `utils/constants.js`). **Save currency** stays disabled while the current one is chosen.
-3. A warning says prices are **not converted**: only the sign changes, so change the product prices and the shipping fee yourself. Old orders show the new sign too.
+3. A warning says prices are **not converted**: only the sign changes, so change the product prices and the shipping fee yourself. Orders already made keep their own currency: each order saves it, and the order pages show it (`formatPrice(price, orderCurrency(order))`). Totals of many orders ("My orders", the dashboard revenue) add each currency on its own, like `500.00 ₪ + 20.00 $` (`formatTotals`).
 4. **Save currency** asks first with the confirm dialog, then `saveCurrency()` sends `PUT /api/store-settings`. `formatPrice()` uses the new sign right away (`setCurrency()` in `utils/formatPrice.js`), and `App` renders the pages again.
 
 ---

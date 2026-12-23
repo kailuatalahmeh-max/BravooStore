@@ -5,7 +5,7 @@ import styles from "./AdminOrders.module.css";
 import { useEffect } from "react";
 import { useAdminStore } from "../../store/useAdminStore";
 import { getDateLocale } from "../../i18n";
-import { formatPrice } from "../../utils/formatPrice";
+import { formatPrice, orderCurrency } from "../../utils/formatPrice";
 import OrderShipping from "../../components/orderShipping/OrderShipping";
 import { ORDER_TRANSITIONS } from "../../utils/constants";
 
@@ -218,7 +218,7 @@ export default function AdminOrders() {
                         {t("adminOrders.qty", { count: item.quantity })}
                       </span>
                       <span className={styles.itemPrice}>
-                        {formatPrice(item.itemPrice * item.quantity)}
+                        {formatPrice(item.itemPrice * item.quantity, orderCurrency(order))}
                       </span>
                     </li>
                   ))}
@@ -230,7 +230,9 @@ export default function AdminOrders() {
                   {t("adminOrders.total")}
                   <OrderShipping order={order} className={styles.shippingLine} />
                 </span>
-                <span className={styles.totalPrice}>{formatPrice(order.totalPrice)}</span>
+                <span className={styles.totalPrice}>
+                  {formatPrice(order.totalPrice, orderCurrency(order))}
+                </span>
               </div>
             </div>
           ))

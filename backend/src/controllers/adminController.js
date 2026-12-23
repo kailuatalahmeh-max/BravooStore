@@ -4,6 +4,7 @@ const Admin = require("../models/Admin");
 const Order = require("../models/Order");
 const Item = require("../models/Item");
 const Cart = require("../models/Cart");
+const { DEFAULT_CURRENCY } = require("../utils/constants");
 
 exports.createAdmin = async (req, res, next) => {
   try {
@@ -154,6 +155,19 @@ exports.getAnalytics = async (req, res, next) => {
       },
     ]);
 
+    // The same revenue, one total per currency (orders keep the store
+    // currency they were made in; old orders without one were in ILS)
+    const revenueGroups = await Order.aggregate([
+      { $match: { createdAt: { $gte: sevenDaysAgo } } },
+      {
+        $group: {
+          _id: { $ifNull: ["$currency", DEFAULT_CURRENCY] },
+          total: { $sum: { $ifNull: ["$itemsTotal", "$totalPrice"] } },
+        },
+      },
+      { $sort: { total: -1 } },
+    ]);
+
     const statusGroup = await Order.aggregate([
       { $match: { createdAt: { $gte: sevenDaysAgo } } },
       {
@@ -211,7 +225,12 @@ exports.getAnalytics = async (req, res, next) => {
     res.json({
       success: true,
       data: {
+        // All currencies added together: use revenueByCurrency to show it
         totalRevenue: salesStats[0]?.totalRevenue || 0,
+        revenueByCurrency: revenueGroups.map((g) => ({
+          currency: g._id,
+          total: g.total,
+        })),
         totalOrders: salesStats[0]?.totalOrders || 0,
         totalItems,
         activeCarts,

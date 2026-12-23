@@ -6,7 +6,7 @@ import styles from "./MyOrders.module.css";
 import { useOrderStore } from "../../store/useOrderStore";
 import { useNavigate } from "react-router-dom";
 import { getDateLocale } from "../../i18n";
-import { formatPrice } from "../../utils/formatPrice";
+import { formatPrice, formatTotals, orderCurrency } from "../../utils/formatPrice";
 import OrderShipping from "../../components/orderShipping/OrderShipping";
 import { getSavedOrders } from "../../utils/savedOrders";
 
@@ -85,13 +85,12 @@ export default function MyOrders() {
     return !statusFilter || entry.order.status === statusFilter;
   });
 
-  // الطلبات الملغية لا تدخل في الإجمالي
-  const totalPrice = visible.reduce(
-    (sum, entry) =>
-      entry.status === "found" && entry.order.status !== "Cancelled"
-        ? sum + entry.order.totalPrice
-        : sum,
-    0,
+  // الطلبات الملغية لا تدخل في الإجمالي.
+  // كل طلب بعملته: مجموع لكل عملة ("100.00 ₪ + 5.00 $")
+  const totalPrice = formatTotals(
+    visible
+      .filter((e) => e.status === "found" && e.order.status !== "Cancelled")
+      .map((e) => ({ currency: orderCurrency(e.order), total: e.order.totalPrice })),
   );
 
   // لا يوجد أي طلب محفوظ في هذا المتصفح
@@ -253,7 +252,7 @@ export default function MyOrders() {
                   </ul>
                   <OrderShipping order={order} className={styles.shippingLine} />
                   <span className={styles.orderPrice}>
-                    {formatPrice(order.totalPrice)}
+                    {formatPrice(order.totalPrice, orderCurrency(order))}
                   </span>
 
                   {/* الإلغاء فقط قبل أن يقبل المتجر الطلب */}
@@ -281,7 +280,7 @@ export default function MyOrders() {
               <span className={styles.totalLabel}>
                 {t("myOrders.totalAmount")}
               </span>
-              <span className={styles.totalPrice}>{formatPrice(totalPrice)}</span>
+              <span className={styles.totalPrice}>{totalPrice}</span>
             </div>
 
             <button

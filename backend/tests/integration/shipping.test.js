@@ -328,5 +328,7 @@ describe("Shipping: orders", () => {
     expect(res.status).toBe(200);
     // 500 (not 500 + 20 shipping) + 100 from the old order
     expect(res.body.data.totalRevenue).toBe(600);
+    // both are in shekels: the new order saved ILS, the old one has none
+    expect(res.body.data.revenueByCurrency).toEqual([{ currency: "ILS", total: 600 }]);
   });
 });

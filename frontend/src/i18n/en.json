@@ -400,7 +400,7 @@
     "currencyText": "The sign shown next to every price on the site.",
     "currentCurrency": "Current currency",
     "newCurrency": "Choose the currency",
-    "currencyWarning": "Prices are not converted: only the sign changes. Change the product prices and the shipping fee yourself. Old orders will show the new sign too.",
+    "currencyWarning": "Prices are not converted: only the sign changes. Change the product prices and the shipping fee yourself. Orders already made keep their own currency.",
     "saveCurrency": "Save currency",
     "currencySaved": "The store currency was saved",
     "confirmCurrencyTitle": "Change the store currency?",

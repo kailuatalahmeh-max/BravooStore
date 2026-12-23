@@ -73,6 +73,7 @@
 | `packages`     | `Number` | مطلوب، `1` على الأقل (انظر [الشحن](api.md#الشحن))                           |
 | `shippingFee`  | `Number` | مطلوب. `packages × رسوم المتجر لكل طرد`                                     |
 | `totalPrice`   | `Number` | مطلوب. `itemsTotal + shippingFee`                                          |
+| `currency`     | `String` | عملة المتجر عند إنشاء الطلب (`ILS`، `JOD`، `USD`، `EUR`). الطلبات الأقدم بدونها: كانت بـ `ILS` |
 | `status`       | `String` | `Pending` (الافتراضي) / `Accepted` / `Delivered` / `Cancelled`             |
 | `confirmation` | `Object` | تأكيد واتساب (انظر بالأسفل). الطلبات القديمة لا تحتوي عليه                 |
 | `cancelledAt`  | `Date`   | وقت إلغاء الطلب (اختياري)                                                  |

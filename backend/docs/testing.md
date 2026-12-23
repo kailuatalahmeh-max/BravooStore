@@ -33,12 +33,12 @@ Tests use **[mongodb-memory-server](https://github.com/typegoose/mongodb-memory-
 | `integration/shipping.test.js` | 14 |
 | `integration/productStats.test.js` | 13 |
 | `integration/upload.test.js` | 8 |
-| `integration/storeSettings.test.js` | 15 |
+| `integration/storeSettings.test.js` | 17 |
 | `integration/auth.test.js` | 3 |
 | `integration/health.test.js` | 2 |
 | `integration/cart.test.js` | 1 |
 | `unit/trustProxy.test.js` | 4 |
-| **Total** | **139** |
+| **Total** | **141** |
 
 - **`items.test.js`**: Get products, add and edit by an admin, reject missing or invalid tokens, reject disabled admins, reject invalid data (negative price, `javascript:` links), invalid or missing IDs
   - **Description:** saved trimmed with its line breaks, optional, up to 500 characters; a longer one, an object, an array or a number → `400`; an edit without it keeps the old one, an empty one clears it
@@ -62,7 +62,7 @@ Tests use **[mongodb-memory-server](https://github.com/typegoose/mongodb-memory-
 
 - **`cart.test.js`**: Adding the same item twice adds up the quantity in **one** cart row (2 + 3 = 5), and adding to the cart does not take stock
 
-- **`storeSettings.test.js`**: `super_admin` saves a messy number and it is saved clean (`+970599111222`), only one settings document; `GET` gives `null` with no number; a bad, empty, object or unknown country number → `400` `INVALID_PHONE` and the old number stays; `admin` and `moderator` → `403`, no token → `401`; `GET /public` works with no token and returns **only** `storeName`, `currency`, `whatsappNumber` and `shippingFeePerPackage`; **store name:** "Bravoo Home" until one is saved; saved alone and cleaned (`"  بيت   برافو  "` → `"بيت برافو"`) while the number and fee are kept; a bad name (empty, 1 or 51 characters, line break, tab, not text) → `400` `INVALID_STORE_NAME` and nothing changes; 50 characters is allowed; `admin` and `moderator` → `403`; the WhatsApp confirm message has the saved name; **currency:** the shekel (`ILS`) until one is saved; `JOD`, `USD`, `EUR` and `ILS` are saved and the other settings are kept; anything else (`usd`, `GBP`, `₪`, a number, an object…) → `400` `INVALID_CURRENCY` and nothing changes; `admin` and `moderator` → `403`
+- **`storeSettings.test.js`**: `super_admin` saves a messy number and it is saved clean (`+970599111222`), only one settings document; `GET` gives `null` with no number; a bad, empty, object or unknown country number → `400` `INVALID_PHONE` and the old number stays; `admin` and `moderator` → `403`, no token → `401`; `GET /public` works with no token and returns **only** `storeName`, `currency`, `whatsappNumber` and `shippingFeePerPackage`; **store name:** "Bravoo Home" until one is saved; saved alone and cleaned (`"  بيت   برافو  "` → `"بيت برافو"`) while the number and fee are kept; a bad name (empty, 1 or 51 characters, line break, tab, not text) → `400` `INVALID_STORE_NAME` and nothing changes; 50 characters is allowed; `admin` and `moderator` → `403`; the WhatsApp confirm message has the saved name; **currency:** the shekel (`ILS`) until one is saved; `JOD`, `USD`, `EUR` and `ILS` are saved and the other settings are kept; anything else (`usd`, `GBP`, `₪`, a number, an object…) → `400` `INVALID_CURRENCY` and nothing changes; `admin` and `moderator` → `403`; a new order (direct or cart) saves the store currency, and changing it later keeps the old orders' currency (tracking shows it too); the dashboard `revenueByCurrency` has one total per currency, with old orders as `ILS`
 
 - **`variants.test.js`**: products with options (color, size…)
   - **Model:** the product price is the lowest variant price and its stock is the sum; broken rules and an option name with a dot are a `ValidationError`
@@ -86,7 +86,7 @@ Tests use **[mongodb-memory-server](https://github.com/typegoose/mongodb-memory-
 
 - **`unit/trustProxy.test.js`**: `TRUST_PROXY` reads `0`–`10`, and a missing or wrong value gives `1`; with `2` (Cloudflare + Render) `req.ip` is the real client IP and a fake `X-Forwarded-For` can't change it; with `1` it is the Cloudflare IP
 
-All **139 tests** pass (11 files).
+All **141 tests** pass (11 files).
 
 ### Automatic tests (GitHub Actions)
 

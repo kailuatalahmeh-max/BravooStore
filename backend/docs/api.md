@@ -149,7 +149,7 @@ Packages are counted **per product**: the quantities of all its lines (all its v
 | 1 grey + 1 beige chair (2 per package) | 1 (same product) |
 | 2 sofas (1 per package) + 1 chair | 3 |
 
-Every new order saves `itemsTotal` (the products), `packages`, `shippingFee`, and `totalPrice` (= `itemsTotal + shippingFee`), and each line saves its `unitsPerPackage`. The code is in `src/utils/shipping.js` (the frontend has the same rules in `src/utils/shipping.js`, only to show the cart).
+Every new order saves `itemsTotal` (the products), `packages`, `shippingFee`, and `totalPrice` (= `itemsTotal + shippingFee`), and the store `currency` at that moment (`ILS`, `USD`…), and each line saves its `unitsPerPackage`. The code is in `src/utils/shipping.js` (the frontend has the same rules in `src/utils/shipping.js`, only to show the cart).
 
 ### Purchase body
 
@@ -263,7 +263,7 @@ Only `super_admin` can see or change them (except `/public`). Used by the fronte
 
 - `PUT` cleans the number with `normalizePhone` (`"+970 0599-123-456"` → `"+970599123456"`). A bad number → `400` `INVALID_PHONE`, and the old number stays.
 - `shippingFeePerPackage`: a number from `0` to **1,000,000** (kept with 2 decimals). A bad fee → `400` `INVALID_SHIPPING_FEE`, and nothing is saved. A field not sent keeps its old value; an empty body → `400` `INVALID_PHONE`.
-- `currency`: one of `ILS` (₪, the default), `JOD` (JD), `USD` ($), `EUR` (€) (`CURRENCIES` in `src/utils/constants.js`, like `REGIONS`). Anything else → `400` `INVALID_CURRENCY`, and nothing is saved. It only changes the sign shown next to prices: **no price is converted**, and orders don't save a currency, so old orders show the new sign too.
+- `currency`: one of `ILS` (₪, the default), `JOD` (JD), `USD` ($), `EUR` (€) (`CURRENCIES` in `src/utils/constants.js`, like `REGIONS`). Anything else → `400` `INVALID_CURRENCY`, and nothing is saved. It only changes the sign shown next to prices: **no price is converted**. Each new order saves the store currency in its own `currency` field, so orders already made keep their sign.
 - `storeName`: text of **2 to 50** characters on one line; extra spaces are removed (`"  Bravoo   Home "` → `"Bravoo Home"`). Line breaks, tabs, too short or too long, or not text → `400` `INVALID_STORE_NAME`, and nothing is saved. Until one is saved, the name is `"Bravoo Home"`. It shows on the home page title, the browser tab and the WhatsApp confirm message (`تأكيد طلب من {storeName}`). The link preview (`index.html`) keeps the fixed name, because preview apps don't run JavaScript.
 - It saves `updatedBy` (the admin who changed it). There is always **one** settings document (`key: "main"`, upsert).
 - The number can be **changed but not removed**: with no number, all purchases stop (`503`).
@@ -321,6 +321,7 @@ The response (`data`) includes:
 | Field            | Meaning                                                   | Period       |
 | ---------------- | --------------------------------------------------------- | ------------ |
 | `totalRevenue`   | 💰 Sum of `itemsTotal` (products only, no shipping; older orders: `totalPrice`) | Last 7 days  |
+| `revenueByCurrency` | 💰 The same revenue, one total per currency: `[{ "currency": "ILS", "total": 500 }, …]` (orders without `currency` count as `ILS`). The dashboard shows this, because `totalRevenue` adds all currencies together | Last 7 days  |
 | `totalOrders`    | Number of orders                                          | Last 7 days  |
 | `ordersByStatus` | 📦 Orders per status (`Pending`, `Accepted`...)            | Last 7 days  |
 | `topProduct`     | 🏆 Best-selling product (by quantity)                      | Last 7 days  |
