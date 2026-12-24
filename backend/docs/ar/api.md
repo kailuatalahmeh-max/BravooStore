@@ -163,7 +163,8 @@
     "fullName": "اسم العميل",
     "countryCode": "+970",
     "phoneNumber": "599123456",
-    "region": "hebron"
+    "governorate": "hebron",
+    "city": "dura"
   }
 }
 ```
@@ -172,10 +173,13 @@
 
 قواعد `purchaseDetails`:
 
-- `fullName` و`region` مطلوبان، ويتم حذف محارف Unicode الخفية منهما.
+- `fullName` و`governorate` و`city` مطلوبة، ويتم حذف محارف Unicode الخفية منها.
 - `phoneNumber`: يتم حذف المسافات و `-` و `( )` و `.` و **صفر واحد في البداية**، ثم يجب أن يكون **9 أرقام** بالضبط (`0599 123-456` ← `599123456`). التنظيف موجود في `src/utils/phone.js`.
 - `countryCode`: `+970` أو `+972`.
-- `region`: إحدى القيم في `REGIONS` (`src/utils/constants.js`)، مثل `hebron` و`dura` و`yatta`.
+- `governorate` و`city`: محافظة من `src/utils/governorates.js` (11 محافظة في الضفة و`areas-48`) ومدينة من **مدنها**، مثل `hebron` + `dura`. مدينة من محافظة أخرى أو قيمة غير معروفة ← `400` `INVALID_REGION`.
+- يجب أن يكون المكان ضمن **منطقة التوصيل** للمتجر (إعدادات المتجر)، وإلا ← `400` `NOT_IN_DELIVERY_AREA` ولا يُنشأ طلب.
+- الصفحة القديمة التي ترسل `region` فقط (إحدى بلدات الخليل، مثل `"yatta"`) ما زالت تعمل: تعني محافظة `hebron`.
+- الطلب يحفظ `governorate`، والمدينة في `region` (كما كان).
 - `quantity` (الشراء المباشر): عدد صحيح أكبر من `0`.
 
 ### حالات الطلب
@@ -241,9 +245,9 @@ Authorization: Bearer <token>
 
 | الطريقة | المسار                | الصلاحية      | الوصف                                            |
 | ------- | --------------------- | ------------- | ------------------------------------------------ |
-| `GET`   | `/api/store-settings` | `super_admin` | اسم المتجر والعملة ورقم واتساب ورسوم الشحن، ومتى ومن غيّرها |
-| `GET`   | `/api/store-settings/public` | عام    | **فقط** `{ "storeName", "currency", "whatsappNumber", "contactHours", "shippingFeePerPackage" }` (الاسم `"Bravoo Home"` والعملة `"ILS"` إذا غير محفوظين، والرقم والساعات `null`، والرسوم `0`). يستخدمه عنوان الصفحة الرئيسية، وتبويب المتصفح، ورمز الأسعار، وقسم "تواصل مع الدعم" في "طلباتي"، ومجموع السلة |
-| `PUT`   | `/api/store-settings` | `super_admin` | حفظ اسم المتجر و/أو العملة و/أو رقم واتساب و/أو ساعات التواصل و/أو رسوم الشحن (Body: `{ "storeName", "currency", "whatsappNumber", "contactHours", "shippingFeePerPackage" }`، كل واحد اختياري) |
+| `GET`   | `/api/store-settings` | `super_admin` | اسم المتجر والعملة ورقم واتساب، ساعات التواصل، منطقة التوصيل ورسوم الشحن، ومتى ومن غيّرها |
+| `GET`   | `/api/store-settings/public` | عام    | **فقط** `{ "storeName", "currency", "whatsappNumber", "contactHours", "deliveryArea", "shippingFeePerPackage" }` (الاسم `"Bravoo Home"` والعملة `"ILS"` إذا غير محفوظين، والرقم والساعات `null`، والمنطقة كل بلدات الخليل، والرسوم `0`). صفحة إتمام الطلب تستخدم `deliveryArea` لقائمتي المحافظة والمدينة. يستخدمه عنوان الصفحة الرئيسية، وتبويب المتصفح، ورمز الأسعار، وقسم "تواصل مع الدعم" في "طلباتي"، ومجموع السلة |
+| `PUT`   | `/api/store-settings` | `super_admin` | حفظ اسم المتجر و/أو العملة و/أو رقم واتساب و/أو ساعات التواصل و/أو منطقة التوصيل و/أو رسوم الشحن (Body: `{ "storeName", "currency", "whatsappNumber", "contactHours", "deliveryArea", "shippingFeePerPackage" }`، كل واحد اختياري) |
 
 رد `GET` (`whatsappNumber` يكون `null` إذا لا يوجد رقم محفوظ):
 
@@ -255,6 +259,10 @@ Authorization: Bearer <token>
     "currency": "ILS",
     "whatsappNumber": "+970599123456",
     "contactHours": { "from": "09:00", "to": "18:00" },
+    "deliveryArea": [
+      { "governorate": "hebron", "cities": ["hebron", "dura", "yatta"] },
+      { "governorate": "areas-48", "cities": ["haifa"] }
+    ],
     "shippingFeePerPackage": 20,
     "updatedAt": "2026-11-26T12:00:00.000Z",
     "updatedBy": "Super Admin"
@@ -265,6 +273,7 @@ Authorization: Bearer <token>
 - `PUT` ينظّف الرقم بـ `normalizePhone` (`"+970 0599-123-456"` ← `"+970599123456"`). الرقم الخاطئ ← `400` `INVALID_PHONE`، والرقم القديم يبقى.
 - `shippingFeePerPackage`: رقم من `0` إلى **1,000,000** (يُحفظ بخانتين عشريتين). الرسوم الخاطئة ← `400` `INVALID_SHIPPING_FEE`، ولا يُحفظ شيء. الحقل غير المُرسل يبقى كما هو؛ والـ Body الفارغ ← `400` `INVALID_PHONE`.
 - `contactHours`: `null` افتراضياً (غير محددة). لتحديدها أرسل **الوقتين معاً**: `{ "from": "09:00", "to": "18:00" }` (24 ساعة، `HH:MM`)، ووقت `from` قبل `to`. وقت واحد فقط، أو وقت خاطئ، أو `from` ليس قبل `to`، أو أي شيء آخر ← `400` `INVALID_CONTACT_HOURS`، ولا يُحفظ شيء. `null` يزيلها. الزبائن يرونها تحت "تواصل مع الدعم" في "طلباتي".
+- `deliveryArea`: أين يوصل المتجر، قائمة من `{ "governorate", "cities" }`. كل محافظة من القائمة ومرة واحدة فقط، ولكل واحدة مدينة أو أكثر من **مدنها**، ومدينة واحدة على الأقل في المجموع. تُحفظ بترتيب القائمة. قبل الحفظ: كل بلدات الخليل (21)؛ `areas-48` غير مفعّلة حتى يضيفها المالك. `null` يرجعها للافتراضي. أي شيء آخر ← `400` `INVALID_DELIVERY_AREA`، ولا يُحفظ شيء.
 - `currency`: واحدة من `ILS` (₪، الافتراضية)، `JOD` (JD)، `USD` ($)، `EUR` (€) (`CURRENCIES` في `src/utils/constants.js`، مثل `REGIONS`). غير ذلك ← `400` `INVALID_CURRENCY`، ولا يُحفظ شيء. تغيّر فقط الرمز بجانب الأسعار: **لا يُحوَّل أي سعر**. كل طلب جديد يحفظ عملة المتجر في حقله `currency`، لذلك الطلبات السابقة تبقى برمزها.
 - `storeName`: نص من **2 إلى 50** حرفاً في سطر واحد؛ تُحذف المسافات الزائدة (`"  Bravoo   Home "` ← `"Bravoo Home"`). الأسطر الجديدة أو الـ tab أو الاسم القصير أو الطويل جداً أو غير النص ← `400` `INVALID_STORE_NAME`، ولا يُحفظ شيء. قبل حفظ اسم، يكون الاسم `"Bravoo Home"`. يظهر في عنوان الصفحة الرئيسية، وتبويب المتصفح، ورسالة تأكيد واتساب (`تأكيد طلب من {storeName}`). معاينة الرابط (`index.html`) تبقى بالاسم الثابت، لأن تطبيقات المعاينة لا تشغّل JavaScript.
 - يحفظ `updatedBy` (الأدمن الذي غيّره). يوجد دائماً مستند إعدادات **واحد** (`key: "main"`، upsert).

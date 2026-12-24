@@ -67,7 +67,8 @@ The cart is deleted automatically **7 days** after its last update (TTL index on
 | -------------- | -------- | ---------------------------------------------------------------- |
 | `customerName` | `String` | Required                                                         |
 | `phoneNumber`  | `String` | Required. Saved as country code + number, e.g. `+970599123456`   |
-| `region`       | `String` | Required. A value from the `REGIONS` list in `src/utils/constants.js` |
+| `governorate`  | `String` | The customer's governorate (`src/utils/governorates.js`). Orders made before delivery areas have none (their region is a Hebron town) |
+| `region`       | `String` | Required. The customer's city, one of the governorate's cities |
 | `items`        | `Array`  | At least one. Each item has `itemId`, `itemName`, `itemPrice`, `quantity` (at least `1`), and `unitsPerPackage` |
 | `itemsTotal`   | `Number` | Required. The products, without shipping                         |
 | `packages`     | `Number` | Required, at least `1` (see [Shipping](api.md#shipping))         |
@@ -116,6 +117,7 @@ One document for the whole store (`key: "main"`).
 | Field            | Type       | Notes                                                                     |
 | ---------------- | ---------- | ------------------------------------------------------------------------- |
 | `key`            | `String`   | Always `"main"`. Unique and cannot change                                 |
+| `deliveryArea`   | `Array`    | Where the store delivers: `[{ governorate, cities }]`, each city from its governorate. Not saved = all of Hebron's towns |
 | `contactHours`   | `Object`   | `{ from, to }`, both `"HH:MM"` (24 hours), or `null` (default: not set) |
 | `currency`       | `String`   | `ILS` (default), `JOD`, `USD` or `EUR`. Only the sign next to prices |
 | `storeName`      | `String`   | 2 to 50 characters, one line. Not saved → `"Bravoo Home"` |

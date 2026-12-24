@@ -13,7 +13,7 @@ Main features:
 - Shopping cart without login (uses a `guestId` saved in the browser).
 - Direct purchase and cart purchase, with order confirmation on WhatsApp. The cart and checkout show the packages and the shipping fee.
 - "My orders" page: the orders saved on this device, always with fresh data (by confirmation code + phone, no login).
-- Admin dashboard: products (with options, variants, variant photos and pieces per package), orders, admin accounts, analytics (with views, orders, units sold and conversion rate per product), and store settings (store name, currency, WhatsApp number, contact hours, shipping fee). The saved store name shows in the home page title and the browser tab, and the currency sign next to every price (`formatPrice`). Each order shows its own currency, and totals of many orders ("My orders", the dashboard revenue) show each currency on its own (`formatTotals`).
+- Admin dashboard: products (with options, variants, variant photos and pieces per package), orders, admin accounts, analytics (with views, orders, units sold and conversion rate per product), and store settings (store name, currency, WhatsApp number, contact hours, delivery area, shipping fee). At checkout, customers pick a governorate, then a city, only from the delivery area. The saved store name shows in the home page title and the browser tab, and the currency sign next to every price (`formatPrice`). Each order shows its own currency, and totals of many orders ("My orders", the dashboard revenue) show each currency on its own (`formatTotals`).
 - Product images: upload from the device to **Cloudinary** (📤), or paste a link. Each image shows under its link.
 - Pages protected by role (`admin`, `moderator`, `super_admin`).
 - Two languages: **Arabic** (default, right-to-left) and **English** (left-to-right), with a switch button on every page.
@@ -77,7 +77,7 @@ frontend/
 │   ├── routes/
 │   │   └── ProtectedRoute.jsx  # Blocks pages if the role is not allowed
 │   ├── store/                # Zustand stores
-│   ├── utils/                # Helpers (axiosAdmin, constants, formatPrice, savedOrders, URL helpers, uploadImage, variants, variantForm, shipping, productStats, storeName, contactHours, itemsView)
+│   ├── utils/                # Helpers (axiosAdmin, constants, formatPrice, savedOrders, URL helpers, uploadImage, variants, variantForm, shipping, productStats, storeName, contactHours, itemsView, governorates)
 │   └── validation/           # itemValidation.js: product form checks (name, price, quantity, images, pieces per package)
 └── vercel.json               # Sends all paths to index.html (for React Router)
 ```
@@ -91,8 +91,8 @@ frontend/
 | `useCartStore.js`  | Cart: create `guestId`, add, remove, change quantity         |
 | `useOrderStore.js` | Purchases, tracking one order (`trackOrder`), the saved orders (`fetchSavedOrders`, remove, clear all), cancel (`cancelOrder`) |
 | `useAuthStore.js`  | Admin login state (token, role, admin ID)                    |
-| `useAdminStore.js` | Admin actions: products, orders (and manual confirm), admins, analytics (`getAnalyticsData`, `getProductStats`), store settings (`getStoreSettings`, `saveStoreName`, `saveCurrency`, `saveStoreWhatsApp`, `saveContactHours`, `saveShippingFee`) |
-| `usePublicSettingsStore.js` | The public store settings (`GET /api/store-settings/public`), loaded once per visit: the store name, the currency, the shipping fee, the WhatsApp number and the contact hours |
+| `useAdminStore.js` | Admin actions: products, orders (and manual confirm), admins, analytics (`getAnalyticsData`, `getProductStats`), store settings (`getStoreSettings`, `saveStoreName`, `saveCurrency`, `saveStoreWhatsApp`, `saveContactHours`, `saveDeliveryArea`, `saveShippingFee`) |
+| `usePublicSettingsStore.js` | The public store settings (`GET /api/store-settings/public`), loaded once per visit: the store name, the currency, the shipping fee, the WhatsApp number, the contact hours and the delivery area |
 | `useConfirmStore.js` | `confirmDialog()`: the site's confirm popup (instead of `window.confirm`) |
 | `useUploadStore.js` | `getSignature()`: gets a Cloudinary upload signature from the backend (admin token) |
 
@@ -140,7 +140,7 @@ The app runs at `http://localhost:5173` (Vite default).
 | `npm run build`   | Build for production (`dist/`)       |
 | `npm run preview` | Preview the production build         |
 | `npm run lint`    | Check the code with ESLint           |
-| `npm test`        | Run the tests (validation, variants, shipping, contact hours, home loading states) |
+| `npm test`        | Run the tests (validation, variants, shipping, contact hours, home loading states, delivery area) |
 
 > The backend must be running too. See the [backend README](../backend/README.md).
 >
@@ -173,7 +173,7 @@ The app runs at `http://localhost:5173` (Vite default).
 | `/admin/management`          | Admin management         | `super_admin`                      |
 | `/admin/admins-management`   | Admin accounts           | `super_admin`                      |
 | `/admin/analytics`           | Analytics (and product stats) | `super_admin`                 |
-| `/admin/store-settings`      | Store settings (store name, currency, WhatsApp number, contact hours, shipping fee) | `super_admin` |
+| `/admin/store-settings`      | Store settings (store name, currency, WhatsApp number, contact hours, delivery area, shipping fee) | `super_admin` |
 | `*`                          | Not found (404)          | Everyone                           |
 
 ---

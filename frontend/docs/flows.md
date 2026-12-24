@@ -95,7 +95,7 @@ There is **no login and no token**. The browser keeps a small list of the custom
 
 `pages/storeSettings/StoreSettings.jsx`, for **`super_admin` only**: the route is protected, the menu link **⚙️ Store settings** shows only for `super_admin`, and the API refuses other roles.
 
-The cards are in 3 groups, two cards side by side (one column under 900px): **Store** (name, currency), **Customer contact** (WhatsApp number, contact hours), **Shipping** (fee per package). Each card is its own file (`StoreNameCard`, `CurrencyCard`, `WhatsAppCard`, `ContactHoursCard`, `ShippingFeeCard`).
+The cards are in 3 groups, two cards side by side (one column under 900px): **Store** (name, currency), **Customer contact** (WhatsApp number, contact hours), **Shipping and delivery** (fee per package, and the delivery area, as wide as the row). Each card is its own file (`StoreNameCard`, `CurrencyCard`, `WhatsAppCard`, `ContactHoursCard`, `ShippingFeeCard`, `DeliveryAreaCard`).
 
 **WhatsApp number** (`WhatsAppCard.jsx`):
 
@@ -128,6 +128,14 @@ The cards are in 3 groups, two cards side by side (one column under 900px): **St
 2. Two time fields: **From** and **To**. Both are needed: with only one, or with From not before To, a hint shows and **Save hours** stays disabled (`utils/contactHours.js`, same rules as the server).
 3. **Save hours** asks first with the confirm dialog, then `saveContactHours()` sends `PUT /api/store-settings`. When hours are set, **Remove hours** sends `null` (with a confirm too).
 4. Customers see them under "Contact support" in "My orders".
+
+**Delivery area** (`DeliveryAreaCard.jsx`):
+
+1. It shows the current area: each governorate with "all N cities" or its city names. Until one is saved: all of Hebron's towns.
+2. One row per governorate (the 11 West Bank governorates and **48 Areas**, which is off until ticked): a checkbox (ticks or unticks all its cities; half-ticked when only some are), a count like `2/18`, and **Cities ▾** to tick single cities.
+3. With no city at all, a hint shows and **Save area** stays disabled. **Cancel changes** brings back the current area.
+4. **Save area** asks first with the confirm dialog (how many cities, in which governorates), then `saveDeliveryArea()` sends `PUT /api/store-settings`. The checkout lists change right away.
+5. At checkout (`CompleteOrder.jsx`) the customer picks a **governorate**, then a **city**, only from this area (`deliveryArea` from `GET /api/store-settings/public`). The city list is disabled until a governorate is chosen, and changing the governorate clears the city. With only one governorate in the area, it is already chosen. The order saves both; admin orders show "📍 governorate – city" (`formatPlace` in `utils/governorates.js`).
 
 ---
 

@@ -163,7 +163,8 @@ Direct purchase (`POST /api/orders`):
     "fullName": "Customer Name",
     "countryCode": "+970",
     "phoneNumber": "599123456",
-    "region": "hebron"
+    "governorate": "hebron",
+    "city": "dura"
   }
 }
 ```
@@ -172,10 +173,13 @@ Cart checkout (`POST /api/carts/:guestId/checkout`) sends only `purchaseDetails`
 
 `purchaseDetails` rules:
 
-- `fullName` and `region` are required. Hidden Unicode characters are removed.
+- `fullName`, `governorate` and `city` are required. Hidden Unicode characters are removed.
 - `phoneNumber`: spaces, `-`, `( )`, `.` and **one leading `0`** are removed, then it must be exactly **9 digits** (`0599 123-456` → `599123456`). Cleaning is in `src/utils/phone.js`.
 - `countryCode`: `+970` or `+972`.
-- `region`: one of the values in `REGIONS` (`src/utils/constants.js`), e.g. `hebron`, `dura`, `yatta`.
+- `governorate` and `city`: a governorate from `src/utils/governorates.js` (11 West Bank governorates and `areas-48`) and one of **its** cities, e.g. `hebron` + `dura`. A city of another governorate or an unknown value → `400` `INVALID_REGION`.
+- The place must be in the store's **delivery area** (Store settings), or → `400` `NOT_IN_DELIVERY_AREA` and no order is made.
+- An old page that sends only `region` (one of Hebron's towns, e.g. `"yatta"`) still works: it means the `hebron` governorate.
+- The order saves `governorate`, and the city in `region` (as before).
 - `quantity` (direct purchase): a whole number bigger than `0`.
 
 ### Order statuses
@@ -241,9 +245,9 @@ Only `super_admin` can see or change them (except `/public`). Used by the fronte
 
 | Method | Endpoint              | Role          | Description                                      |
 | ------ | --------------------- | ------------- | ------------------------------------------------ |
-| `GET`  | `/api/store-settings` | `super_admin` | The store name, the currency, the WhatsApp number, the shipping fee, when and by whom they were changed |
-| `GET`  | `/api/store-settings/public` | Public | **Only** `{ "storeName", "currency", "whatsappNumber", "contactHours", "shippingFeePerPackage" }` (the name is `"Bravoo Home"` and the currency `"ILS"` when not saved, the number and the hours `null`, the fee `0`). Used by the home page title, the browser tab, the price sign, "Contact support" in "My orders" and the cart total |
-| `PUT`  | `/api/store-settings` | `super_admin` | Save the store name, the currency, the WhatsApp number, the contact hours and/or the shipping fee (Body: `{ "storeName", "currency", "whatsappNumber", "contactHours", "shippingFeePerPackage" }`, each optional) |
+| `GET`  | `/api/store-settings` | `super_admin` | The store name, the currency, the WhatsApp number, the contact hours, the delivery area, the shipping fee, when and by whom they were changed |
+| `GET`  | `/api/store-settings/public` | Public | **Only** `{ "storeName", "currency", "whatsappNumber", "contactHours", "deliveryArea", "shippingFeePerPackage" }` (the name is `"Bravoo Home"` and the currency `"ILS"` when not saved, the number and the hours `null`, the area all of Hebron's towns, the fee `0`). The checkout uses `deliveryArea` for its governorate and city lists. Used by the home page title, the browser tab, the price sign, "Contact support" in "My orders" and the cart total |
+| `PUT`  | `/api/store-settings` | `super_admin` | Save the store name, the currency, the WhatsApp number, the contact hours, the delivery area and/or the shipping fee (Body: `{ "storeName", "currency", "whatsappNumber", "contactHours", "deliveryArea", "shippingFeePerPackage" }`, each optional) |
 
 `GET` answer (`whatsappNumber` is `null` when no number is saved):
 
@@ -255,6 +259,10 @@ Only `super_admin` can see or change them (except `/public`). Used by the fronte
     "currency": "ILS",
     "whatsappNumber": "+970599123456",
     "contactHours": { "from": "09:00", "to": "18:00" },
+    "deliveryArea": [
+      { "governorate": "hebron", "cities": ["hebron", "dura", "yatta"] },
+      { "governorate": "areas-48", "cities": ["haifa"] }
+    ],
     "shippingFeePerPackage": 20,
     "updatedAt": "2026-11-26T12:00:00.000Z",
     "updatedBy": "Super Admin"
@@ -265,6 +273,7 @@ Only `super_admin` can see or change them (except `/public`). Used by the fronte
 - `PUT` cleans the number with `normalizePhone` (`"+970 0599-123-456"` → `"+970599123456"`). A bad number → `400` `INVALID_PHONE`, and the old number stays.
 - `shippingFeePerPackage`: a number from `0` to **1,000,000** (kept with 2 decimals). A bad fee → `400` `INVALID_SHIPPING_FEE`, and nothing is saved. A field not sent keeps its old value; an empty body → `400` `INVALID_PHONE`.
 - `contactHours`: `null` by default (not set). To set them, send **both** times: `{ "from": "09:00", "to": "18:00" }` (24 hours, `HH:MM`), with `from` before `to`. One time alone, a bad time, `from` not before `to`, or anything else → `400` `INVALID_CONTACT_HOURS`, and nothing is saved. `null` removes them. Customers see them under "Contact support" in "My orders".
+- `deliveryArea`: where the store delivers, a list of `{ "governorate", "cities" }`. Each governorate from the list and only once, each with one or more of **its own** cities, at least one city in all. Saved in the list order. Until one is saved: all of Hebron's towns (21); `areas-48` is off until the owner adds it. `null` goes back to the default. Anything else → `400` `INVALID_DELIVERY_AREA`, and nothing is saved.
 - `currency`: one of `ILS` (₪, the default), `JOD` (JD), `USD` ($), `EUR` (€) (`CURRENCIES` in `src/utils/constants.js`, like `REGIONS`). Anything else → `400` `INVALID_CURRENCY`, and nothing is saved. It only changes the sign shown next to prices: **no price is converted**. Each new order saves the store currency in its own `currency` field, so orders already made keep their sign.
 - `storeName`: text of **2 to 50** characters on one line; extra spaces are removed (`"  Bravoo   Home "` → `"Bravoo Home"`). Line breaks, tabs, too short or too long, or not text → `400` `INVALID_STORE_NAME`, and nothing is saved. Until one is saved, the name is `"Bravoo Home"`. It shows on the home page title, the browser tab and the WhatsApp confirm message (`تأكيد طلب من {storeName}`). The link preview (`index.html`) keeps the fixed name, because preview apps don't run JavaScript.
 - It saves `updatedBy` (the admin who changed it). There is always **one** settings document (`key: "main"`, upsert).

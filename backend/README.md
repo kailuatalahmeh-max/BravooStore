@@ -11,7 +11,7 @@ A backend for an online store, built with **Express.js** and **MongoDB**. It sup
 - A shopping cart without login, using a `Guest ID`.
 - Creating and managing orders, with shipping: a fee per package (set in the store settings), packages counted per product.
 - Order confirmation on WhatsApp with a one-time code (confirmed by hand for now).
-- Store settings: the store name, the currency (₪ by default), the WhatsApp number, the contact hours (optional, both times or none) and the shipping fee (`super_admin`). Each new order saves the store currency, and the dashboard revenue has one total per currency (`revenueByCurrency`).
+- Store settings: the store name, the currency (₪ by default), the WhatsApp number, the contact hours (optional, both times or none), the delivery area (governorates, then cities; orders outside it are refused) and the shipping fee (`super_admin`). Each new order saves the store currency, and the dashboard revenue has one total per currency (`revenueByCurrency`).
 - Order tracking by confirmation code + phone number (one order, or many at once).
 - An admin dashboard with multi-level roles, and enabling/disabling admin accounts.
 - API abuse protection and input validation.
