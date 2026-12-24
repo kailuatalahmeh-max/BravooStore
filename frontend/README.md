@@ -13,6 +13,7 @@ Main features:
 - Shopping cart without login (uses a `guestId` saved in the browser).
 - Direct purchase and cart purchase, with order confirmation on WhatsApp. The cart and checkout show the packages and the shipping fee.
 - "My orders" page: the orders saved on this device, always with fresh data (by confirmation code + phone, no login).
+- Store policies page (`/policies`): the text is in `pages/policies/policiesContent.js` (Arabic and English); the store name, contact hours, WhatsApp number, currency and fee come from Store settings. Linked from the home page, checkout and "My orders".
 - Admin dashboard: products (with options, variants, variant photos and pieces per package), orders, admin accounts, analytics (with views, orders, units sold and conversion rate per product), and store settings (store name, currency, WhatsApp number, contact hours, delivery area, shipping fee). At checkout, customers pick a governorate, then a city, only from the delivery area. The saved store name shows in the home page title and the browser tab, and the currency sign next to every price (`formatPrice`). Each order shows its own currency, and totals of many orders ("My orders", the dashboard revenue) show each currency on its own (`formatTotals`).
 - Product images: upload from the device to **Cloudinary** (📤), or paste a link. Each image shows under its link.
 - Pages protected by role (`admin`, `moderator`, `super_admin`).
@@ -77,7 +78,7 @@ frontend/
 │   ├── routes/
 │   │   └── ProtectedRoute.jsx  # Blocks pages if the role is not allowed
 │   ├── store/                # Zustand stores
-│   ├── utils/                # Helpers (axiosAdmin, constants, formatPrice, savedOrders, URL helpers, uploadImage, variants, variantForm, shipping, productStats, storeName, contactHours, itemsView, governorates)
+│   ├── utils/                # Helpers (axiosAdmin, constants, formatPrice, savedOrders, URL helpers, uploadImage, variants, variantForm, shipping, productStats, storeName, contactHours, itemsView, governorates, policies)
 │   └── validation/           # itemValidation.js: product form checks (name, price, quantity, images, pieces per package)
 └── vercel.json               # Sends all paths to index.html (for React Router)
 ```
@@ -140,7 +141,7 @@ The app runs at `http://localhost:5173` (Vite default).
 | `npm run build`   | Build for production (`dist/`)       |
 | `npm run preview` | Preview the production build         |
 | `npm run lint`    | Check the code with ESLint           |
-| `npm test`        | Run the tests (validation, variants, shipping, contact hours, home loading states, delivery area) |
+| `npm test`        | Run the tests (validation, variants, shipping, contact hours, home loading states, delivery area, policies) |
 
 > The backend must be running too. See the [backend README](../backend/README.md).
 >
@@ -166,6 +167,7 @@ The app runs at `http://localhost:5173` (Vite default).
 | `/`                          | Home (product list)      | Everyone                           |
 | `/itemDetails/:id`           | Product details          | Everyone                           |
 | `/my-orders`                 | My orders                | Everyone                           |
+| `/policies`                  | Store policies           | Everyone                           |
 | `/admin/logIn`               | Admin login              | Everyone                           |
 | `/admin/control-items`       | Products dashboard       | `admin`, `moderator`, `super_admin` |
 | `/admin/control-items/add`   | Add a product            | `admin`, `moderator`, `super_admin` |

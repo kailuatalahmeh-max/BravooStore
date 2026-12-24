@@ -139,6 +139,18 @@ The cards are in 3 groups, two cards side by side (one column under 900px): **St
 
 ---
 
+## 📄 Store Policies Page (`/policies`)
+
+`pages/policies/Policies.jsx`, for everyone.
+
+1. The text is in `pages/policies/policiesContent.js`: the store owner's Arabic text and its English translation, in sections. The page shows the site language.
+2. `{{...}}` values come from the public store settings (`GET /api/store-settings/public`): `{{storeName}}`, `{{from}}` / `{{to}}` (contact hours), `{{whatsapp}}`, `{{currency}}` (e.g. "شيكل (₪)") and `{{shippingFee}}`. Times and the phone number read left-to-right.
+3. Some lines change by themselves (`utils/policies.js`): with no contact hours or no WhatsApp number, that line is hidden; with a fee of `0`, the fee line says delivery is free.
+4. Links: the bottom of the home page, under the checkout submit button ("By sending the order, you agree to the store policies", opens in a new tab so the form stays filled), and the bottom of "My orders" (also when there are no orders).
+5. To change the text (days, delivery time, limits, the "last updated" date), edit `policiesContent.js` in both languages.
+
+---
+
 ## 🖼️ Product Images (add / edit product)
 
 The add page (`pages/addItemData/AddItemData.jsx`) and the edit window (`components/editItemData/EditItemData.jsx`) work the same way: both use the hook `hooks/useItemImages.js` (add a field, up to 6; remove a field; change a link, cleaned with `cleanUrl`). Each image is a row: `[ link field ] [📤] [✕]`, with the image **under** it.
