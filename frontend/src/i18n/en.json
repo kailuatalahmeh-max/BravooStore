@@ -638,7 +638,10 @@
     "rateDetail": "{{orders}} orders / {{views}} views"
   },
   "policies": {
-    "link": "Store policies"
+    "link": "Store policies",
+    "loading": "Loading the policies...",
+    "error": "Could not load the policies. Check your connection and try again.",
+    "retry": "Try again"
   },
   "seo": {
     "homeTitle": "{{name}} | Home furniture and furnishings",

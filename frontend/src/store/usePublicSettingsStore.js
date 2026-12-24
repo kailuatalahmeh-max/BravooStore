@@ -13,7 +13,8 @@ const apiUrl = import.meta.env.VITE_API_URL;
   package (cart and checkout total), and the WhatsApp number and
   contact hours ("Contact support" in "My orders"), and the delivery area
   (the governorate and city lists at checkout).
-  If the request fails, the next page that needs them tries again.
+  If the request fails (status "error"), the next page that needs them tries
+  again.
 */
 export const usePublicSettingsStore = create((set, get) => ({
   storeName: null, // null = not loaded or not saved → STORE_NAME.DEFAULT
@@ -22,10 +23,11 @@ export const usePublicSettingsStore = create((set, get) => ({
   whatsappNumber: null, // null = not loaded or not saved
   contactHours: null, // { from, to } or null (not set)
   deliveryArea: DEFAULT_DELIVERY_AREA, // [{ governorate, cities }]
-  status: "idle", // idle | loading | loaded
+  status: "idle", // idle | loading | loaded | error
 
   load: () => {
-    if (get().status !== "idle") return;
+    const { status } = get();
+    if (status === "loading" || status === "loaded") return;
     set({ status: "loading" });
     axios
       .get(`${apiUrl}/api/store-settings/public`)
@@ -46,7 +48,7 @@ export const usePublicSettingsStore = create((set, get) => ({
           status: "loaded",
         });
       })
-      .catch(() => set({ status: "idle" }));
+      .catch(() => set({ status: "error" }));
   },
 
   // After the super_admin saves a new name: show it right away

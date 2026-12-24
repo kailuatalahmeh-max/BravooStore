@@ -101,3 +101,25 @@
     font-size: 0.94rem;
   }
 }
+
+/* Loading the store settings, or the request failed */
+.state {
+  text-align: center;
+  color: #94a3b8;
+  padding: 2rem 0 1rem;
+}
+
+.retry {
+  margin-top: 0.5rem;
+  padding: 0.55rem 1.4rem;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #a855f7, #6366f1);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.retry:hover {
+  opacity: 0.9;
+}

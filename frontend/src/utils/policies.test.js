@@ -41,3 +41,10 @@ test("policyParts fills the values; times and the phone are left-to-right", () =
   // unknown or empty values stay as text
   assert.deepEqual(policyParts("{{unknown}}", values), [{ text: "{{unknown}}" }]);
 });
+
+test("a fee not loaded yet (null) is not free", () => {
+  const item = { text: "Fee: {{shippingFee}}", free: "Free" };
+  assert.equal(policyItemText(item, { shippingFeeNumber: null }), "Fee: {{shippingFee}}");
+  assert.equal(policyItemText(item, { shippingFeeNumber: undefined }), "Fee: {{shippingFee}}");
+  assert.equal(policyItemText(item, { shippingFeeNumber: 0 }), "Free");
+});

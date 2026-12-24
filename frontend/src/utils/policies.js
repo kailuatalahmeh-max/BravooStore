@@ -9,7 +9,9 @@ const LTR_VALUES = ["from", "to", "whatsapp"];
 export function policyItemText(item, values) {
   if (typeof item === "string") return item;
   if (item.needs?.some((key) => !values[key])) return null;
-  if (item.free && Number(values.shippingFeeNumber) === 0) return item.free;
+  // null = the fee is not loaded yet: not free
+  const fee = values.shippingFeeNumber;
+  if (item.free && fee != null && Number(fee) === 0) return item.free;
   return item.text;
 }
 

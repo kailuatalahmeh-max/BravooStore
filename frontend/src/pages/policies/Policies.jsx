@@ -22,6 +22,7 @@ export default function Policies() {
   const whatsappNumber = usePublicSettingsStore((state) => state.whatsappNumber);
   const currency = usePublicSettingsStore((state) => state.currency);
   const fee = usePublicSettingsStore((state) => state.shippingFeePerPackage);
+  const status = usePublicSettingsStore((state) => state.status);
 
   useEffect(() => {
     load();
@@ -59,6 +60,11 @@ export default function Policies() {
       ),
     );
 
+  // The text needs the store settings (fee, hours, WhatsApp, currency). Until
+  // they load (the server may be waking up), show a loading line, not a wrong
+  // value (e.g. "delivery is free" before the fee is known).
+  const ready = status === "loaded";
+
   return (
     <div className={styles.page}>
       <article className={styles.policies}>
@@ -67,7 +73,22 @@ export default function Policies() {
           <p className={styles.updated}>{content.updated}</p>
         </header>
 
-        {content.sections.map((section) => (
+        {!ready && (
+          <div className={styles.state} role="status">
+            {status === "error" ? (
+              <>
+                <p>{t("policies.error")}</p>
+                <button type="button" className={styles.retry} onClick={load}>
+                  {t("policies.retry")}
+                </button>
+              </>
+            ) : (
+              <p>{t("policies.loading")}</p>
+            )}
+          </div>
+        )}
+
+        {ready && content.sections.map((section) => (
           <section key={section.title} className={styles.section}>
             <h2 className={styles.sectionTitle}>{section.title}</h2>
             <ul className={styles.list}>
