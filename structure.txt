@@ -91,6 +91,7 @@ Bravoo-Store
 │   │   │   └── stock.service.js
 │   │   └── utils
 │   │       ├── constants.js
+│   │       ├── governorates.js
 │   │       ├── parseItemVariants.js
 │   │       ├── phone.js
 │   │       ├── shipping.js
@@ -268,6 +269,7 @@ Bravoo-Store
 │   │   │   ├── storeSettings
 │   │   │   │   ├── ContactHoursCard.jsx
 │   │   │   │   ├── CurrencyCard.jsx
+│   │   │   │   ├── DeliveryAreaCard.jsx
 │   │   │   │   ├── ShippingFeeCard.jsx
 │   │   │   │   ├── StoreNameCard.jsx
 │   │   │   │   ├── StoreSettings.jsx
@@ -294,6 +296,8 @@ Bravoo-Store
 │   │   │   ├── formatPrice.js
 │   │   │   ├── formatPrice.test.js
 │   │   │   ├── getFirstImageUrl.js
+│   │   │   ├── governorates.js
+│   │   │   ├── governorates.test.js
 │   │   │   ├── itemsView.js
 │   │   │   ├── itemsView.test.js
 │   │   │   ├── productStats.js
