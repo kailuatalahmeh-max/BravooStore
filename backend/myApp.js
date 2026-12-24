@@ -14,6 +14,7 @@ const cartRoutes = require("./src/routes/cartRoutes");
 const orderRoutes = require("./src/routes/orderRoutes");
 const uploadRoutes = require("./src/routes/uploadRoutes.js");
 const storeSettingsRoutes = require("./src/routes/storeSettingsRoutes");
+const { getSitemap } = require("./src/controllers/sitemapController");
 
 const app = express();
 
@@ -74,6 +75,8 @@ app.use("/api/carts", cartRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/store-settings", storeSettingsRoutes);
 app.use("/api/upload", uploadRoutes);
+// For search engines (the frontend's /sitemap.xml is sent here by Vercel)
+app.get("/sitemap.xml", createLimiter(100), getSitemap);
 app.get("/health", createLimiter(1000), (req, res) => {
   return res.status(200).json({ status: "ok" });
 });

@@ -7,6 +7,7 @@ import { useStoreName } from "../../hooks/useStoreName";
 import { formatPrice } from "../../utils/formatPrice";
 import { CURRENCIES } from "../../utils/constants";
 import { policyItemText, policyParts } from "../../utils/policies";
+import { useSeo } from "../../hooks/useSeo";
 
 /*
   /policies: the store policies (text in policiesContent.js), in the site
@@ -37,6 +38,14 @@ export default function Policies() {
     shippingFee: fee == null ? "—" : formatPrice(fee),
     shippingFeeNumber: fee,
   };
+
+  useSeo({
+    title: policyParts(content.title, values)
+      .map((part) => part.value ?? part.text)
+      .join(""),
+    description: t("seo.policiesDescription", { name: storeName }),
+    path: "/policies",
+  });
 
   // The text with its values; times and the phone number read left-to-right
   const render = (text) =>

@@ -1,0 +1,9 @@
+# Search engines: the store pages are open; the admin pages and "My orders"
+# (private to each device) are not for search.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /my-orders
+
+# Made by the backend (every product page); Vercel sends it there
+Sitemap: https://bravoo-store.vercel.app/sitemap.xml

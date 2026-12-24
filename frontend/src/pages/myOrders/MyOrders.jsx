@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import styles from "./MyOrders.module.css";
 import { useOrderStore } from "../../store/useOrderStore";
 import { Link, useNavigate } from "react-router-dom";
+import { useSeo } from "../../hooks/useSeo";
+import { useStoreName } from "../../hooks/useStoreName";
 import { getDateLocale } from "../../i18n";
 import { formatPrice, formatTotals, orderCurrency } from "../../utils/formatPrice";
 import OrderShipping from "../../components/orderShipping/OrderShipping";
@@ -43,6 +45,10 @@ const CONFIRM_CLASSES = {
 export default function MyOrders() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+
+  const storeName = useStoreName();
+  // private to this device: not for search engines
+  useSeo({ title: `${t("myOrders.title")} | ${storeName}`, noindex: true });
 
   const [statusFilter, setStatusFilter] = useState("");
   // رقم واتساب المتجر وساعات التواصل من إعدادات المتجر العامة

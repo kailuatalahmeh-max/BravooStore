@@ -8,6 +8,10 @@ import { useCartStore } from "../../store/useCartStore";
 import CompleteOrder from "../../components/completeOrder/CompleteOrder";
 import VariantPicker from "../../components/variantPicker/VariantPicker";
 import { useRecordItemView } from "../../hooks/useRecordItemView";
+import { useSeo } from "../../hooks/useSeo";
+import { useStoreName } from "../../hooks/useStoreName";
+import { usePublicSettingsStore } from "../../store/usePublicSettingsStore";
+import { clipText, productJsonLd } from "../../utils/seo";
 
 import { getAllImageUrls } from "../../utils/getFirstImageUrl";
 import { formatPrice } from "../../utils/formatPrice";
@@ -22,8 +26,10 @@ import {
 export default function ItemDetails() {
   const { t } = useTranslation();
   const { id } = useParams();
-  const { itemsData } = useContext(ItemContext);
+  const { itemsData, itemsLoading } = useContext(ItemContext);
   const thisItem = itemsData?.find((item) => item._id === id);
+  const storeName = useStoreName();
+  const currency = usePublicSettingsStore((state) => state.currency);
   const addToCart = useCartStore((state) => state.addToCart);
 
   const [quantity, setQuantity] = useState(1);
@@ -34,6 +40,28 @@ export default function ItemDetails() {
 
   // Count the page view (private stat), once the product is known to exist
   useRecordItemView(id, Boolean(thisItem));
+
+  // SEO: the product's name, description and data (price, stock) for search
+  // engines. A product that doesn't exist (after loading) is "noindex".
+  const path = `/itemDetails/${id}`;
+  useSeo(
+    thisItem
+      ? {
+          title: `${thisItem.itemName} | ${storeName}`,
+          description:
+            clipText(thisItem.itemDescription) ||
+            t("seo.productDescription", { item: thisItem.itemName, name: storeName }),
+          path,
+          jsonLd: productJsonLd(thisItem, {
+            url: `${window.location.origin}${path}`,
+            currency,
+            images: (thisItem.images || [])
+              .map((img) => img.imageURL)
+              .filter((url) => /^https?:\/\//.test(url)),
+          }),
+        }
+      : { title: storeName, noindex: !itemsLoading },
+  );
 
   if (!itemsData) {
     return (

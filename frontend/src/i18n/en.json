@@ -639,5 +639,11 @@
   },
   "policies": {
     "link": "Store policies"
+  },
+  "seo": {
+    "homeTitle": "{{name}} | Home furniture and furnishings",
+    "homeDescription": "{{name}}: furniture and furnishings for your home. Browse the products and order online, pay on delivery.",
+    "productDescription": "{{item}} from {{name}}. Order online, pay on delivery.",
+    "policiesDescription": "{{name}} policies: contact, ordering and payment, delivery, cancellation, exchanges and returns, and privacy."
   }
 }

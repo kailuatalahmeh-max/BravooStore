@@ -10,10 +10,16 @@ import ItemSkeletons from "../../components/itemSkeleton/ItemSkeletons";
 import Cart from "../../components/cart/Cart";
 import TrackOrder from "../../components/trackOrder/TrackOrder";
 import { useStoreName } from "../../hooks/useStoreName";
+import { useSeo } from "../../hooks/useSeo";
 import { itemsView } from "../../utils/itemsView";
 export default function Home() {
   const { t } = useTranslation();
   const storeName = useStoreName();
+  useSeo({
+    title: t("seo.homeTitle", { name: storeName }),
+    description: t("seo.homeDescription", { name: storeName }),
+    path: "/",
+  });
   const { itemsData, itemsLoading, itemsError, loadItems } =
     useContext(ItemContext);
   const { role } = useAuthStore();
