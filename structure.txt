@@ -266,6 +266,10 @@ Bravoo-Store
 │   │   │   ├── notFound
 │   │   │   │   ├── NotFound.jsx
 │   │   │   │   └── NotFound.module.css
+│   │   │   ├── policies
+│   │   │   │   ├── Policies.jsx
+│   │   │   │   ├── Policies.module.css
+│   │   │   │   └── policiesContent.js
 │   │   │   ├── storeSettings
 │   │   │   │   ├── ContactHoursCard.jsx
 │   │   │   │   ├── CurrencyCard.jsx
@@ -300,6 +304,8 @@ Bravoo-Store
 │   │   │   ├── governorates.test.js
 │   │   │   ├── itemsView.js
 │   │   │   ├── itemsView.test.js
+│   │   │   ├── policies.js
+│   │   │   ├── policies.test.js
 │   │   │   ├── productStats.js
 │   │   │   ├── productStats.test.js
 │   │   │   ├── savedOrders.js
