@@ -36,9 +36,10 @@ Tests use **[mongodb-memory-server](https://github.com/typegoose/mongodb-memory-
 | `integration/storeSettings.test.js` | 32 |
 | `integration/auth.test.js` | 3 |
 | `integration/health.test.js` | 2 |
+| `integration/sitemap.test.js` | 2 |
 | `integration/cart.test.js` | 1 |
 | `unit/trustProxy.test.js` | 4 |
-| **Total** | **156** |
+| **Total** | **158** |
 
 - **`items.test.js`**: Get products, add and edit by an admin, reject missing or invalid tokens, reject disabled admins, reject invalid data (negative price, `javascript:` links), invalid or missing IDs
   - **Description:** saved trimmed with its line breaks, optional, up to 500 characters; a longer one, an object, an array or a number → `400`; an edit without it keeps the old one, an empty one clears it
@@ -59,6 +60,7 @@ Tests use **[mongodb-memory-server](https://github.com/typegoose/mongodb-memory-
 - **`auth.test.js`**: Admin routes return `401` with no token, a fake token, or a valid token for an admin that does not exist
 
 - **`health.test.js`**: `GET /health` returns `200`, with the helmet security headers (and no `X-Powered-By`)
+- **`sitemap.test.js`**: `GET /sitemap.xml` is XML on the frontend address (`FRONTEND_URL`), with the home page, `/policies` and every product page (with `lastmod`); no admin or "My orders" pages
 
 - **`cart.test.js`**: Adding the same item twice adds up the quantity in **one** cart row (2 + 3 = 5), and adding to the cart does not take stock
 
@@ -86,7 +88,7 @@ Tests use **[mongodb-memory-server](https://github.com/typegoose/mongodb-memory-
 
 - **`unit/trustProxy.test.js`**: `TRUST_PROXY` reads `0`–`10`, and a missing or wrong value gives `1`; with `2` (Cloudflare + Render) `req.ip` is the real client IP and a fake `X-Forwarded-For` can't change it; with `1` it is the Cloudflare IP
 
-All **156 tests** pass (11 files).
+All **158 tests** pass (12 files).
 
 ### Automatic tests (GitHub Actions)
 

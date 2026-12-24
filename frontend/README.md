@@ -14,6 +14,7 @@ Main features:
 - Direct purchase and cart purchase, with order confirmation on WhatsApp. The cart and checkout show the packages and the shipping fee.
 - "My orders" page: the orders saved on this device, always with fresh data (by confirmation code + phone, no login).
 - Store policies page (`/policies`): the text is in `pages/policies/policiesContent.js` (Arabic and English); the store name, contact hours, WhatsApp number, currency and fee come from Store settings. Linked from the home page, checkout and "My orders".
+- SEO: each page sets its title, description, canonical link and, on product pages, product data for Google (`hooks/useSeo.js`, `utils/seo.js`). "My orders", the 404 page and missing products are `noindex`. `public/robots.txt` hides `/admin` and `/my-orders`; `vercel.json` sends `/sitemap.xml` to the backend.
 - Admin dashboard: products (with options, variants, variant photos and pieces per package), orders, admin accounts, analytics (with views, orders, units sold and conversion rate per product), and store settings (store name, currency, WhatsApp number, contact hours, delivery area, shipping fee). At checkout, customers pick a governorate, then a city, only from the delivery area. The saved store name shows in the home page title and the browser tab, and the currency sign next to every price (`formatPrice`). Each order shows its own currency, and totals of many orders ("My orders", the dashboard revenue) show each currency on its own (`formatTotals`).
 - Product images: upload from the device to **Cloudinary** (📤), or paste a link. Each image shows under its link.
 - Pages protected by role (`admin`, `moderator`, `super_admin`).
@@ -66,21 +67,21 @@ Main features:
 frontend/
 ├── .env.example              # Example env variables (copy it to .env.development)
 ├── docs/                     # Detailed docs (English), docs/ar/ (Arabic), docs/images/ (screenshots)
-├── public/                   # Static files (favicon, maintenance page, placeholder-image.svg, og-image.jpg for link previews)
+├── public/                   # Static files (favicon, maintenance page, placeholder-image.svg, og-image.jpg for link previews, robots.txt for search engines)
 ├── src/
 │   ├── App.jsx               # All page routes
 │   ├── main.jsx              # Entry point
 │   ├── components/           # Reusable parts (cart, portal, item list, track order, back button, confirm dialog, language switcher, WhatsApp confirm, image upload button, image preview, item skeletons...)
 │   ├── context/              # React context (ItemContext.jsx)
-│   ├── hooks/                # Custom hooks (useItemImages.js: the image fields in the add and edit forms; useShippingFee.js: the store's shipping fee; useStoreName.js: the store name; useRecordItemView.js: counts a product page view)
+│   ├── hooks/                # Custom hooks (useItemImages.js: the image fields in the add and edit forms; useShippingFee.js: the store's shipping fee; useStoreName.js: the store name; useRecordItemView.js: counts a product page view; useSeo.js: the page title, description, canonical link and product data for search engines)
 │   ├── i18n/                 # Translations: index.js (setup), ar.json, en.json
 │   ├── pages/                # One folder per page (adminDashboard: the admin products page and menu)
 │   ├── routes/
 │   │   └── ProtectedRoute.jsx  # Blocks pages if the role is not allowed
 │   ├── store/                # Zustand stores
-│   ├── utils/                # Helpers (axiosAdmin, constants, formatPrice, savedOrders, URL helpers, uploadImage, variants, variantForm, shipping, productStats, storeName, contactHours, itemsView, governorates, policies)
+│   ├── utils/                # Helpers (axiosAdmin, constants, formatPrice, savedOrders, URL helpers, uploadImage, variants, variantForm, shipping, productStats, storeName, contactHours, itemsView, governorates, policies, seo)
 │   └── validation/           # itemValidation.js: product form checks (name, price, quantity, images, pieces per package)
-└── vercel.json               # Sends all paths to index.html (for React Router)
+└── vercel.json               # Sends /sitemap.xml to the backend, and all other paths to index.html (for React Router)
 ```
 
 ### Context and stores
@@ -141,7 +142,7 @@ The app runs at `http://localhost:5173` (Vite default).
 | `npm run build`   | Build for production (`dist/`)       |
 | `npm run preview` | Preview the production build         |
 | `npm run lint`    | Check the code with ESLint           |
-| `npm test`        | Run the tests (validation, variants, shipping, contact hours, home loading states, delivery area, policies) |
+| `npm test`        | Run the tests (validation, variants, shipping, contact hours, home loading states, delivery area, policies, SEO) |
 
 > The backend must be running too. See the [backend README](../backend/README.md).
 >

@@ -19,6 +19,8 @@
 
 مسار إتمام شراء السلة (`POST /api/carts/:guestId/checkout`) موجود في `cartRoutes.js`، لكنه يستخدم `orderController`.
 
+خارج `/api`: `GET /health` (فحص الحالة) و**`GET /sitemap.xml`** (عام، لمحركات البحث). خريطة الموقع فيها الصفحة الرئيسية و`/policies` وكل صفحة منتج (`/itemDetails/:id`، مع `lastmod`)، على عنوان الواجهة (`FRONTEND_URL`). صفحات الأدمن و"طلباتي" ليست فيها. تُخزّن مؤقتاً لساعة (`Cache-Control: public, max-age=3600`). ملف `vercel.json` في الواجهة يرسل `https://bravoo-store.vercel.app/sitemap.xml` إلى هنا، فتراها محركات البحث على عنوان الموقع نفسه.
+
 ## 🛍️ المنتجات (Items)
 
 | Method   | Endpoint              | الصلاحية | الوصف             |

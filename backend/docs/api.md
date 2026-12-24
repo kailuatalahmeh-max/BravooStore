@@ -19,6 +19,8 @@ All routes are under `/api`, and all responses from `/api` have `Cache-Control: 
 
 Cart checkout (`POST /api/carts/:guestId/checkout`) is in `cartRoutes.js`, but it uses `orderController`.
 
+Outside `/api`: `GET /health` (status check) and **`GET /sitemap.xml`** (public, for search engines). The sitemap lists the home page, `/policies` and every product page (`/itemDetails/:id`, with `lastmod`), on the frontend address (`FRONTEND_URL`). The admin pages and "My orders" are not in it. It is cached for one hour (`Cache-Control: public, max-age=3600`). The frontend's `vercel.json` sends `https://bravoo-store.vercel.app/sitemap.xml` here, so search engines see it on the site's own address.
+
 ## 🛍️ Items
 
 | Method   | Endpoint              | Role     | Description        |

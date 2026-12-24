@@ -32,6 +32,7 @@ Each folder has its own README with the full details.
 - **Store name and currency:** the super admin sets the store name (home page title, browser tab, WhatsApp message) and the currency: ₪ shekel by default, or JD, $ or €. Only the sign changes, prices are not converted. Each order keeps the currency it was made in, and totals of many orders show each currency on its own (e.g. `500.00 ₪ + 20.00 $`).
 - **Product stats (private):** views (once per visitor per day), orders, units sold and the conversion rate (orders ÷ views) for each product. Only the super admin sees them.
 - **Security:** rate limits, input validation, security headers, and role checks on every admin route.
+- **SEO:** a title and description for every page (home, each product, policies), canonical links, product data for Google (JSON-LD: name, photos, price, currency, stock), `robots.txt` (no `/admin` or `/my-orders`) and a sitemap of every product (`/sitemap.xml`, made by the backend).
 
 ---
 

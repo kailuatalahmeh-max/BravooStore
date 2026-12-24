@@ -151,6 +151,21 @@ The cards are in 3 groups, two cards side by side (one column under 900px): **St
 
 ---
 
+## 🔍 SEO (search engines)
+
+1. **Each page** calls `useSeo()` (`hooks/useSeo.js`): the tab title, `<meta name="description">`, a canonical link and, when needed, `noindex` or product data. When the page closes, the defaults come back (the store name, and the description in `index.html`).
+   - Home: "{{name}} | Home furniture and furnishings" and a store description (`seo.*` in i18n).
+   - Product: "product name | store name"; the description is the product's (one line, up to 160 characters, `clipText`), or a short default. Product data (JSON-LD, `productJsonLd` in `utils/seo.js`): name, photos, description, price (an `AggregateOffer` from low to high when variants have different prices), currency and stock.
+   - Policies: the policies title and its own description.
+   - "My orders", the 404 page and a product that doesn't exist (after loading): `noindex`.
+   - Other pages (admin): the store name.
+2. **`public/robots.txt`**: open to search engines, except `/admin` and `/my-orders`; it points to the sitemap.
+3. **Sitemap**: `vercel.json` sends `/sitemap.xml` to the backend (`GET /sitemap.xml`), which lists the home page, the policies and every product.
+4. **`index.html`**: `lang="ar" dir="rtl"`, the default title and description, and the link preview tags. WhatsApp and Facebook don't run JavaScript, so a shared link always shows these (the store preview), also for product pages.
+5. After deploying: submit `https://bravoo-store.vercel.app/sitemap.xml` in Google Search Console.
+
+---
+
 ## 🖼️ Product Images (add / edit product)
 
 The add page (`pages/addItemData/AddItemData.jsx`) and the edit window (`components/editItemData/EditItemData.jsx`) work the same way: both use the hook `hooks/useItemImages.js` (add a field, up to 6; remove a field; change a link, cleaned with `cleanUrl`). Each image is a row: `[ link field ] [📤] [✕]`, with the image **under** it.

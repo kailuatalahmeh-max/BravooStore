@@ -14,6 +14,7 @@
 - شراء مباشر وشراء من السلة، مع تأكيد الطلب عبر واتساب. السلة وصفحة إتمام الطلب تعرضان عدد الطرود ورسوم الشحن.
 - صفحة "طلباتي": الطلبات المحفوظة على هذا الجهاز، دائماً ببيانات جديدة (برمز التأكيد + رقم الهاتف، بدون تسجيل دخول).
 - صفحة سياسات المتجر (`/policies`): النص في `pages/policies/policiesContent.js` (عربي وإنجليزي)؛ واسم المتجر وساعات التواصل ورقم واتساب والعملة والرسوم من إعدادات المتجر. يوجد رابط لها في الصفحة الرئيسية وإتمام الطلب و"طلباتي".
+- SEO: كل صفحة تحدد عنوانها ووصفها ورابط canonical، وفي صفحات المنتجات بيانات المنتج لـ Google (`hooks/useSeo.js`، `utils/seo.js`). "طلباتي" وصفحة 404 والمنتجات غير الموجودة `noindex`. ملف `public/robots.txt` يخفي `/admin` و`/my-orders`؛ و`vercel.json` يرسل `/sitemap.xml` إلى الباك إند.
 - لوحة تحكم للأدمن: المنتجات (مع الخيارات والأنواع وصور الأنواع وعدد القطع في الطرد)، الطلبات، حسابات الأدمن، الإحصائيات (مع المشاهدات والطلبات والقطع المباعة ونسبة الشراء لكل منتج)، وإعدادات المتجر (اسم المتجر، العملة، رقم واتساب، ساعات التواصل، منطقة التوصيل، رسوم الشحن). عند إتمام الطلب يختار الزبون المحافظة ثم المدينة، فقط من منطقة التوصيل. اسم المتجر المحفوظ يظهر في عنوان الصفحة الرئيسية وتبويب المتصفح، ورمز العملة بجانب كل سعر (`formatPrice`). كل طلب يعرض عملته، ومجاميع عدة طلبات ("طلباتي"، إيرادات لوحة التحكم) تعرض كل عملة وحدها (`formatTotals`).
 - صور المنتجات: رفع من الجهاز إلى **Cloudinary** (📤)، أو لصق رابط. كل صورة تظهر تحت رابطها.
 - صفحات محمية حسب الصلاحية (`admin`، `moderator`، `super_admin`).
@@ -66,21 +67,21 @@
 frontend/
 ├── .env.example              # مثال لمتغيرات البيئة (انسخه إلى .env.development)
 ├── docs/                     # التوثيق المفصّل (إنجليزي)، docs/ar/ (عربي)، docs/images/ (صور الموقع)
-├── public/                   # ملفات ثابتة (الأيقونة، صفحة الصيانة، placeholder-image.svg، وog-image.jpg لمعاينة الرابط)
+├── public/                   # ملفات ثابتة (الأيقونة، صفحة الصيانة، placeholder-image.svg، وog-image.jpg لمعاينة الرابط، وrobots.txt لمحركات البحث)
 ├── src/
 │   ├── App.jsx               # تعريف جميع الصفحات
 │   ├── main.jsx              # نقطة التشغيل
 │   ├── components/           # مكوّنات قابلة لإعادة الاستخدام (السلة، portal، قائمة المنتجات، تتبّع الطلب، زر الرجوع، نافذة التأكيد، زر اللغة، تأكيد واتساب، زر رفع الصورة، عرض الصورة، بطاقات التحميل...)
 │   ├── context/              # React context (ItemContext.jsx)
-│   ├── hooks/                # Hooks خاصة (useItemImages.js: حقول الصور في فورم الإضافة والتعديل؛ useShippingFee.js: رسوم الشحن للمتجر؛ useStoreName.js: اسم المتجر؛ useRecordItemView.js: يحسب مشاهدة صفحة المنتج)
+│   ├── hooks/                # Hooks خاصة (useItemImages.js: حقول الصور في فورم الإضافة والتعديل؛ useShippingFee.js: رسوم الشحن للمتجر؛ useStoreName.js: اسم المتجر؛ useRecordItemView.js: يحسب مشاهدة صفحة المنتج؛ useSeo.js: عنوان الصفحة ووصفها ورابط canonical وبيانات المنتج لمحركات البحث)
 │   ├── i18n/                 # الترجمة: index.js (الإعداد)، ar.json، en.json
 │   ├── pages/                # مجلد لكل صفحة (adminDashboard: صفحة منتجات الأدمن والقائمة)
 │   ├── routes/
 │   │   └── ProtectedRoute.jsx  # يمنع فتح الصفحة إذا الصلاحية غير مسموحة
 │   ├── store/                # Zustand stores
-│   ├── utils/                # دوال مساعدة (axiosAdmin، الثوابت، formatPrice، savedOrders، روابط، uploadImage، variants، variantForm، shipping، productStats، storeName، contactHours، itemsView، governorates، policies)
+│   ├── utils/                # دوال مساعدة (axiosAdmin، الثوابت، formatPrice، savedOrders، روابط، uploadImage، variants، variantForm، shipping، productStats، storeName، contactHours، itemsView، governorates، policies، seo)
 │   └── validation/           # itemValidation.js: فحص فورم المنتج (الاسم، السعر، الكمية، الصور، عدد القطع في الطرد)
-└── vercel.json               # توجيه جميع المسارات إلى index.html (من أجل React Router)
+└── vercel.json               # يرسل /sitemap.xml إلى الباك إند، وباقي المسارات إلى index.html (من أجل React Router)
 ```
 
 ### الـ Context والـ Stores
@@ -141,7 +142,7 @@ npm run dev
 | `npm run build`   | بناء نسخة الإنتاج (`dist/`)           |
 | `npm run preview` | معاينة نسخة الإنتاج                   |
 | `npm run lint`    | فحص الكود باستخدام ESLint             |
-| `npm test`        | تشغيل الاختبارات (التحقق، الأنواع، الشحن، ساعات التواصل، حالات تحميل الصفحة الرئيسية، منطقة التوصيل، السياسات) |
+| `npm test`        | تشغيل الاختبارات (التحقق، الأنواع، الشحن، ساعات التواصل، حالات تحميل الصفحة الرئيسية، منطقة التوصيل، السياسات، SEO) |
 
 > يجب تشغيل الـ Backend أيضاً. راجع [ملف الـ Backend](../backend/README.ar.md).
 >
