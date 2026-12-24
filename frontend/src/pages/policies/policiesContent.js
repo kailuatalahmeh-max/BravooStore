@@ -1,13 +1,3 @@
-/*
-  The store policies text (Arabic as written by the store owner, and its
-  English translation). {{name}} values are filled from Store settings:
-  storeName, from, to (contact hours), whatsapp, currency, shippingFee.
-
-  An item is a string, or { text, needs, free }:
-  - needs: the values it needs; with one missing (no contact hours, no
-    WhatsApp number) the line is hidden
-  - free:  the text to show instead when the shipping fee is 0
-*/
 export const POLICIES = {
   ar: {
     title: "سياسات متجر {{storeName}}",
@@ -16,7 +6,10 @@ export const POLICIES = {
       {
         title: "1. التواصل",
         items: [
-          { text: "ساعات التواصل: من {{from}} إلى {{to}}، من السبت إلى الخميس.", needs: ["from", "to"] },
+          {
+            text: "ساعات التواصل: من {{from}} إلى {{to}}، من السبت إلى الخميس.",
+            needs: ["from", "to"],
+          },
           { text: "واتساب: {{whatsapp}}", needs: ["whatsapp"] },
           "نرد على الرسائل خلال يوم عمل واحد.",
         ],
@@ -44,7 +37,7 @@ export const POLICIES = {
       {
         title: "4. الإلغاء",
         items: [
-          "يمكنك إلغاء الطلب مجانًا من صفحة \"طلباتي\" قبل أن يقبله المتجر.",
+          'يمكنك إلغاء الطلب مجانًا من صفحة "طلباتي" قبل أن يقبله المتجر.',
           "بعد قبول الطلب وقبل تسليمه لشركة التوصيل، تواصل معنا عبر واتساب لإلغائه مجانًا.",
           "بعد تسليمه لشركة التوصيل لا يمكن إلغاؤه، وتطبق سياسة التبديل والإرجاع.",
         ],
@@ -78,7 +71,7 @@ export const POLICIES = {
         items: [
           "نجمع الاسم ورقم الهاتف والمحافظة والمدينة لتنفيذ الطلب والتواصل معك.",
           "نشارك بيانات التوصيل اللازمة مع شركة التوصيل، ولا نبيع بياناتك لأي جهة.",
-          "نحفظ في متصفحك معرّفًا لسلتك ورموز طلباتك ورقم الهاتف المستخدم فيها، لتظهر في صفحة \"طلباتي\". ونستخدم معرّف السلة أيضًا لإحصاء مشاهدات المنتجات.",
+          'نحفظ في متصفحك معرّفًا لسلتك ورموز طلباتك ورقم الهاتف المستخدم فيها، لتظهر في صفحة "طلباتي". ونستخدم معرّف السلة أيضًا لإحصاء مشاهدات المنتجات.',
           "لطلب تعديل بياناتك أو حذفها، تواصل معنا عبر واتساب.",
         ],
       },
@@ -98,7 +91,10 @@ export const POLICIES = {
       {
         title: "1. Contact",
         items: [
-          { text: "Contact hours: from {{from}} to {{to}}, Saturday to Thursday.", needs: ["from", "to"] },
+          {
+            text: "Contact hours: from {{from}} to {{to}}, Saturday to Thursday.",
+            needs: ["from", "to"],
+          },
           { text: "WhatsApp: {{whatsapp}}", needs: ["whatsapp"] },
           "We answer messages within one working day.",
         ],
@@ -126,7 +122,7 @@ export const POLICIES = {
       {
         title: "4. Cancellation",
         items: [
-          "You can cancel an order for free from the \"My orders\" page before the store accepts it.",
+          'You can cancel an order for free from the "My orders" page before the store accepts it.',
           "After the store accepts it and before it goes to the delivery company, contact us on WhatsApp to cancel it for free.",
           "After it goes to the delivery company, it can't be cancelled, and the exchange and return policy applies.",
         ],
@@ -160,7 +156,7 @@ export const POLICIES = {
         items: [
           "We collect your name, phone number, governorate and city to fulfil your order and contact you.",
           "We share the needed delivery details with the delivery company, and we never sell your data.",
-          "Your browser keeps an ID for your cart, your order codes and the phone number used with them, so they show on the \"My orders\" page. We also use the cart ID to count product views.",
+          'Your browser keeps an ID for your cart, your order codes and the phone number used with them, so they show on the "My orders" page. We also use the cart ID to count product views.',
           "To change or delete your data, contact us on WhatsApp.",
         ],
       },
