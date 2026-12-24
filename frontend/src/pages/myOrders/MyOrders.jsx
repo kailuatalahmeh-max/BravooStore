@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import styles from "./MyOrders.module.css";
 import { useOrderStore } from "../../store/useOrderStore";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { getDateLocale } from "../../i18n";
 import { formatPrice, formatTotals, orderCurrency } from "../../utils/formatPrice";
 import OrderShipping from "../../components/orderShipping/OrderShipping";
@@ -91,6 +91,13 @@ export default function MyOrders() {
       .map((e) => ({ currency: orderCurrency(e.order), total: e.order.totalPrice })),
   );
 
+  // رابط سياسات المتجر: أسفل الصفحة، مع طلبات أو بدونها
+  const policiesLink = (
+    <p className={styles.policiesLink}>
+      <Link to="/policies">📄 {t("policies.link")}</Link>
+    </p>
+  );
+
   // لا يوجد أي طلب محفوظ في هذا المتصفح
   if (!myOrdersLoading && getSavedOrders().length === 0) {
     return (
@@ -107,6 +114,7 @@ export default function MyOrders() {
             {t("myOrders.home")}
           </button>
         </div>
+        {policiesLink}
       </div>
     );
   }
@@ -325,6 +333,8 @@ export default function MyOrders() {
           </div>
         </footer>
       )}
+
+      {policiesLink}
     </div>
   );
 }

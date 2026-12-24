@@ -247,7 +247,8 @@
     "itemsTotal": "Products:",
     "shipping": "Shipping",
     "packagesCount": "packages: {{count}}",
-    "freeShipping": "Free"
+    "freeShipping": "Free",
+    "agreePolicies": "By sending the order, you agree to the"
   },
   "confirmOrder": {
     "title": "Confirm your order on WhatsApp",
@@ -635,5 +636,8 @@
     "conversion": "Conversion",
     "unitsSold": "Units sold",
     "rateDetail": "{{orders}} orders / {{views}} views"
+  },
+  "policies": {
+    "link": "Store policies"
   }
 }

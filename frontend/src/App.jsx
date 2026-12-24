@@ -17,6 +17,7 @@ import MyOrders from "./pages/myOrders/MyOrders";
 import AdminOrders from "./pages/adminOrders/AdminOrders";
 import AdminAnalytics from "./pages/adminAnalytics/AdminAnalytics";
 import StoreSettings from "./pages/storeSettings/StoreSettings";
+import Policies from "./pages/policies/Policies";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
 import BackButton from "./components/backButton/BackButton";
 import ConfirmDialog from "./components/confirmDialog/ConfirmDialog";
@@ -63,6 +64,7 @@ function App() {
         <Route path="/itemDetails/:id" element={<ItemDetails />} />
         <Route path="/admin/logIn" element={<NewAdminLogIn />} />
         <Route path="/my-orders" element={<MyOrders />} />
+        <Route path="/policies" element={<Policies />} />
 
         <Route
           path="/admin/control-items"

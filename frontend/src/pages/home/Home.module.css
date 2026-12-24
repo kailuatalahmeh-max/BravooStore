@@ -361,6 +361,24 @@
   outline-offset: 2px;
 }
 
+/* ===== رابط سياسات المتجر أسفل الصفحة ===== */
+.homeFooter {
+  margin-top: 1.5rem;
+  padding-bottom: 5rem; /* مكان لأزرار اللغة والرجوع العائمة */
+  text-align: center;
+}
+
+.policiesLink {
+  color: #667eea;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.policiesLink:hover {
+  text-decoration: underline;
+}
+
 /* ===== تحسينات للشاشات المختلفة ===== */
 @media (min-width: 1400px) {
   .itemLinks {

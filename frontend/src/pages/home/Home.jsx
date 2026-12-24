@@ -135,6 +135,12 @@ export default function Home() {
           <p className={styles.noResults}>{t("home.noResults")}</p>
         )}
       </div>
+
+      <footer className={styles.homeFooter}>
+        <Link to="/policies" className={styles.policiesLink}>
+          📄 {t("policies.link")}
+        </Link>
+      </footer>
     </div>
   );
 }

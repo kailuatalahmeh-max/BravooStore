@@ -636,3 +636,20 @@
   font-size: 0.85rem;
   opacity: 0.75;
 }
+
+/* Store policies link, at the bottom (also without a support number) */
+.policiesLink {
+  margin: 1.5rem 0 0;
+  padding-bottom: 4rem;
+  font-size: 0.9rem;
+}
+
+.policiesLink a {
+  color: #a5b4fc;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.policiesLink a:hover {
+  color: #a855f7;
+}

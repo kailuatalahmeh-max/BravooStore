@@ -247,7 +247,8 @@
     "itemsTotal": "المنتجات:",
     "shipping": "الشحن",
     "packagesCount": "عدد الطرود: {{count}}",
-    "freeShipping": "مجاني"
+    "freeShipping": "مجاني",
+    "agreePolicies": "بإرسال الطلب أنت توافق على"
   },
   "confirmOrder": {
     "title": "أكّد طلبك عبر واتساب",
@@ -635,5 +636,8 @@
     "conversion": "نسبة الشراء",
     "unitsSold": "القطع المباعة",
     "rateDetail": "{{orders}} طلب / {{views}} مشاهدة"
+  },
+  "policies": {
+    "link": "سياسات المتجر"
   }
 }

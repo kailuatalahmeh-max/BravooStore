@@ -322,6 +322,13 @@ export default function CompleteOrder({
             t("checkout.submit")
           )}
         </button>
+        {/* new tab: the form stays filled */}
+        <p className={styles.policiesNote}>
+          {t("checkout.agreePolicies")}{" "}
+          <a href="/policies" target="_blank" rel="noopener noreferrer">
+            {t("policies.link")}
+          </a>
+        </p>
       </form>
     </div>
   );
