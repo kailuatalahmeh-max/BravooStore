@@ -161,7 +161,7 @@ export default function AdminAnalytics() {
               {topRegions.map((reg, index) => (
                 <li key={reg._id || index} className={styles.regionRow}>
                   <span>
-                    {index + 1}. {t(`regions.${reg._id}`, reg._id)}
+                    {index + 1}. {t(`cities.${reg._id}`, reg._id)}
                   </span>
                   <span className={styles.regionCount}>
                     {t("analytics.regionOrders", { count: reg.count })}

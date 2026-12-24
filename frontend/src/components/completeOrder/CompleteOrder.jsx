@@ -3,7 +3,9 @@ import { useTranslation } from "react-i18next";
 import styles from "./CompleteOrder.module.css";
 import { useOrderStore } from "../../store/useOrderStore";
 import { ItemContext } from "../../context/ItemContext";
-import { COUNTRY_CODES, REGIONS } from "../../utils/constants";
+import { COUNTRY_CODES } from "../../utils/constants";
+import { deliveryCities } from "../../utils/governorates";
+import { usePublicSettingsStore } from "../../store/usePublicSettingsStore";
 import { formatPrice } from "../../utils/formatPrice";
 import WhatsAppConfirm from "../whatsAppConfirm/WhatsAppConfirm";
 import { saveOrder } from "../../utils/savedOrders";
@@ -34,6 +36,9 @@ export default function CompleteOrder({
   );
 
   const { setItemsData } = useContext(ItemContext);
+  // Where the store delivers (Store settings): the customer picks a
+  // governorate, then a city, only from this area
+  const deliveryArea = usePublicSettingsStore((state) => state.deliveryArea);
 
   const [submitting, setSubmitting] = useState(false);
   // يمنع الضغط المزدوج السريع: الـ state يتحدث بعد إعادة الرسم، أما الـ ref فوراً
@@ -44,8 +49,14 @@ export default function CompleteOrder({
     fullName: "",
     countryCode: "+970",
     phoneNumber: "",
-    region: "",
+    governorate: "",
+    city: "",
   });
+  // Only one governorate in the area: it is chosen already
+  const governorate =
+    formData.governorate ||
+    (deliveryArea.length === 1 ? deliveryArea[0].governorate : "");
+  const purchaseDetails = { ...formData, governorate };
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -56,14 +67,14 @@ export default function CompleteOrder({
       let result = null;
       if (purchaseType === "direct") {
         result = await setDirectPurchaseData({
-          purchaseDetails: formData,
+          purchaseDetails,
           itemId: itemId,
           variantId: variantId,
           quantity: quantity,
           setItemsData: setItemsData,
         });
       } else if (purchaseType === "cart") {
-        result = await setCartPurchaseData({ purchaseDetails: formData });
+        result = await setCartPurchaseData({ purchaseDetails });
       }
 
       // نجح الشراء ← ننتقل لخطوة تأكيد واتساب (الفشل: الفورم يبقى مفتوح)
@@ -243,25 +254,47 @@ export default function CompleteOrder({
           </div>
         </label>
         <label className={styles.label}>
-          {t("checkout.region")}
+          {t("checkout.governorate")}
           <select
             className={styles.input}
             required
-            value={formData.region}
+            value={governorate}
             onChange={(e) =>
-              setFormData((p) => ({ ...p, region: e.target.value }))
+              // a new governorate: the city is chosen again
+              setFormData((p) => ({ ...p, governorate: e.target.value, city: "" }))
             }
           >
             <option value="" disabled>
-              {t("checkout.selectRegion")}
+              {t("checkout.selectGovernorate")}
             </option>
-            {REGIONS.map((region) => (
+            {deliveryArea.map((zone) => (
               <option
-                key={region}
-                value={region}
+                key={zone.governorate}
+                value={zone.governorate}
                 className={styles.selectRegion}
               >
-                {t(`regions.${region}`)}
+                {t(`governorates.${zone.governorate}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={styles.label}>
+          {t("checkout.city")}
+          <select
+            className={styles.input}
+            required
+            disabled={!governorate}
+            value={formData.city}
+            onChange={(e) =>
+              setFormData((p) => ({ ...p, city: e.target.value }))
+            }
+          >
+            <option value="" disabled>
+              {t("checkout.selectCity")}
+            </option>
+            {deliveryCities(deliveryArea, governorate).map((city) => (
+              <option key={city} value={city} className={styles.selectRegion}>
+                {t(`cities.${city}`)}
               </option>
             ))}
           </select>
@@ -275,7 +308,8 @@ export default function CompleteOrder({
           disabled={
             !formData.fullName.trim() ||
             !formData.phoneNumber.trim() ||
-            !formData.region.trim() ||
+            !governorate ||
+            !formData.city ||
             submitting
           }
         >

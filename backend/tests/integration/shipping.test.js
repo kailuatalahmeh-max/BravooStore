@@ -1,5 +1,6 @@
 const app = require("../../myApp");
 const request = require("supertest");
+const { DEFAULT_DELIVERY_AREA } = require("../../src/utils/governorates");
 const crypto = require("crypto");
 
 const { connectTestDB, disconnectTestDB } = require("../setup/db");
@@ -184,6 +185,7 @@ describe("Shipping: the store's fee per package", () => {
       currency: "ILS",
       whatsappNumber: STORE_WHATSAPP,
       contactHours: null,
+      deliveryArea: DEFAULT_DELIVERY_AREA,
       shippingFeePerPackage: 12.5,
     });
   });

@@ -173,6 +173,40 @@ export const useAdminStore = create((set, get) => ({
     return saved;
   },
 
+  // PUT /api/store-settings { deliveryArea } بعد نافذة التأكيد
+  // deliveryArea: [{ governorate, cities }]. يرجع true إذا تم الحفظ
+  saveDeliveryArea: async (deliveryArea) => {
+    let saved = false;
+    const cities = deliveryArea.reduce((n, zone) => n + zone.cities.length, 0);
+    await confirmDialog({
+      title: i18n.t("storeSettings.confirmAreaTitle"),
+      message: i18n.t("storeSettings.confirmAreaMessage", {
+        governorates: deliveryArea
+          .map((zone) => i18n.t(`governorates.${zone.governorate}`))
+          .join(i18n.t("storeSettings.listSeparator")),
+        count: cities,
+      }),
+      confirmText: i18n.t("storeSettings.saveArea"),
+      onConfirm: async () => {
+        try {
+          const response = await axiosAdmin.put(`${apiUrl}/api/store-settings`, {
+            deliveryArea,
+          });
+          const data = response.data?.data || null;
+          set({ storeSettings: data });
+          if (data?.deliveryArea) {
+            usePublicSettingsStore.getState().setDeliveryArea(data.deliveryArea);
+          }
+          toast.success(i18n.t("storeSettings.areaSaved"));
+          saved = true;
+        } catch (err) {
+          toast.error(err.response?.data?.message || i18n.t("common.errorGeneric"));
+        }
+      },
+    });
+    return saved;
+  },
+
   // PUT /api/store-settings { shippingFeePerPackage } بعد نافذة التأكيد
   // يرجع true إذا تم الحفظ
   saveShippingFee: async (shippingFeePerPackage) => {

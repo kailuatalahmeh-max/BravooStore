@@ -39,7 +39,8 @@ exports.directPurchase = async (req, res, next) => {
 
     const { itemId, quantity } = req.body;
 
-    const { fullName, countryCode, phoneNumber, region } = purchaseDetails;
+    const { fullName, countryCode, phoneNumber, region, governorate } =
+      purchaseDetails;
 
     if (!itemId || !Number.isInteger(quantity) || quantity <= 0) {
       return res.status(400).json({
@@ -116,6 +117,7 @@ exports.directPurchase = async (req, res, next) => {
       newOrder = await Order.create({
         customerName: fullName,
         phoneNumber: `${countryCode}${phoneNumber}`,
+        governorate: governorate,
         region: region,
         items: orderItems,
         ...orderTotals(orderItems, req.shippingFeePerPackage),
@@ -154,7 +156,8 @@ exports.cartPurchase = async (req, res, next) => {
     const { guestId } = req.params;
     const { purchaseDetails } = req;
 
-    const { fullName, countryCode, phoneNumber, region } = purchaseDetails;
+    const { fullName, countryCode, phoneNumber, region, governorate } =
+      purchaseDetails;
 
     // Claim the cart: empty it in one atomic step. If the same cart is
     // checked out twice at the same time, only one request gets the items;
@@ -205,6 +208,7 @@ exports.cartPurchase = async (req, res, next) => {
     let order = {
       customerName: fullName,
       phoneNumber: `${countryCode}${phoneNumber}`,
+      governorate: governorate,
       region: region,
       items: [],
       currency: req.storeCurrency,

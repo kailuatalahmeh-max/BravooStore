@@ -44,27 +44,3 @@ export const CURRENCIES = [
 ];
 export const DEFAULT_CURRENCY = "ILS";
 
-// نفس قيم REGIONS في الـ backend؛ الأسماء في src/i18n (regions.*)
-export const REGIONS = [
-  "hebron",
-  "dura",
-  "al-fawwar",
-  "bani-naim",
-  "yatta",
-  "halhul",
-  "beit-ummur",
-  "al-dhaheriyeh",
-  "as-samu",
-  "sa-ir",
-  "surif",
-  "tarqumiyah",
-  "idhna",
-  "beit-kahil",
-  "beit-awwa",
-  "al-arrub",
-  "kharas",
-  "nuba",
-  "ash-shuyukh",
-  "taffuh",
-  "deir-sammit",
-];

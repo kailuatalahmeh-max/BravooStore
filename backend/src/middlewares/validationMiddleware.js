@@ -1,4 +1,5 @@
-const { COUNTRY_CODES, REGIONS } = require("../utils/constants");
+const { COUNTRY_CODES } = require("../utils/constants");
+const { isCityOf } = require("../utils/governorates");
 const { cleanLocalPhone, isValidLocalPhone } = require("../utils/phone");
 
 const INVISIBLE_UNICODE_REGEX = /[\u200B-\u200F\u202A-\u202E\uFEFF]/g;
@@ -19,15 +20,21 @@ exports.validatePurchaseDetails = (req, res, next) => {
     });
   }
 
-  const { fullName, countryCode, phoneNumber, region } = purchaseDetails;
+  const { fullName, countryCode, phoneNumber, region, governorate, city } =
+    purchaseDetails;
+
+  const clean = (value) =>
+    typeof value === "string" ? stripInvisibleChars(value).trim() : "";
+
+  // The place: a governorate, then a city. An old page sends only "region"
+  // (one of Hebron's towns): it means the Hebron governorate.
+  const cleanCity = clean(city) || clean(region);
+  const cleanGovernorate = clean(governorate) || (clean(city) ? "" : "hebron");
 
   const cleanFullName =
     typeof fullName === "string" ? stripInvisibleChars(fullName).trim() : "";
 
-  const cleanRegion =
-    typeof region === "string" ? stripInvisibleChars(region).trim() : "";
-
-  if (!cleanFullName || !phoneNumber || !cleanRegion) {
+  if (!cleanFullName || !phoneNumber || !cleanCity || !cleanGovernorate) {
     return res.status(400).json({
       success: false,
       message: "يرجى التأكد من تعبئة البيانات بشكل صحيح!",
@@ -69,11 +76,10 @@ exports.validatePurchaseDetails = (req, res, next) => {
     });
   }
 
-  const regionFind = REGIONS.find((r) => r.value === cleanRegion);
-
-  if (!regionFind) {
+  if (!isCityOf(cleanGovernorate, cleanCity)) {
     return res.status(400).json({
       success: false,
+      code: "INVALID_REGION",
       message: "المنطقة المدخلة غير مدعومة",
     });
   }
@@ -81,7 +87,9 @@ exports.validatePurchaseDetails = (req, res, next) => {
   req.purchaseDetails = {
     ...purchaseDetails,
     fullName: cleanFullName,
-    region: cleanRegion,
+    governorate: cleanGovernorate,
+    city: cleanCity,
+    region: cleanCity, // the order's region is the city (as before)
     phoneNumber: cleanPhone,
   };
 

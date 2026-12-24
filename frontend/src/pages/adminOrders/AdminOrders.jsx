@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { useAdminStore } from "../../store/useAdminStore";
 import { getDateLocale } from "../../i18n";
 import { formatPrice, orderCurrency } from "../../utils/formatPrice";
+import { formatPlace } from "../../utils/governorates";
 import OrderShipping from "../../components/orderShipping/OrderShipping";
 import { ORDER_TRANSITIONS } from "../../utils/constants";
 
@@ -130,7 +131,7 @@ export default function AdminOrders() {
                     📞 {order.phoneNumber}
                   </span>
                   <span className={styles.customerInfo}>
-                    📍 {t(`regions.${order.region}`, order.region)}
+                    📍 {formatPlace(order.governorate, order.region, t)}
                   </span>
                 </div>
 

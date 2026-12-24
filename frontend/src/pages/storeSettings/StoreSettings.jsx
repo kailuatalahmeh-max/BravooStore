@@ -9,12 +9,13 @@ import CurrencyCard from "./CurrencyCard";
 import WhatsAppCard from "./WhatsAppCard";
 import ContactHoursCard from "./ContactHoursCard";
 import ShippingFeeCard from "./ShippingFeeCard";
+import DeliveryAreaCard from "./DeliveryAreaCard";
 
 /*
   إعدادات المتجر (super_admin فقط)، في ثلاث مجموعات:
   - المتجر: اسم المتجر، والعملة
   - التواصل مع الزبائن: رقم واتساب المتجر (بدونه الشراء متوقف)، وساعات التواصل
-  - الشحن: رسوم الشحن لكل طرد
+  - الشحن والتوصيل: رسوم الشحن لكل طرد، ومنطقة التوصيل (المحافظات ثم المدن)
   البطاقات جنباً إلى جنب (وعمود واحد على الشاشات الصغيرة).
   الباك إند: GET / PUT /api/store-settings
 */
@@ -77,6 +78,7 @@ export default function StoreSettings() {
         </h2>
         <div className={styles.cardsGrid}>
           <ShippingFeeCard storeSettings={storeSettings} />
+          <DeliveryAreaCard storeSettings={storeSettings} />
         </div>
       </section>
     </div>

@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const { ITEM_LIMITS, CURRENCIES } = require("../utils/constants");
+const { GOVERNORATES } = require("../utils/governorates");
 
 const ConfirmationSchema = new mongoose.Schema(
   {
@@ -21,6 +22,10 @@ const OrderSchema = new mongoose.Schema(
   {
     customerName: { type: String, required: true },
     phoneNumber: { type: String, required: true },
+    // The governorate of the customer's city (the delivery place). Orders made
+    // before delivery areas were added have none: their region is a Hebron town.
+    governorate: { type: String, enum: GOVERNORATES.map((g) => g.value) },
+    // The city (one of the governorate's cities)
     region: { type: String, required: true },
     items: {
       type: [

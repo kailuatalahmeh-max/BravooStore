@@ -7,12 +7,34 @@ const {
   DEFAULT_CURRENCY,
   TIME_REGEX,
 } = require("../utils/constants");
+const { GOVERNORATES, isCityOf } = require("../utils/governorates");
 
 // ساعات التواصل: وقتان معاً دائماً (من / إلى)، مثل 09:00 و 18:00
 const ContactHoursSchema = new mongoose.Schema(
   {
     from: { type: String, required: true, match: TIME_REGEX },
     to: { type: String, required: true, match: TIME_REGEX },
+  },
+  { _id: false },
+);
+
+// منطقة توصيل واحدة: محافظة ومدنها التي يوصل لها المتجر
+const DeliveryZoneSchema = new mongoose.Schema(
+  {
+    governorate: {
+      type: String,
+      required: true,
+      enum: GOVERNORATES.map((g) => g.value),
+    },
+    cities: {
+      type: [String],
+      validate: {
+        validator: function (cities) {
+          return cities.length > 0 && cities.every((c) => isCityOf(this.governorate, c));
+        },
+        message: "مدن التوصيل يجب أن تكون من هذه المحافظة",
+      },
+    },
   },
   { _id: false },
 );
@@ -56,6 +78,10 @@ const StoreSettingsSchema = new mongoose.Schema(
 
     // ساعات التواصل مع المتجر. null = غير محددة (لا تظهر للزبائن)
     contactHours: { type: ContactHoursSchema, default: null },
+
+    // أين يوصل المتجر: محافظات ومدنها. غير محفوظة = DEFAULT_DELIVERY_AREA
+    // (كل مدن الخليل)
+    deliveryArea: { type: [DeliveryZoneSchema], default: undefined },
 
     // رسوم الشحن لكل طرد (الطلب يدفع: عدد الطرود × هذا المبلغ). 0 = شحن مجاني
     shippingFeePerPackage: {
