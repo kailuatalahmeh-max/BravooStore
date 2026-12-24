@@ -104,13 +104,6 @@ export default function Home() {
               <Cart onClose={onClose} setOpenCart={setOpenCart}></Cart>
             )}
 
-            <a
-              href="#"
-              target="_blank"
-              className={`${styles.btnDynamic} ${styles.btnDownload}`}
-            >
-              {t("home.installApp")}
-            </a>
             <button
               className={`${styles.btnDynamic} ${styles.btnRequests} btn-success`}
               onClick={() => {
