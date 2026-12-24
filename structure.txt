@@ -55,6 +55,7 @@ Bravoo-Store
 │   │   │   ├── cartController.js
 │   │   │   ├── itemController.js
 │   │   │   ├── orderController.js
+│   │   │   ├── sitemapController.js
 │   │   │   ├── storeSettingsController.js
 │   │   │   └── uploadController.js
 │   │   ├── middlewares
@@ -115,6 +116,7 @@ Bravoo-Store
 │       │   ├── orders.test.js
 │       │   ├── productStats.test.js
 │       │   ├── shipping.test.js
+│       │   ├── sitemap.test.js
 │       │   ├── storeSettings.test.js
 │       │   ├── upload.test.js
 │       │   └── variants.test.js
@@ -152,7 +154,8 @@ Bravoo-Store
 │   │   ├── icons.svg
 │   │   ├── maintenance.html
 │   │   ├── og-image.jpg
-│   │   └── placeholder-image.svg
+│   │   ├── placeholder-image.svg
+│   │   └── robots.txt
 │   ├── src
 │   │   ├── App.css
 │   │   ├── App.jsx
@@ -221,6 +224,7 @@ Bravoo-Store
 │   │   ├── hooks
 │   │   │   ├── useItemImages.js
 │   │   │   ├── useRecordItemView.js
+│   │   │   ├── useSeo.js
 │   │   │   ├── useShippingFee.js
 │   │   │   └── useStoreName.js
 │   │   ├── i18n
@@ -305,6 +309,8 @@ Bravoo-Store
 │   │   │   ├── productStats.js
 │   │   │   ├── productStats.test.js
 │   │   │   ├── savedOrders.js
+│   │   │   ├── seo.js
+│   │   │   ├── seo.test.js
 │   │   │   ├── shipping.js
 │   │   │   ├── shipping.test.js
 │   │   │   ├── storeName.js
