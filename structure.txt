@@ -156,10 +156,6 @@ Bravoo-Store
 │   ├── src
 │   │   ├── App.css
 │   │   ├── App.jsx
-│   │   ├── assets
-│   │   │   ├── hero.png
-│   │   │   ├── react.svg
-│   │   │   └── vite.svg
 │   │   ├── components
 │   │   │   ├── adminItemCard
 │   │   │   │   ├── AdminItemCard.jsx
